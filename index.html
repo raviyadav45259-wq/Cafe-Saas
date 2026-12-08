@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Party Room Booking Diary - Cafe ke liye</title>
+<!DOCTYPE html><html lang="hi"><head><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7A3FC4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bookings"><link rel="apple-touch-icon" href="icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Party Room Booking Diary - Cafe ke liye</title>
 <meta name="description" content="Birthday aur party room wale cafe ke liye booking, advance, kharcha, munafa aur WhatsApp msg, sab ek jagah. 10 din free demo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
@@ -109,4 +109,4 @@ $('go').onclick=async function(){var e=$('em').value.trim(),p=$('pw').value,m=$(
  else r=await sb.auth.signInWithPassword({email:e,password:p});
  if(r.error){m.textContent=r.error.message;return}var a=mode==='l'?await sb.rpc('admin_list'):{error:1};location.href=a.error?'app.html':'admin.html'};
 setMode('r');
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
