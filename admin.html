@@ -1,22 +1,125 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
-<style>body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#F6F4FA;color:#241B35;padding:16px;max-width:620px;margin:auto}h1{margin:0 0 12px}
-input{width:100%;padding:11px;margin:5px 0;border:1.5px solid #E4DFEE;border-radius:10px;font:inherit}button{padding:8px 12px;border:0;border-radius:8px;background:#F0ECF7;font:inherit;margin:3px 3px 0 0}
-.go{background:#B5174F;color:#fff}.c{background:#fff;border:1px solid #E4DFEE;border-radius:12px;padding:12px;margin:10px 0}.s{font-size:12px;padding:2px 8px;border-radius:99px;background:#F0ECF7}.bad{background:#fbb}.ok{background:#bdf0d9}</style></head><body>
-<h1>Cafe admin</h1><div id="lg"><input id="em" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button class="go" id="in">Login</button></div><p id="m"></p><div id="L"></div>
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin · Party Room Booking</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#140D20;--sf:#1E1530;--sf2:#2A1F42;--bd:#3A2D57;--tx:#F4EFFA;--mut:#A99FC0;--pk:#FF5C93;--pk2:#B5174F;--mint:#3DD6A3;--gold:#FFC233;--red:#FF6B6B;--r:16px}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "DM Sans",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+h1,h2,h3,.n{font-family:"Baloo 2",system-ui,sans-serif;margin:0;font-weight:700}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+/* login */
+#lg{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 50% at 80% 0,#5B2A8F55,transparent),radial-gradient(50% 40% at 0 100%,#B5174F44,transparent)}
+.lc{width:100%;max-width:380px;background:var(--sf);border:1px solid var(--bd);border-radius:24px;padding:28px}
+.mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#7A3FC4,var(--pk));display:grid;place-items:center;font-size:24px;margin-bottom:16px}
+.lc h1{font-size:28px;line-height:1.1}.lc p{color:var(--mut);margin:6px 0 18px}
+input{width:100%;padding:13px 14px;margin:5px 0;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px}
+input:focus{border-color:var(--pk);outline:none}
+.go{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:var(--pk);color:#1b0a12;font-weight:700;font-size:16px}
+.er{color:var(--red);font-size:14px;min-height:20px;margin:8px 0 0}
+/* dash */
+.top{position:sticky;top:0;z-index:5;background:#140D20ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px calc(12px);padding-top:max(12px,env(safe-area-inset-top))}
+.tw,.wrap{max-width:1040px;margin:0 auto}
+.tw{display:flex;align-items:center;gap:12px}.tw .mark{width:38px;height:38px;border-radius:11px;font-size:19px;margin:0}
+.tw h1{font-size:20px;line-height:1}.tw small{color:var(--mut)}.sp{flex:1}
+.ghost{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;color:var(--mut)}
+.wrap{padding:16px}
+.st{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.st{grid-template-columns:repeat(4,1fr)}}
+.s{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
+.s .n{font-size:36px;line-height:1;display:block}.s span{color:var(--mut);font-size:13px}
+.s.hl{background:linear-gradient(135deg,#7A3FC4,var(--pk2));border:0}.s.hl span{color:#ffffffcc}
+.s.wn .n{color:var(--gold)}.s.bd .n{color:var(--red)}
+.tool{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px;align-items:center}
+.tool input{flex:1 1 220px;margin:0;border-radius:99px;padding-left:18px}
+.fl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.fl button{white-space:nowrap;border:1px solid var(--bd);background:transparent;border-radius:99px;padding:8px 14px;color:var(--mut)}
+.fl button.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}
+#L{display:grid;gap:12px}@media(min-width:820px){#L{grid-template-columns:1fr 1fr}}
+.c{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:16px;border-left:4px solid var(--mint)}
+.c.wn{border-left-color:var(--gold)}.c.bd{border-left-color:var(--red)}
+.hd{display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 20px "Baloo 2";color:#1b0a12;flex:none}
+.hd h3{font-size:18px;line-height:1.15;overflow-wrap:anywhere}.hd div{min-width:0;flex:1}
+.ct{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.ct a{color:var(--mut)}
+.pl{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#3DD6A31f;color:var(--mint);white-space:nowrap}
+.wn .pl{background:#FFC2331f;color:var(--gold)}.bd .pl{background:#FF6B6B22;color:var(--red)}
+.mt{margin:14px 0 4px}.mt div{height:6px;border-radius:9px;background:var(--sf2);overflow:hidden}.mt i{display:block;height:100%;background:var(--mint);border-radius:9px}
+.wn .mt i{background:var(--gold)}.bd .mt i{background:var(--red)}
+.mt p{margin:6px 0 0;font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+.ac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ac button{border:1px solid var(--bd);background:var(--sf2);border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px}
+.ac button:hover{border-color:var(--pk)}.ac .p{background:var(--pk);color:#1b0a12;border-color:var(--pk)}
+.ac2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ac2 button{background:none;border:0;color:var(--mut);padding:6px 8px;border-radius:8px;font-size:13px}
+.ac2 button:hover{background:var(--sf2);color:var(--tx)}.ac2 .dg{color:var(--red);margin-left:auto}
+.em{text-align:center;color:var(--mut);padding:40px 12px;grid-column:1/-1;border:1.5px dashed var(--bd);border-radius:20px}
+.sk{height:178px;border-radius:20px;background:linear-gradient(90deg,var(--sf),var(--sf2),var(--sf));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+/* dialog */
+dialog{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:22px;padding:22px;width:min(380px,92vw)}
+dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
+dialog h2{font-size:22px}dialog p{color:var(--mut);margin:6px 0 10px}
+.dr{display:flex;gap:8px;margin-top:14px}.dr button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--sf2);font-weight:700}
+.dr .ok{background:var(--pk);color:#1b0a12;border-color:var(--pk)}.dr .ok.dg{background:var(--red);border-color:var(--red)}
+#tt{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:9}
+#tt.s{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section id="lg"><div class="lc"><div class="mark">🎈</div><h1>Admin login</h1><p>Sab cafe ke plan yahin se sambhalo.</p>
+<input id="em" type="email" placeholder="Admin email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<button class="go" id="in">Login karo</button><p class="er" id="m" role="alert"></p></div></section>
+
+<section id="dash" class="hide"><div class="top"><div class="tw"><div class="mark">🎈</div><div><h1>Cafe admin</h1><small id="sub">Load ho raha hai…</small></div><span class="sp"></span><button class="ghost" id="rf">Refresh</button><button class="ghost" id="out">Logout</button></div></div>
+<div class="wrap"><div class="st" id="st"></div>
+<div class="tool"><input id="q" type="search" placeholder="Cafe ka naam, email ya phone dhundo"><div class="fl" id="fl"><button data-f="all" class="on">Sab</button><button data-f="live">Chalu</button><button data-f="soon">Jaldi khatam</button><button data-f="off">Band</button></div></div>
+<div id="L"></div></div></section>
+
+<dialog id="dl"><h2 id="dt"></h2><p id="dp"></p><input id="di"><div class="dr"><button id="dc">Rehne do</button><button class="ok" id="dk">Theek hai</button></div></dialog>
+<div id="tt" role="status"></div>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-var sb=supabase.createClient(CFG.url,CFG.key),$=function(i){return document.getElementById(i)};
+var sb=supabase.createClient(CFG.url,CFG.key),$=function(i){return document.getElementById(i)},DATA=[],F='all',COL=['#FFC233','#3DD6A3','#FF9FC0','#9ED0FF','#C9A8FF','#FFB38A'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-async function load(){var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Admin access nahi hai';return}
- $('lg').style.display='none';$('m').textContent=r.data.length+' cafe';
- $('L').innerHTML=r.data.map(function(c){var end=new Date(c.paid_until||c.trial_ends),d=Math.ceil((end-new Date())/864e5),live=['trial','active'].indexOf(c.status)>=0&&d>0;
-  return '<div class=c><b>'+esc(c.name)+'</b> <span class="s '+(live?'ok':'bad')+'">'+(live?c.status+', '+d+' din baaki':'band')+'</span><br>'+esc(c.email)+' | '+esc(c.phone)+'<br>'+
-  '<button data-i="'+c.id+'" data-s="trial" data-d="7">+7 din demo</button><button data-i="'+c.id+'" data-s="active" data-d="30">+30 din plan</button><button data-i="'+c.id+'" data-s="active" data-d="365">+1 saal</button><button data-i="'+c.id+'" data-s="blocked" data-d="0">Band karo</button><button data-i="'+c.id+'" data-cd="1">Custom din</button><button data-i="'+c.id+'" data-pw="1">Password badlo</button></div>'}).join('')}
-$('in').onclick=async function(){var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(r.error)$('m').textContent=r.error.message;else load()};
-$('L').onclick=async function(e){var b=e.target.closest('button');if(!b)return;var r,days=+b.dataset.d,st=b.dataset.s;
- if(b.dataset.pw){var np=prompt('Is cafe ka naya password (kam se kam 8 akshar):');if(!np)return;if(np.length<8){$('m').textContent='Password 8+ akshar ka rakho';return}
-  r=await sb.rpc('admin_set_password',{p_cafe:b.dataset.i,p_password:np});$('m').textContent=r.error?r.error.message:'Password badal diya. Cafe ko naya password bata do.';return}
- if(b.dataset.cd){days=parseInt(prompt('Kitne din badhane hain?','30'));if(!(days>0))return;st='active'}
- r=await sb.rpc('admin_set',{p_cafe:b.dataset.i,p_status:st,p_days:days});if(r.error)$('m').textContent=r.error.message;else load()};
+function toast(t){var e=$('tt');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2800)}
+function info(c){var end=new Date(c.paid_until||c.trial_ends),d=Math.ceil((end-new Date())/864e5),live=['trial','active'].indexOf(c.status)>=0&&d>0;
+ return{d:d,live:live,k:!live?'bd':(d<=7?'wn':'')}}
+function wa(p){var n=String(p||'').replace(/\D/g,'');if(n.length===10)n='91'+n;return n}
+function ask(o){return new Promise(function(res){var dl=$('dl'),i=$('di');$('dt').textContent=o.t;$('dp').textContent=o.p||'';
+ i.className=o.f?'':'hide';if(o.f){i.type=o.f;i.value=o.v||'';i.placeholder=o.ph||''}
+ $('dk').textContent=o.ok||'Theek hai';$('dk').className='ok'+(o.dg?' dg':'');var done=false;
+ function fin(v){if(done)return;done=true;dl.close();res(v)}
+ $('dk').onclick=function(){fin(o.f?i.value:true)};$('dc').onclick=function(){fin(null)};dl.onclose=function(){fin(null)};dl.showModal();if(o.f)i.focus()})}
+function stats(){var a=DATA.map(info),live=a.filter(function(x){return x.live}).length,soon=a.filter(function(x){return x.k==='wn'}).length,off=a.length-live;
+ $('st').innerHTML='<div class="s hl"><span class="n">'+a.length+'</span><span>Total cafe</span></div><div class="s"><span class="n">'+live+'</span><span>Abhi chalu</span></div><div class="s wn"><span class="n">'+soon+'</span><span>7 din me khatam</span></div><div class="s bd"><span class="n">'+off+'</span><span>Band ya expire</span></div>';
+ $('sub').textContent=a.length+' cafe · '+live+' chalu'}
+function draw(){var q=$('q').value.trim().toLowerCase(),rows=DATA.filter(function(c){var x=info(c);
+  if(F==='live'&&!x.live)return false;if(F==='soon'&&x.k!=='wn')return false;if(F==='off'&&x.live)return false;
+  return !q||[c.name,c.email,c.phone].join(' ').toLowerCase().indexOf(q)>=0});
+ if(!rows.length){$('L').innerHTML='<div class="em">'+(DATA.length?'Is filter me koi cafe nahi mila.':'Abhi koi cafe register nahi hua. Landing page ka link share karo.')+'</div>';return}
+ $('L').innerHTML=rows.map(function(c,j){var x=info(c),nm=c.name||'Cafe',pct=x.live?Math.min(100,x.d/30*100):0,w=wa(c.phone),
+  txt=!x.live?(c.status==='blocked'?'Band kiya hua':'Expire ho gaya'):x.d+' din baaki',lbl=!x.live?'Band':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
+  return '<article class="c '+x.k+'"><div class="hd"><div class="av" style="background:'+COL[(nm.charCodeAt(0)||0)%COL.length]+'">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+'</h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+
+  '<div class="mt"><div><i style="width:'+pct+'%"></i></div><p><span>'+txt+'</span><span>'+(c.created_at?'Juda: '+new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')+'</span></p></div>'+
+  '<div class="ac"><button '+i+' data-s="trial" data-d="7">+7 din demo</button><button class="p" '+i+' data-s="active" data-d="30">+30 din plan</button><button '+i+' data-s="active" data-d="365">+1 saal</button></div>'+
+  '<div class="ac2"><button '+i+' data-cd="1">Custom din</button><button '+i+' data-pw="1">Password badlo</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Band karo</button></div></article>'}).join('')}
+async function load(quiet){if(!quiet)$('L').innerHTML='<div class="sk"></div><div class="sk"></div>';
+ var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Is account ko admin access nahi hai.';return false}
+ $('lg').classList.add('hide');$('dash').classList.remove('hide');DATA=r.data||[];stats();draw();return true}
+$('in').onclick=async function(){$('m').textContent='';var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+ if(r.error){$('m').textContent=r.error.message;return}if(!(await load())){await sb.auth.signOut()}};
+$('pw').onkeydown=function(e){if(e.key==='Enter')$('in').click()};
+$('out').onclick=async function(){await sb.auth.signOut();location.reload()};
+$('rf').onclick=async function(){await load(true);toast('List taaza ho gayi')};
+$('q').oninput=draw;
+$('fl').onclick=function(e){var b=e.target.closest('button');if(!b)return;F=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
+$('L').onclick=async function(e){var b=e.target.closest('button');if(!b)return;var r,days=+b.dataset.d,st=b.dataset.s,id=b.dataset.i;
+ if(b.dataset.pw){var np=await ask({t:'Naya password',p:'Kam se kam 8 akshar. Baad me cafe ko bata dena.',f:'text',ph:'Naya password',ok:'Password badlo'});if(np===null)return;
+  if(np.length<8){toast('Password 8+ akshar ka rakho');return}
+  r=await sb.rpc('admin_set_password',{p_cafe:id,p_password:np});toast(r.error?r.error.message:'Password badal diya');return}
+ if(b.dataset.cd){var v=await ask({t:'Kitne din badhane hain?',p:'Plan itne din aage badh jayega.',f:'number',v:'30',ok:'Din badhao'});days=parseInt(v);if(!(days>0))return;st='active'}
+ if(st==='blocked'){if(!(await ask({t:b.dataset.n+' band karein?',p:'Cafe ka data surakshit rahega, par app turant band ho jayega.',ok:'Band karo',dg:1})))return}
+ r=await sb.rpc('admin_set',{p_cafe:id,p_status:st,p_days:days});if(r.error){toast(r.error.message);return}
+ await load(true);toast(st==='blocked'?'Cafe band kar diya':'+'+days+' din jod diye')};
 sb.auth.getSession().then(function(r){if(r.data.session)load()});
 </script></body></html>
