@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<style>body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#F6F4FA;color:#241B35;padding:16px;max-width:620px;margin:auto}h1{margin:0 0 12px}
+input{width:100%;padding:11px;margin:5px 0;border:1.5px solid #E4DFEE;border-radius:10px;font:inherit}button{padding:8px 12px;border:0;border-radius:8px;background:#F0ECF7;font:inherit;margin:3px 3px 0 0}
+.go{background:#B5174F;color:#fff}.c{background:#fff;border:1px solid #E4DFEE;border-radius:12px;padding:12px;margin:10px 0}.s{font-size:12px;padding:2px 8px;border-radius:99px;background:#F0ECF7}.bad{background:#fbb}.ok{background:#bdf0d9}</style></head><body>
+<h1>Cafe admin</h1><div id="lg"><input id="em" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button class="go" id="in">Login</button></div><p id="m"></p><div id="L"></div>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient(CFG.url,CFG.key),$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function load(){var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Admin access nahi hai';return}
+ $('lg').style.display='none';$('m').textContent=r.data.length+' cafe';
+ $('L').innerHTML=r.data.map(function(c){var end=new Date(c.paid_until||c.trial_ends),d=Math.ceil((end-new Date())/864e5),live=['trial','active'].indexOf(c.status)>=0&&d>0;
+  return '<div class=c><b>'+esc(c.name)+'</b> <span class="s '+(live?'ok':'bad')+'">'+(live?c.status+', '+d+' din baaki':'band')+'</span><br>'+esc(c.email)+' | '+esc(c.phone)+'<br>'+
+  '<button data-i="'+c.id+'" data-s="trial" data-d="7">+7 din demo</button><button data-i="'+c.id+'" data-s="active" data-d="30">+30 din plan</button><button data-i="'+c.id+'" data-s="active" data-d="365">+1 saal</button><button data-i="'+c.id+'" data-s="blocked" data-d="0">Band karo</button><button data-i="'+c.id+'" data-cd="1">Custom din</button><button data-i="'+c.id+'" data-pw="1">Password badlo</button></div>'}).join('')}
+$('in').onclick=async function(){var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(r.error)$('m').textContent=r.error.message;else load()};
+$('L').onclick=async function(e){var b=e.target.closest('button');if(!b)return;var r,days=+b.dataset.d,st=b.dataset.s;
+ if(b.dataset.pw){var np=prompt('Is cafe ka naya password (kam se kam 8 akshar):');if(!np)return;if(np.length<8){$('m').textContent='Password 8+ akshar ka rakho';return}
+  r=await sb.rpc('admin_set_password',{p_cafe:b.dataset.i,p_password:np});$('m').textContent=r.error?r.error.message:'Password badal diya. Cafe ko naya password bata do.';return}
+ if(b.dataset.cd){days=parseInt(prompt('Kitne din badhane hain?','30'));if(!(days>0))return;st='active'}
+ r=await sb.rpc('admin_set',{p_cafe:b.dataset.i,p_status:st,p_days:days});if(r.error)$('m').textContent=r.error.message;else load()};
+sb.auth.getSession().then(function(r){if(r.data.session)load()});
+</script></body></html>

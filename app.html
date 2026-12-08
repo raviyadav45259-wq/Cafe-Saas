@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Party Room Booking</title>
+<meta name="claude:search" content="A mobile booking diary for cafes that rent party rooms by the hour for birthdays and celebrations. Add bookings with date, time slot, room, decoration package and advance payment, avoid double bookings, and send WhatsApp confirmations and reminders. Works like a digital version of the booking notebook.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<style>
+:root{--bg:#F6F4FA;--card:#fff;--tx:#241B35;--mut:#6E6584;--pri:#B5174F;--pri-t:#fff;--ok:#0E8F6B;--bd:#E4DFEE;--soft:#F0ECF7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171122;--card:#241B35;--tx:#F1ECF8;--mut:#A99FC0;--pri:#FF5C93;--pri-t:#1b0a12;--ok:#3DD6A3;--bd:#3A2E52;--soft:#2E2442}}
+:root[data-theme="dark"]{--bg:#171122;--card:#241B35;--tx:#F1ECF8;--mut:#A99FC0;--pri:#FF5C93;--pri-t:#1b0a12;--ok:#3DD6A3;--bd:#3A2E52;--soft:#2E2442}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+h1,h2,.num{font-family:"Baloo 2",system-ui,sans-serif;margin:0}
+header{padding:16px 16px 4px}
+h1{font-size:24px;line-height:1.1}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+main{padding:8px 16px 16px;max-width:560px;margin:0 auto}
+.row{display:flex;gap:8px;align-items:center;margin:10px 0}
+.row input{flex:1}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--soft)}
+.ic{padding:10px 16px;font-size:20px;line-height:1}
+.pri{background:var(--pri);color:var(--pri-t);font-weight:600;width:100%;padding:13px;font-size:17px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.stats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:22px;line-height:1.1}
+.stats span{font-size:12px;color:var(--mut)}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.card.x{opacity:.5}
+.tm{min-width:74px;border-right:3px solid var(--rc,var(--pri));padding-right:10px;text-align:right}
+.tm b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:22px;line-height:1}
+.tm span{font-size:12px;color:var(--mut)}
+.bd{flex:1;min-width:0}
+.bd h2{font-size:18px;line-height:1.2}
+.bd p{margin:2px 0;font-size:14px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);margin-right:4px}
+.tag.ok{background:var(--ok);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button{padding:7px 10px;font-size:13px}
+.wa{background:#1FA855;color:#fff}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+.hint{font-size:13px;color:var(--mut);background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.li button{padding:6px 10px;font-size:13px}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px 14px 14px;margin-bottom:14px}
+.sec h2{font-size:18px;margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border-radius:0;background:none;padding:14px 4px;color:var(--mut);font-weight:600}
+nav button.on{color:var(--pri)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.s{opacity:1}
+.tagok{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ok);color:#fff}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:8px 0 14px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mut)}
+.bar i{display:block;width:100%;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+nav button{font-size:13px;transition:transform .15s}nav button.on{box-shadow:inset 0 3px 0 var(--pri)}button{transition:transform .12s}button:active{transform:scale(.95)}
+header{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#7A3FC4,var(--pri));color:#fff;padding:18px 16px 14px;border-radius:0 0 24px 24px;overflow:hidden}header p{color:rgba(255,255,255,.85)}.bal{width:120px;flex:none}.bal g{transform-box:fill-box;transform-origin:50% 100%}.b1{animation:fl 4s ease-in-out infinite}.b2{animation:fl 5s ease-in-out -1s infinite}.b3{animation:fl 4.5s ease-in-out -2s infinite}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes gr{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}@keyframes dots{to{background-position:22px 22px}}
+#app>*{animation:rise .35s both}.card{box-shadow:0 2px 10px rgba(36,27,53,.07)}.bar i,.pr i{transform-origin:bottom;animation:gr .6s ease both}.fin{background:var(--ok);color:#fff}
+.hero{background:linear-gradient(135deg,#7A3FC4,var(--pri));color:#fff;border-radius:18px;padding:16px;margin:8px 0 12px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px}.hero::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.22) 2px,transparent 3px);background-size:22px 22px;animation:dots 8s linear infinite;pointer-events:none}.hero b{font-family:'Baloo 2',system-ui,sans-serif;font-size:40px;line-height:1.1}.hero b.neg{color:#FFD6D6}.hero span,.hero small{opacity:.9;font-size:14px}
+.bar2{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mut);height:100%}.pr{flex:1;width:100%;display:flex;align-items:flex-end;gap:2px}.pr i{flex:1;display:block;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}.pr i.e{background:#0FA3A3}
+.cat{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.cat span{width:42%}.cb{flex:1;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.cb i{display:block;height:100%;background:#0FA3A3;border-radius:99px;transform-origin:left;animation:gx .7s ease both}.cat b{font-size:13px;min-width:64px;text-align:right}
+.wk{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto}.wk button{flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:var(--card);border:1px solid var(--bd)}.wk button.on{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}.wk b{font-family:'Baloo 2',system-ui,sans-serif;font-size:18px;line-height:1.1}.wk small{font-size:11px}.wk i{font-style:normal;font-size:8px;color:var(--ok);height:10px}.wk button.on i{color:var(--pri-t)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{font-size:13px;padding:6px 10px}
+.track{position:relative;height:34px;background:var(--soft);border-radius:8px;overflow:hidden}.blk{position:absolute;top:2px;bottom:2px;border-radius:6px;color:#fff;font-size:11px;line-height:30px;padding:0 5px;overflow:hidden;white-space:nowrap;animation:gx .5s ease both;transform-origin:left}.tl-n{margin:12px 0 4px;font-weight:600}.tk{position:relative;height:16px;font-size:10px;color:var(--mut);margin-top:12px}.tk span{position:absolute;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.trial{background:var(--soft);padding:6px 16px;font-size:13px;display:flex;justify-content:space-between;align-items:center}.trial button{padding:4px 10px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div><h1 id='ttl'></h1><p>Party room booking diary</p></div><svg class='bal' viewBox='0 0 120 70' aria-hidden='true'><g class='b1'><ellipse cx='25' cy='24' rx='13' ry='16' fill='#FFD166'/><path d='M25 40 q-4 12 2 26' stroke='#fff' fill='none' opacity='.7'/></g><g class='b2'><ellipse cx='62' cy='20' rx='14' ry='17' fill='#06D6A0'/><path d='M62 37 q4 12 -2 30' stroke='#fff' fill='none' opacity='.7'/></g><g class='b3'><ellipse cx='98' cy='26' rx='12' ry='15' fill='#FF8FB1'/><path d='M98 41 q-3 12 3 24' stroke='#fff' fill='none' opacity='.7'/></g></svg></header>
+<div id=trial></div><main id="app"></main>
+<nav>
+<button data-t="today">Aaj</button>
+<button data-t="new">+ Naya</button>
+<button data-t="acc">Hisaab</button>
+<button data-t="grow">Growth</button>
+<button data-t="set">Settings</button>
+</nav>
+<div id="toast"></div>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var K='partyroom_v1',S=null,tab='today',editId=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.rooms){S={cafe:'Mera Cafe',rooms:[{id:'r1',name:'Room 1'},{id:'r2',name:'Room 2'}],packages:[{id:'p1',name:'Basic Decor',price:1500},{id:'p2',name:'Balloon + Cake Table',price:2500},{id:'p3',name:'Premium Theme',price:4000}],bookings:[]}}
+var sb=null,UID=null,svT=null;
+function save(){try{localStorage.setItem(K+UID,JSON.stringify(S))}catch(e){}clearTimeout(svT);svT=setTimeout(function(){if(!sb||!UID)return;sb.from('cafe_data').upsert({cafe_id:UID,data:S,updated_at:new Date().toISOString()}).then(function(r){if(r.error)toast('Save nahi hua: '+r.error.message)})},700)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ymd(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+var date=ymd(new Date());
+function shift(d,n){var x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return ymd(x)}
+function tmin(s){var p=s.split(':');return +p[0]*60+ +p[1]}
+function t12(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(mi<10?'0':'')+mi+' '+ap}
+function dlabel(d){return new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
+function room(id){for(var i=0;i<S.rooms.length;i++)if(S.rooms[i].id===id)return S.rooms[i];return{name:'Room'}}
+function pkg(id){for(var i=0;i<S.packages.length;i++)if(S.packages[i].id===id)return S.packages[i];return null}
+var COL=['#B5174F','#0E8F6B','#3B6FD4','#C98A0B','#7A3FC4'];
+function rcol(id){for(var i=0;i<S.rooms.length;i++)if(S.rooms[i].id===id)return COL[i%COL.length];return COL[0]}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='s';setTimeout(function(){t.className=''},1800)}
+function wa(b,kind){
+ var ph=String(b.phone||'').replace(/\D/g,'');if(ph.length===10)ph='91'+ph;
+ var p=pkg(b.pkg),bal=b.total-b.adv;
+ var m=kind==='r'
+  ?'Namaste '+b.name+' ji! Reminder: aapki '+(b.occ||'party')+' booking '+dlabel(b.date)+' ko '+t12(b.start)+' baje '+S.cafe+' me hai. Baaki payment: Rs '+bal+'. Milte hain!'
+  :'Namaste '+b.name+' ji! '+S.cafe+' me aapki '+(b.occ||'party')+' booking confirm hai.\nDate: '+dlabel(b.date)+'\nTime: '+t12(b.start)+' se '+t12(b.start+b.dur)+'\nRoom: '+room(b.room).name+(p?'\nDecoration: '+p.name:'')+'\nTotal: Rs '+b.total+' | Advance: Rs '+b.adv+' | Baaki: Rs '+bal+'\nDhanyavaad!';
+ window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(m),'_blank');
+}
+function card(b){
+ var x=b.status==='cancelled',bal=b.total-b.adv,p=pkg(b.pkg);
+ return '<div class="card'+(x?' x':'')+'" style="--rc:'+rcol(b.room)+'"><div class="tm"><b>'+t12(b.start).replace(' ','<small> ')+'</small></b><span>'+(b.dur/60)+' ghanta</span></div><div class="bd"><h2>'+esc(b.name)+'</h2><p>'+esc(room(b.room).name)+(b.occ?' • '+esc(b.occ):'')+(p?' • '+esc(p.name):'')+'</p><p>'+(b.phone?esc(b.phone)+' • ':'')+'Baaki Rs '+bal+'</p>'+(b.note?'<p>'+esc(b.note)+'</p>':'')+
+ (b.status!=='confirmed'?'<span class="tag'+(b.status==='done'?' ok':'')+'">'+(b.status==='done'?'Ho gayi':'Cancel')+'</span>':'')+
+ '<div class="acts"><button class="wa" data-a="wc" data-i="'+b.id+'">Confirm msg</button><button class="wa" data-a="wr" data-i="'+b.id+'">Reminder</button><button data-a="ed" data-i="'+b.id+'">Edit</button>'+
+ (b.status==='confirmed'?'<button data-a="dn" data-i="'+b.id+'">Done</button><button data-a="cx" data-i="'+b.id+'">Cancel</button>':'<button data-a="re" data-i="'+b.id+'">Wapas chalu</button>')+'</div></div></div>'
+}
+function vToday(){
+ var L=S.bookings.filter(function(b){return b.date===date}).sort(function(a,b){return a.start-b.start});
+ var A=L.filter(function(b){return b.status!=='cancelled'}),t=0,ad=0;
+ A.forEach(function(b){t+=b.total;ad+=b.adv});
+ return '<div class="row"><button class="ic" data-a="pv" aria-label="Pichla din">&#8249;</button><input type="date" id="dt" value="'+date+'"><button class="ic" data-a="nx" aria-label="Agla din">&#8250;</button><button data-a="td">Aaj</button></div>'+
+ '<div class="stats"><div><b>'+A.length+'</b><span>booking</span></div><div><b>&#8377;'+ad+'</b><span>advance mila</span></div><div><b>&#8377;'+(t-ad)+'</b><span>baaki</span></div></div>'+
+ (L.length?L.map(card).join(''):'<p class="empty">'+dlabel(date)+' ko koi booking nahi hai.<br>Neeche "+ Naya" dabake pehli booking likho.</p>')
+}
+function vForm(){
+ var b=null;if(editId)for(var i=0;i<S.bookings.length;i++)if(S.bookings[i].id===editId)b=S.bookings[i];
+ b=b||{date:date,start:1080,dur:120,room:S.rooms[0]?S.rooms[0].id:'',pkg:'',adv:0,total:0,name:'',phone:'',occ:'Birthday',note:''};
+ var hh=String(Math.floor(b.start/60)).padStart(2,'0')+':'+String(b.start%60).padStart(2,'0');
+ var ro=S.rooms.map(function(r){return '<option value="'+r.id+'"'+(r.id===b.room?' selected':'')+'>'+esc(r.name)+'</option>'}).join('');
+ var po='<option value="">Koi nahi</option>'+S.packages.map(function(p){return '<option value="'+p.id+'"'+(p.id===b.pkg?' selected':'')+'>'+esc(p.name)+' - Rs '+p.price+'</option>'}).join('');
+ var du=[60,90,120,180,240].map(function(d){return '<option value="'+d+'"'+(d===b.dur?' selected':'')+'>'+d/60+' ghanta</option>'}).join('');
+ var oc=['Birthday','Anniversary','Kitty / Get-together','Baby shower','Proposal','Dusra'].map(function(o){return '<option'+(o===b.occ?' selected':'')+'>'+o+'</option>'}).join('');
+ return '<h2>'+(editId?'Booking badlo':'Nayi booking')+'</h2>'+
+ '<label for="f_name">Naam</label><input id="f_name" value="'+esc(b.name)+'" autocomplete="off">'+
+ '<label for="f_phone">WhatsApp number</label><input id="f_phone" type="tel" inputmode="numeric" value="'+esc(b.phone)+'">'+
+ '<div class="g2"><div><label for="f_date">Date</label><input id="f_date" type="date" value="'+b.date+'"></div><div><label for="f_time">Shuru ka time</label><input id="f_time" type="time" step="900" value="'+hh+'"></div>'+
+ '<div><label for="f_dur">Kitni der</label><select id="f_dur">'+du+'</select></div><div><label for="f_room">Room</label><select id="f_room">'+ro+'</select></div></div>'+
+ '<div id="busy" class="hint"></div>'+
+ '<label for="f_occ">Kis cheez ka celebration</label><select id="f_occ">'+oc+'</select>'+
+ '<label for="f_pkg">Decoration package</label><select id="f_pkg">'+po+'</select>'+
+ '<div class="g2"><div><label for="f_total">Total (Rs)</label><input id="f_total" type="number" inputmode="numeric" value="'+b.total+'"></div><div><label for="f_adv">Advance mila (Rs)</label><input id="f_adv" type="number" inputmode="numeric" value="'+b.adv+'"></div></div>'+
+ '<label for="f_note">Note (cake, balloons, guests)</label><textarea id="f_note" rows="2">'+esc(b.note)+'</textarea>'+
+ '<button class="pri" data-a="sv">Booking save karo</button>'+(editId?'<button style="width:100%;margin-top:8px" data-a="cn">Rehne do</button>':'')
+}
+function busy(){
+ var d=document.getElementById('f_date'),r=document.getElementById('f_room'),h=document.getElementById('busy');if(!d||!h)return;
+ var L=S.bookings.filter(function(b){return b.date===d.value&&b.room===r.value&&b.status!=='cancelled'&&b.id!==editId}).sort(function(a,b){return a.start-b.start});
+ h.textContent=L.length?'Is room me us din booked: '+L.map(function(b){return t12(b.start)+' - '+t12(b.start+b.dur)}).join(', '):'Is room me us din poora din khali hai.'
+}
+function vSet(){
+ return '<div class="sec"><h2>Cafe ka naam</h2><input id="s_cafe" value="'+esc(S.cafe)+'"></div>'+
+ '<div class="sec"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button data-a="rr" data-i="'+r.id+'">Hatao</button></div>'}).join('')+
+ '<div class="row"><input id="n_room" placeholder="Naye room ka naam"><button data-a="ar">Jodo</button></div></div>'+
+ '<div class="sec"><h2>Decoration packages</h2>'+S.packages.map(function(p){return '<div class="li"><span>'+esc(p.name)+' - Rs '+p.price+'</span><button data-a="rp" data-i="'+p.id+'">Hatao</button></div>'}).join('')+
+ '<div class="row"><input id="n_pn" placeholder="Package ka naam"><input id="n_pp" type="number" inputmode="numeric" placeholder="Rs" style="max-width:90px"><button data-a="ap">Jodo</button></div></div>'+
+ '<div class="sec"><h2>Backup</h2><p class="hint">Data is phone ke browser me save hota hai. Backup banake copy karo aur apne Gmail/WhatsApp me khud ko bhej do. Phone badle to yahi text paste karke restore karo.</p><textarea id="bk" rows="4" placeholder="Backup yahan dikhega, ya restore ke liye yahan paste karo"></textarea><div class="g2" style="margin-top:8px"><button data-a="bk">Backup banao</button><button data-a="rs">Restore karo</button></div><button data-a="bs" style="width:100%;margin-top:8px">Gmail / WhatsApp pe bhejo</button></div>'
+}
+function render(){
+ document.getElementById('ttl').textContent=S.cafe;document.title=S.cafe+' - Booking';
+ var n=document.querySelectorAll('nav button');for(var i=0;i<n.length;i++)n[i].className=n[i].getAttribute('data-t')===tab?'on':'';
+ document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='new'?vForm():vSet();
+ if(tab==='new')busy();
+}
+function find(id){for(var i=0;i<S.bookings.length;i++)if(S.bookings[i].id===id)return S.bookings[i]}
+function val(id){return document.getElementById(id).value}
+document.addEventListener('change',function(e){
+ var id=e.target.id;
+ if(id==='dt'&&e.target.value){date=e.target.value;render()}
+ else if(id==='f_date'||id==='f_room')busy();
+ else if(id==='f_pkg'){var p=pkg(e.target.value);if(p)document.getElementById('f_total').value=p.price}
+ else if(id==='s_cafe'){S.cafe=e.target.value.trim()||'Mera Cafe';save();document.getElementById('ttl').textContent=S.cafe}
+});
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-t]');
+ if(t){tab=t.getAttribute('data-t');if(tab!=='new')editId=null;render();window.scrollTo(0,0);return}
+ var el=e.target.closest('[data-a]');if(!el)return;
+ var a=el.getAttribute('data-a'),i=el.getAttribute('data-i'),b=i?find(i):null;
+ if(a==='pv'){date=shift(date,-1);render()}
+ else if(a==='nx'){date=shift(date,1);render()}
+ else if(a==='td'){date=ymd(new Date());render()}
+ else if(a==='wc'&&b)wa(b,'c');
+ else if(a==='wr'&&b)wa(b,'r');
+ else if(a==='ed'){editId=i;tab='new';render();window.scrollTo(0,0)}
+ else if(a==='dn'&&b){b.status='done';save();render()}
+ else if(a==='cx'&&b){b.status='cancelled';save();render()}
+ else if(a==='re'&&b){b.status='confirmed';save();render()}
+ else if(a==='cn'){editId=null;tab='today';render()}
+ else if(a==='sv'){
+  var nm=val('f_name').trim();if(!nm){toast('Naam likho');return}
+  var d=val('f_date'),st=tmin(val('f_time')||'18:00'),du=+val('f_dur'),rm=val('f_room');
+  if(!d||!rm){toast('Date aur room chuno');return}
+  var clash=S.bookings.filter(function(x){return x.id!==editId&&x.date===d&&x.room===rm&&x.status!=='cancelled'&&st<x.start+x.dur&&x.start<st+du})[0];
+  if(clash){toast('Is slot me '+clash.name+' ki booking hai');return}
+  var nb={id:editId||uid(),name:nm,phone:val('f_phone').trim(),date:d,start:st,dur:du,room:rm,occ:val('f_occ'),pkg:val('f_pkg'),total:+val('f_total')||0,adv:+val('f_adv')||0,note:val('f_note').trim(),status:'confirmed'};
+  if(editId){var o=find(editId);nb.status=o.status;S.bookings[S.bookings.indexOf(o)]=nb}else S.bookings.push(nb);
+  save();date=d;editId=null;tab='today';render();toast('Booking save ho gayi');
+ }
+ else if(a==='ar'){var v=val('n_room').trim();if(v){S.rooms.push({id:uid(),name:v});save();render()}}
+ else if(a==='rr'){if(confirm&&false){}S.rooms=S.rooms.filter(function(r){return r.id!==i});save();render()}
+ else if(a==='ap'){var pn=val('n_pn').trim(),pp=+val('n_pp')||0;if(pn){S.packages.push({id:uid(),name:pn,price:pp});save();render()}}
+ else if(a==='rp'){S.packages=S.packages.filter(function(p){return p.id!==i});save();render()}
+ else if(a==='bk'){var tx=JSON.stringify(S);document.getElementById('bk').value=tx;try{navigator.clipboard.writeText(tx).then(function(){toast('Copy ho gaya')},function(){toast('Text select karke copy karo')})}catch(x){toast('Text select karke copy karo')}}
+ else if(a==='rs'){try{var d2=JSON.parse(val('bk'));if(!d2.rooms||!d2.bookings)throw 0;S=d2;save();render();toast('Restore ho gaya')}catch(x){toast('Backup text sahi nahi hai')}}
+});
+var DT={c:['Namaste {naam} ji! {cafe} me aapki {occasion} booking confirm hai.','Date: {date}','Time: {time}','Room: {room}','Decoration: {package}','Total: Rs {total} | Advance: Rs {advance} | Baaki: Rs {baaki}','Dhanyavaad!'].join(String.fromCharCode(10)),r:'Namaste {naam} ji! Reminder: aapki {occasion} booking {date} ko {time} baje {cafe} me hai. Baaki payment: Rs {baaki}. Milte hain!',w:'Namaste {naam} ji! Pichhle saal {date} ko aapne {cafe} me {occasion} celebrate kiya tha. Is saal bhi us din ke liye room book karein? Special decoration offer ke liye abhi reply karein.'};
+function ensure(){if(!S.tpl)S.tpl=DT;if(!S.sent)S.sent={}}
+function digits(s){return String(s||'').split('').filter(function(c){return c>='0'&&c<='9'}).join('')}
+function fill(t,b){var p=pkg(b.pkg),m={naam:b.name,cafe:S.cafe,occasion:b.occ||'party',date:dlabel(b.date),time:t12(b.start),room:room(b.room).name,package:p?p.name:'-',total:b.total,advance:b.adv,baaki:b.total-b.adv};for(var k in m)t=t.split('{'+k+'}').join(m[k]);return t}
+function wa(b,kind){ensure();var ph=digits(b.phone);if(ph.length===10)ph='91'+ph;window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(fill(S.tpl[kind==='r'||kind==='w'?kind:'c'],b)),'_blank')}
+function dd(d){return new Date(d+'T00:00')}
+var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WN=['Ravivar','Somvar','Mangalvar','Budhvar','Guruvar','Shukravar','Shanivar'];
+function topOf(o){var bk=null,bv=0;for(var k in o)if(o[k]>bv){bv=o[k];bk=k}return bk===null?null:[bk,bv]}
+function low(a){var bi=0;for(var i=1;i<a.length;i++)if(a[i]<a[bi])bi=i;return bi}
+function vGrow(){
+ ensure();
+ var today=ymd(new Date()),T=dd(today),B=S.bookings.filter(function(b){return b.status!=='cancelled'}),seen={},W=[];
+ B.forEach(function(b){var ph=digits(b.phone);if(!ph||b.date>=today)return;var o=dd(b.date),n=new Date(T.getFullYear(),o.getMonth(),o.getDate());if(n<T)n.setFullYear(T.getFullYear()+1);var days=Math.round((n-T)/864e5);if(days>10)return;var k=ph+'-'+b.date.slice(5);if(seen[k])return;seen[k]=1;W.push({b:b,days:days,key:k+'-'+n.getFullYear(),n:ymd(n)})});
+ W.sort(function(a,b){return a.days-b.days});
+ var h='<h2>Wapas bulao</h2><p class=hint>Pichhle saal jinki booking in dino me thi, unko 2 din pehle msg bhejo. App kholte hi list yahan dikhegi.</p>';
+ h+=W.length?W.map(function(w){var s=S.sent[w.key];return '<div class=card><div class=bd><h2>'+esc(w.b.name)+'</h2><p>'+esc(w.b.occ||'Party')+' &bull; pichhli baar '+dlabel(w.b.date)+'</p><p>'+(w.days===0?'Aaj hi':w.days+' din baad')+' ('+dlabel(w.n)+')</p>'+(s?'<span class=tagok>Bhej diya</span>':w.days<=2?'<span class=tag>Aaj msg bhejo</span>':'')+'<div class=acts><button class=wa data-a=wm data-i='+w.b.id+' data-k='+w.key+'>'+(s?'Dobara bhejo':'WhatsApp msg')+'</button></div></div></div>'}).join(''):'<p class=empty>Agle 10 din me kisi purani booking ki saalgirah nahi hai. Pichhle saal ka data Settings me import karo.</p>';
+ h+='<h2 style=margin-top:20px>Business analysis</h2>';
+ if(B.length<3)return h+'<p class=empty>Analysis ke liye kam se kam 3 booking chahiye. Settings me pichhle saal ka data import karo.</p>';
+ var rev=0,mo=[0,0,0,0,0,0,0,0,0,0,0,0],wd=[0,0,0,0,0,0,0],oc={},hr={},pk={},cu={};
+ B.forEach(function(b){var d=dd(b.date),p=pkg(b.pkg),ph=digits(b.phone),o=b.occ||'Dusra',x=Math.floor(b.start/60);rev+=b.total;mo[d.getMonth()]++;wd[d.getDay()]++;oc[o]=(oc[o]||0)+1;hr[x]=(hr[x]||0)+1;if(p)pk[p.name]=(pk[p.name]||0)+1;if(ph)cu[ph]=(cu[ph]||0)+1});
+ var np=Object.keys(cu),rp=np.filter(function(k){return cu[k]>1}).length,mx=Math.max.apply(null,mo);
+ h+='<div class=stats><div><b>'+B.length+'</b><span>total booking</span></div><div><b>&#8377;'+rev+'</b><span>total kamai</span></div><div><b>&#8377;'+Math.round(rev/B.length)+'</b><span>average booking</span></div></div>';
+ h+='<p class=hint>Mahine ke hisaab se booking (saare saal milake)</p><div class=bars>'+mo.map(function(v,i){return '<div class=bar><i style=height:'+Math.round(v/mx*100)+'%></i><span>'+MN[i]+'</span></div>'}).join('')+'</div>';
+ var bm=mo.indexOf(mx),sw=low(wd),bw=wd.indexOf(Math.max.apply(null,wd)),to=topOf(oc),tp=topOf(pk),th=topOf(hr),I=[];
+ I.push(MN[bm]+' sabse busy mahina hai ('+mo[bm]+' booking). Usse 3-4 hafte pehle ads aur rebooking msg shuru karo.');
+ I.push(WN[bw]+' sabse zyada bharta hai, aur '+WN[sw]+' sabse khali ('+wd[sw]+' booking). '+WN[sw]+' ke liye combo ya discount offer chalao.');
+ if(to)I.push(to[0]+' sabse zyada hota hai ('+to[1]+' booking). Uske liye alag theme package banao.');
+ if(tp)I.push('Sabse pasand ka package: '+tp[0]+' ('+tp[1]+' baar). Isko pehle dikhao ya thoda upgrade karke upsell karo.');
+ if(th)I.push('Sabse zyada booking '+t12(th[0]*60)+' ke aaspaas shuru hoti hai. Subah ya dopahar ke khali slots par thoda sasta offer do.');
+ if(np.length)I.push(Math.round(rp/np.length*100)+'% customers dobara aaye ('+rp+' / '+np.length+'). Har party ke baad agle saal ka reminder lagao.');
+ return h+'<div class=sec><h2>Kya karein?</h2>'+I.map(function(x){return '<p>&bull; '+esc(x)+'</p>'}).join('')+'</div>'}
+function vSetX(){ensure();
+ return '<div class=sec><h2>WhatsApp msg templates</h2><p class=hint>Apna msg khud likho. Ye shabd likh sakte ho: {naam} {date} {time} {room} {package} {total} {advance} {baaki} {cafe} {occasion}</p><label for=t_c>Booking confirm</label><textarea id=t_c rows=5>'+esc(S.tpl.c)+'</textarea><label for=t_r>Party se pehle reminder</label><textarea id=t_r rows=3>'+esc(S.tpl.r)+'</textarea><label for=t_w>Saalgirah par wapas bulao</label><textarea id=t_w rows=4>'+esc(S.tpl.w)+'</textarea></div><div class=sec><h2>Pichhle saal ka data import</h2><p class=hint>Notebook ya Excel se paste karo, har line me: date, naam, phone, occasion, amount. Jaise 2025-12-14, Rohit, 9876543210, Birthday, 3500. Date DD-MM-YYYY bhi chalegi.</p><textarea id=imp rows=5></textarea><button class=pri data-a=im>Import karo</button></div>'}
+function render(){ensure();document.getElementById('ttl').textContent=S.cafe;document.title=S.cafe+' - Booking';var n=document.querySelectorAll('nav button');for(var i=0;i<n.length;i++)n[i].className=n[i].getAttribute('data-t')===tab?'on':'';document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='new'?vForm():tab==='grow'?vGrow():vSetX()+vSet();if(tab==='new')busy()}
+document.addEventListener('change',function(e){var id=e.target.id||'';if(id.indexOf('t_')===0&&S.tpl){S.tpl[id.slice(2)]=e.target.value;save();toast('Msg save ho gaya')}});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.getAttribute('data-a');
+ if(a==='wm'){var b=find(el.getAttribute('data-i'));if(b){ensure();S.sent[el.getAttribute('data-k')]=1;save();wa(b,'w');render()}}
+ else if(a==='im'){var c=0;val('imp').split(String.fromCharCode(10)).forEach(function(l){var p=l.split(',').map(function(x){return x.trim()}),m=p[0].split('-');if(p.length<2)return;if(m.length<3)m=p[0].split('/');if(m.length<3)return;if(m[0].length<4)m=[m[2],m[1],m[0]];if(m[0].length!==4||isNaN(m[1])||isNaN(m[2]))return;S.bookings.push({id:uid(),name:p[1],phone:p[2]||'',date:m[0]+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2),start:1080,dur:120,room:S.rooms[0]?S.rooms[0].id:'',occ:p[3]||'Birthday',pkg:'',total:+p[4]||0,adv:+p[4]||0,note:'Purana data',status:'done'});c++});save();render();toast(c+' booking import hui')}
+ else if(a==='bs'){var tx=JSON.stringify(S);if(navigator.share){navigator.share({title:S.cafe+' backup',text:tx}).catch(function(){})}else{window.open('mailto:?subject='+encodeURIComponent(S.cafe+' backup')+'&body='+encodeURIComponent(tx))}}
+});
+function ensure(){if(!S.tpl)S.tpl=DT;if(!S.sent)S.sent={};if(!S.exp)S.exp=[]}
+var acm=ymd(new Date()).slice(0,7);
+function mshift(m,n){var d=new Date(m+'-01T00:00');d.setMonth(d.getMonth()+n);return ymd(d).slice(0,7)}
+function mlabel(m){return new Date(m+'-01T00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
+function fin(b){return b.fin!==undefined?b.fin:(b.status==='done'?b.total-b.adv:0)}
+function inc(m){var a=0,f=0;S.bookings.forEach(b=>{if(b.status!=='cancelled'&&b.date.slice(0,7)===m){a+=b.adv||0;f+=fin(b)}});return{a:a,f:f}}
+function exs(m){return S.exp.filter(x=>x.date.slice(0,7)===m)}
+function sumx(m){return exs(m).reduce((s,x)=>s+x.amt,0)}
+function countUp(){document.querySelectorAll('[data-n]').forEach(e=>{var n=+e.dataset.n,r=String.fromCharCode(8377),t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/700),v=n*(1-Math.pow(1-k,3));e.textContent=(v<0?'-':'')+r+Math.abs(Math.round(v));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})}
+function card(b){var x=b.status==='cancelled',bal=b.total-b.adv-fin(b),p=pkg(b.pkg),t=t12(b.start).split(' ');
+ return `<div class='card${x?' x':''}' style='--rc:${rcol(b.room)}'><div class=tm><b>${t[0]}<small> ${t[1]}</small></b><span>${b.dur/60} ghanta</span></div><div class=bd><h2>${esc(b.name)}</h2><p>${esc(room(b.room).name)}${b.occ?' • '+esc(b.occ):''}${p?' • '+esc(p.name):''}</p><p>${b.phone?esc(b.phone)+' • ':''}Advance Rs ${b.adv} • ${bal>0?'Baaki Rs '+bal:'Poora mil gaya'}</p>${b.note?'<p>'+esc(b.note)+'</p>':''}${hold(b)}${b.status==='done'?'<span class=tagok>Ho gayi</span>':x?'<span class=tag>Cancel</span>'+(b.adv>0?'<p>Advance wapas Rs '+(b.ref===undefined?Math.round(b.adv*rfp()/100):b.ref)+', rakha Rs '+(b.adv-(b.ref===undefined?Math.round(b.adv*rfp()/100):b.ref))+'</p><div class=acts><button data-a=rfa data-i='+b.id+'>Poora wapas</button><button data-a=rfk data-i='+b.id+'>Poora rakho</button></div>':''):''}<div class=acts><button class=wa data-a=wc data-i=${b.id}>Confirm msg</button><button class=wa data-a=wr data-i=${b.id}>Reminder</button><button data-a=ed data-i=${b.id}>Edit</button>${b.status==='confirmed'?`${bal>0?`<button class=wa data-a=wp data-i=${b.id}>Payment maango</button>`:''}<button class=fin data-a=bm data-i=${b.id}>Baaki mila${bal>0?' (Rs '+bal+')':''}</button><button data-a=cx data-i=${b.id}>Cancel</button>`:`<button class=wa data-a=wrc data-i=${b.id}>Receipt</button><button class=wa data-a=wv data-i=${b.id}>Review maango</button><button data-a=re data-i=${b.id}>Wapas chalu</button>`}</div></div></div>`}
+function vToday(){var L=S.bookings.filter(b=>b.date===date).sort((a,b)=>a.start-b.start),A=L.filter(b=>b.status!=='cancelled'),got=0,due=0;A.forEach(b=>{got+=b.adv+fin(b);due+=b.total-b.adv-fin(b)});
+ return `<div class=row><button class=ic data-a=pv aria-label='Pichla din'>&#8249;</button><input type=date id=dt value=${date}><button class=ic data-a=nx aria-label='Agla din'>&#8250;</button><button data-a=td>Aaj</button></div><div class=stats><div><b>${A.length}</b><span>booking</span></div><div><b data-n=${got}>0</b><span>ab tak mila</span></div><div><b data-n=${due}>0</b><span>baaki aana hai</span></div></div>${L.length?L.map(card).join(''):'<p class=empty>'+dlabel(date)+' ko koi booking nahi hai.<br>Neeche + Naya dabake pehli booking likho.</p>'}`}
+function vAcc(){var m=acm,c=inc(m),E=exs(m),te=sumx(m),pr=c.a+c.f-te,cat={};E.forEach(x=>cat[x.cat]=(cat[x.cat]||0)+x.amt);
+ var ms=[5,4,3,2,1,0].map(i=>mshift(m,-i)),vals=ms.map(k=>{var q=inc(k);return[q.a+q.f,sumx(k)]}),mx=Math.max(1,...vals.map(v=>Math.max(v[0],v[1]))),cats=['Decoration saaman','Cake / Food','Staff salary','Rent','Bijli / Paani','Marketing','Dusra'],cm=Math.max(1,...Object.values(cat));
+ return `<div class=row><button class=ic data-a=mp aria-label='Pichla mahina'>&#8249;</button><b style=flex:1;text-align:center>${mlabel(m)}</b><button class=ic data-a=mn aria-label='Agla mahina'>&#8250;</button></div><div class=hero><span>Is mahine ka munafa</span><b class='${pr<0?'neg':''}' data-n=${pr}>0</b><small>Kamai Rs ${c.a+c.f} - Kharcha Rs ${te}</small></div><div class=stats><div><b data-n=${c.a}>0</b><span>advance mila</span></div><div><b data-n=${c.f}>0</b><span>baaki mila</span></div><div><b data-n=${te}>0</b><span>kharcha</span></div></div><p class=hint>Pichhle 6 mahine: kamai (gulabi) aur kharcha (hara)</p><div class=bars>${ms.map((k,i)=>`<div class=bar2><div class=pr><i style=height:${Math.round(vals[i][0]/mx*100)}%></i><i class=e style=height:${Math.round(vals[i][1]/mx*100)}%></i></div><span>${MN[+k.slice(5)-1]}</span></div>`).join('')}</div>${Object.keys(cat).length?`<div class=sec><h2>Kharcha kahan gaya</h2>${Object.keys(cat).map(k=>`<div class=cat><span>${esc(k)}</span><div class=cb><i style=width:${Math.round(cat[k]/cm*100)}%></i></div><b>Rs ${cat[k]}</b></div>`).join('')}</div>`:''}<div class=sec><h2>Kharcha likho</h2><div class=g2><div><label for=x_date>Date</label><input id=x_date type=date value=${ymd(new Date())}></div><div><label for=x_amt>Amount (Rs)</label><input id=x_amt type=number inputmode=numeric></div></div><label for=x_cat>Kis cheez ka</label><select id=x_cat>${cats.map(q=>'<option>'+q+'</option>').join('')}</select><label for=x_note>Note</label><input id=x_note><button class=pri data-a=ex>Kharcha jodo</button></div>${E.length?`<div class=sec><h2>Is mahine ke kharche</h2>${E.sort((a,b)=>a.date<b.date?1:-1).map(x=>`<div class=li><span>${dlabel(x.date)} &bull; ${esc(x.cat)}${x.note?' &bull; '+esc(x.note):''}<br><b>Rs ${x.amt}</b></span><button data-a=xd data-i=${x.id}>Hatao</button></div>`).join('')}</div>`:''}`}
+function render(){ensure();document.getElementById('ttl').textContent=S.cafe;document.title=S.cafe+' - Booking';document.querySelectorAll('nav button').forEach(n=>n.className=n.getAttribute('data-t')===tab?'on':'');document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='new'?vForm():tab==='acc'?vAcc():tab==='grow'?vGrow():vSetX()+vSet();if(tab==='new')busy();countUp()}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,b=el.dataset.i?find(el.dataset.i):null;
+ if(a==='bm'&&b){b.fin=b.total-b.adv;b.status='done';save();render();toast('Baaki payment likh li')}
+ else if(a==='mp'){acm=mshift(acm,-1);render()}
+ else if(a==='mn'){acm=mshift(acm,1);render()}
+ else if(a==='ex'){var am=+val('x_amt');if(!(am>0)){toast('Amount likho');return}var d=val('x_date')||ymd(new Date());S.exp.push({id:uid(),date:d,cat:val('x_cat'),amt:am,note:val('x_note').trim()});acm=d.slice(0,7);save();render();toast('Kharcha likh liya')}
+ else if(a==='xd'){S.exp=S.exp.filter(x=>x.id!==el.dataset.i);save();render()}
+});
+var unl=false;
+var DT2={p:'Namaste {naam} ji! {cafe} me {date} ki booking ka Rs {baaki} payment baaki hai. UPI se bhej sakte hain: {upi}',v:'Namaste {naam} ji! {cafe} me {occasion} manane ke liye dhanyavaad! 1 minute nikaal ke review dein: {review}',rc:['RECEIPT - {cafe}','Naam: {naam}','Date: {date}, {time}','Room: {room}','Package: {package}','Total: Rs {total}','Paid: Rs {paid}','Baaki: Rs {baaki}','Dhanyavaad!'].join(String.fromCharCode(10))};
+function ensure(){if(!S.tpl)S.tpl=DT;if(!S.sent)S.sent={};if(!S.exp)S.exp=[];if(!S.addons)S.addons=[{id:'a1',name:'Extra ghanta',price:1000},{id:'a2',name:'Cake',price:800},{id:'a3',name:'Photographer',price:1500},{id:'a4',name:'Projector',price:500}];for(var k in DT2)if(!S.tpl[k])S.tpl[k]=DT2[k]}
+function fill(t,b){var p=pkg(b.pkg),bal=b.total-b.adv-fin(b),m={naam:b.name,cafe:S.cafe,occasion:b.occ||'party',date:dlabel(b.date),time:t12(b.start),room:room(b.room).name,package:p?p.name:'-',total:b.total,advance:b.adv,paid:b.adv+fin(b),baaki:bal,upi:S.upi?'upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent(S.cafe)+'&am='+bal+'&cu=INR':'(UPI ID Settings me daalo)',review:S.rev||'(review link Settings me daalo)'};for(var k in m)t=t.split('{'+k+'}').join(m[k]);return t}
+function sendWA(ph,t){ph=digits(ph);if(ph.length===10)ph='91'+ph;window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(t),'_blank')}
+function wa(b,kind){ensure();sendWA(b.phone,fill(S.tpl[kind]||S.tpl.c,b))}
+function hold(b){if(b.status!=='confirmed'||b.adv>0||b.total<=0)return'';var h=Math.round((parseInt(b.id.slice(0,8),36)+864e5-Date.now())/36e5);return h>0?'<span class=tag>Advance baaki - hold '+h+' ghante</span>':'<span class=tag>Hold khatam, advance nahi aaya</span>'}
+function vStrip(){var d=dd(date),mon=shift(date,-((d.getDay()+6)%7)),h='<div class=wk>';for(var i=0;i<7;i++){var k=shift(mon,i),n=S.bookings.filter(b=>b.date===k&&b.status!=='cancelled').length,t=dd(k);h+=`<button class='${k===date?'on':''}' data-a=gd data-i=${k}><small>${WN[t.getDay()].slice(0,3)}</small><b>${t.getDate()}</b><i>${'●'.repeat(Math.min(n,4))||'&nbsp;'}</i></button>`}
+ var pd=S.bookings.filter(b=>b.status==='confirmed'&&b.adv===0&&b.total>0&&b.date>=ymd(new Date())).length;return h+'</div>'+(pd?`<p class=hint>${pd} booking ka advance abhi nahi aaya. Slot 24 ghante hold hota hai.</p>`:'')}
+function vBc(){var seen={},L=[];S.bookings.slice().sort((a,b)=>a.date<b.date?1:-1).forEach(b=>{var p=digits(b.phone);if(p&&!seen[p]){seen[p]=1;L.push(b)}});
+ return `<div class=sec><h2>Offer bhejo (purane customers ko)</h2><p class=hint>Diwali, Valentine, summer jaise mauke par. Har naam ke saamne tap karke WhatsApp kholo.</p><textarea id=bc rows=3>${esc(S.bc||'Namaste {naam} ji! {cafe} me is mahine special party offer chal raha hai: decoration par chhoot. Date book karne ke liye reply karein.')}</textarea><p class=hint>${L.length} customers</p>${L.slice(0,40).map(b=>`<div class=li><span>${esc(b.name)}</span><button class=wa data-a=bw data-i=${b.id}>Msg</button></div>`).join('')}</div>`}
+function vSetY(){ensure();return `<div class=sec><h2>Payment aur review</h2><label for=s_upi>UPI ID (jaise cafe@upi)</label><input id=s_upi value='${esc(S.upi||'')}'><label for=s_rev>Google review ka link</label><input id=s_rev value='${esc(S.rev||'')}'></div><div class=sec><h2>Add-ons</h2>${S.addons.map(a=>`<div class=li><span>${esc(a.name)} - Rs ${a.price}</span><button data-a=ra data-i=${a.id}>Hatao</button></div>`).join('')}<div class=row><input id=n_an placeholder='Add-on ka naam'><input id=n_ap2 type=number inputmode=numeric placeholder=Rs style=max-width:90px><button data-a=aa>Jodo</button></div></div><div class=sec><h2>Aur msg templates</h2><p class=hint>{upi} aur {review} bhi likh sakte ho.</p><label for=t_p>Payment maangna</label><textarea id=t_p rows=3>${esc(S.tpl.p)}</textarea><label for=t_v>Review maangna</label><textarea id=t_v rows=3>${esc(S.tpl.v)}</textarea><label for=t_rc>Receipt</label><textarea id=t_rc rows=6>${esc(S.tpl.rc)}</textarea></div><div class=sec><h2>Owner PIN</h2><p class=hint>PIN lagane par Hisaab, Growth aur Setting sirf PIN se khulenge, staff ko sirf booking dikhegi. Ye phone ke andar ki halki suraksha hai.</p><label for=s_pin>PIN (4-6 ank)</label><input id=s_pin type=password inputmode=numeric maxlength=6 value='${esc(S.pin||'')}'><button style=width:100%;margin-top:8px data-a=lk>Abhi lock karo</button></div>`}
+function vPin(){return `<div class=sec style=text-align:center><h2>Owner PIN daalo</h2><p class=hint>Ye hisaab sirf owner ke liye hai.</p><input id=pin type=password inputmode=numeric maxlength=6 style=text-align:center;font-size:24px><button class=pri data-a=pk>Kholo</button></div>`}
+function chips(){var t=document.getElementById('f_total');if(!t||!S.addons.length)return;t.closest('.g2').insertAdjacentHTML('beforebegin',`<label>Extra add-ons (tap karo)</label><div class=chips>${S.addons.map(a=>`<button type=button data-a=ao data-i=${a.id}>+ ${esc(a.name)} Rs ${a.price}</button>`).join('')}</div>`)}
+function render(){ensure();applyRec();var lk=S.pin&&!unl&&(tab==='acc'||tab==='grow'||tab==='set');document.getElementById('ttl').textContent=S.cafe;document.title=S.cafe+' - Booking';document.querySelectorAll('nav button').forEach(n=>n.className=n.getAttribute('data-t')===tab?'on':'');document.getElementById('app').innerHTML=lk?vPin():tab==='today'?vStrip()+vTimeline()+vToday():tab==='new'?vForm():tab==='acc'?vAcc()+vRec():tab==='grow'?vFest()+vGrow()+vBc()+vCpn():vSetX()+vSetY()+vSetZ()+vSetW()+vSet();if(tab==='new'){busy();chips();cpnInit();custInit();if(pre){var f=document.getElementById('f_room');f.value=pre.r;document.getElementById('f_time').value=String(Math.floor(pre.m/60)).padStart(2,'0')+':'+String(pre.m%60).padStart(2,'0');document.getElementById('f_date').value=date;pre=null;busy()}}countUp()}
+document.addEventListener('change',function(e){var id=e.target.id||'',v=e.target.value.trim();if(id==='s_upi')S.upi=v;else if(id==='s_rev')S.rev=v;else if(id==='s_pin')S.pin=v;else if(id==='bc')S.bc=e.target.value;else return;save();toast('Save ho gaya')});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,i=el.dataset.i,b=i?find(i):null;
+ if(a==='wp'&&b)wa(b,'p');else if(a==='wv'&&b)wa(b,'v');else if(a==='wrc'&&b)wa(b,'rc');
+ else if(a==='gd'){date=i;render()}
+ else if(a==='ao'){var x=S.addons.filter(q=>q.id===i)[0],t=document.getElementById('f_total'),n=document.getElementById('f_note');if(x){t.value=(+t.value||0)+x.price;n.value+=(n.value?', ':'')+x.name}}
+ else if(a==='aa'){var nm=val('n_an').trim();if(nm){S.addons.push({id:uid(),name:nm,price:+val('n_ap2')||0});save();render()}}
+ else if(a==='ra'){S.addons=S.addons.filter(q=>q.id!==i);save();render()}
+ else if(a==='pk'){if(val('pin')===S.pin){unl=true;render()}else toast('PIN galat hai')}
+ else if(a==='lk'){unl=false;tab='today';render()}
+ else if(a==='bw'&&b)sendWA(b.phone,val('bc').split('{naam}').join(b.name).split('{cafe}').join(S.cafe));
+});
+var pre=null;
+function fr(m){return t12(m).replace(':00','')}
+function vTimeline(){
+ var L=S.bookings.filter(b=>b.date===date&&b.status!=='cancelled'),lo=540,hi=1440;
+ L.forEach(b=>{lo=Math.min(lo,Math.floor(b.start/60)*60);hi=Math.max(hi,Math.ceil((b.start+b.dur)/60)*60)});
+ var span=hi-lo,h=`<div class=sec><h2>${dlabel(date)}: kaun sa time booked hai</h2>`,ticks='';
+ for(var m=lo;m<=hi;m+=180)ticks+=`<span style='left:${(m-lo)/span*100}%;transform:translateX(${m===lo?'0':m>=hi-30?'-100%':'-50%'})'>${fr(m)}</span>`;
+ h+=`<div class=tk>${ticks}</div>`;
+ S.rooms.forEach(r=>{var RB=L.filter(b=>b.room===r.id).sort((a,b)=>a.start-b.start),cur=lo,F=[];
+  RB.forEach(b=>{if(b.start>cur)F.push([cur,b.start]);cur=Math.max(cur,b.start+b.dur)});if(cur<hi)F.push([cur,hi]);
+  h+=`<p class=tl-n>${esc(r.name)}</p><div class=track>${RB.map(b=>`<div class=blk style='left:${(b.start-lo)/span*100}%;width:${b.dur/span*100}%;background:${rcol(r.id)}'>${esc(b.name)}</div>`).join('')}</div><p class=hint>${RB.length?'Booked: '+RB.map(b=>fr(b.start)+' - '+fr(b.start+b.dur)+' ('+esc(b.name)+')').join(', '):'Poora din khali hai'}</p><div class=chips>${F.filter(x=>x[1]-x[0]>=60).map(x=>`<button data-a=fs data-r=${r.id} data-m=${x[0]}>Khali ${fr(x[0])} - ${fr(x[1])}</button>`).join('')}</div>`});
+ return h+'<p class=hint>Khali time par tap karo, wahi se nayi booking shuru ho jayegi.</p><button class=wa style=width:100%;margin-top:8px data-a=fsw>Khali slots WhatsApp par bhejo</button><button class=wa style=width:100%;margin-top:8px data-a=sm>Aaj ka summary owner ko bhejo</button></div>'}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a=fs]');if(!el)return;pre={r:el.dataset.r,m:+el.dataset.m};editId=null;tab='new';render();window.scrollTo(0,0)});
+var CATS=['Decoration saaman','Cake / Food','Staff salary','Rent','Bijli / Paani','Marketing','Dusra'];
+function applyRec(){if(!S.rec)S.rec=[];if(!S.recDone)S.recDone={};if(!S.fest)S.fest=[];var m=ymd(new Date()).slice(0,7);S.rec.forEach(r=>{var k=r.id+m;if(!S.recDone[k]){S.recDone[k]=1;S.exp.push({id:uid(),date:m+'-01',cat:r.cat,amt:r.amt,note:(r.note?r.note+' ':'')+'(har mahine)'});save()}})}
+function vRec(){return `<div class=sec><h2>Har mahine ka kharcha</h2><p class=hint>Rent, salary jaise kharche ek baar likho, har mahine apne aap jud jayenge.</p>${S.rec.map(r=>`<div class=li><span>${esc(r.cat)} - Rs ${r.amt}${r.note?' ('+esc(r.note)+')':''}</span><button data-a=rrm data-i=${r.id}>Hatao</button></div>`).join('')}<label for=r_cat>Kis cheez ka</label><select id=r_cat>${CATS.map(q=>'<option>'+q+'</option>').join('')}</select><div class=g2><div><label for=r_amt>Amount (Rs)</label><input id=r_amt type=number inputmode=numeric></div><div><label for=r_note>Note</label><input id=r_note></div></div><button class=pri data-a=rad>Har mahine ke liye jodo</button></div>`}
+function nthDow(y,mo,dw,n){var d=new Date(y,mo,1),c=0;for(var j=0;j<40;j++){if(d.getDay()===dw&&++c===n)return d;d.setDate(d.getDate()+1)}return d}
+function fests(){var T=dd(ymd(new Date())),y=T.getFullYear(),L=[];[y,y+1].forEach(Y=>{[['Valentine Day',new Date(Y,1,14)],['Womens Day',new Date(Y,2,8)],['Mothers Day',nthDow(Y,4,0,2)],['Fathers Day',nthDow(Y,5,0,3)],['Friendship Day',nthDow(Y,7,0,1)],['Childrens Day',new Date(Y,10,14)],['Christmas',new Date(Y,11,25)],['New Year Eve',new Date(Y,11,31)]].forEach(x=>L.push({n:x[0],d:ymd(x[1])}))});S.fest.forEach(f=>L.push({n:f.name,d:f.date}));return L.filter(f=>{f.k=Math.round((dd(f.d)-T)/864e5);return f.k>=0&&f.k<=30}).sort((a,b)=>a.k-b.k)}
+function vFest(){var L=fests();return `<h2>Aane wale tyohar</h2><p class=hint>Tyohar se 2-3 hafte pehle offer bhejna sabse achha rehta hai. Diwali, Holi, Eid jaise tyohar Settings me jodo.</p>${L.length?L.map(f=>`<div class=card><div class=bd><h2>${esc(f.n)}</h2><p>${f.k===0?'Aaj hai':f.k+' din baad'} (${dlabel(f.d)})</p>${f.k<=21?'<span class=tag>Offer bhejne ka samay</span>':''}<div class=acts><button class=wa data-a=fo data-n=${encodeURIComponent(f.n)}>Offer msg banao</button></div></div></div>`).join(''):'<p class=empty>Agle 30 din me koi tyohar nahi hai.</p>'}`}
+function vSetZ(){return `<div class=sec><h2>Apne tyohar (Diwali, Holi, Eid...)</h2>${S.fest.map(f=>`<div class=li><span>${esc(f.name)} - ${dlabel(f.date)}</span><button data-a=rf data-i=${f.id}>Hatao</button></div>`).join('')}<div class=row><input id=n_fn placeholder='Tyohar ka naam'><input id=n_fd type=date style=max-width:150px><button data-a=af>Jodo</button></div></div>`}
+function custHint(){var ph=document.getElementById('f_phone'),h=document.getElementById('cust');if(!ph||!h)return;var d=digits(ph.value).slice(-10);if(d.length<10){h.innerHTML='';return}
+ var L=S.bookings.filter(b=>digits(b.phone).slice(-10)===d&&b.id!==editId).sort((a,b)=>a.date<b.date?1:-1);
+ if(!L.length){h.innerHTML='<p class=hint>Naya customer</p>';return}
+ var l=L[0],nm=document.getElementById('f_name');if(!nm.value.trim())nm.value=l.name;
+ h.innerHTML=`<p class=hint>${L.length>=3?'Pakka customer: ':'Purana customer: '}${esc(l.name)}, ${L.length} baar aaye. Aakhri: ${esc(l.occ||'party')}, ${dlabel(l.date)}.<br><button data-a=cu data-i=${l.id} style=margin-top:6px>Pichhli baar jaisi details bharo</button></p>`}
+function custInit(){var ph=document.getElementById('f_phone');if(ph&&!document.getElementById('cust')){ph.insertAdjacentHTML('afterend','<div id=cust></div>');custHint()}}
+function freeText(){var L=S.bookings.filter(b=>b.date===date&&b.status!=='cancelled'),lo=540,hi=1440,out=[S.cafe+' me '+dlabel(date)+' ko khali slots:'];S.rooms.forEach(r=>{var RB=L.filter(b=>b.room===r.id).sort((a,b)=>a.start-b.start),cur=lo,F=[];RB.forEach(b=>{if(b.start>cur)F.push(fr(cur)+' - '+fr(b.start));cur=Math.max(cur,b.start+b.dur)});if(cur<hi)F.push(fr(cur)+' - '+fr(hi));out.push(r.name+': '+(F.join(', ')||'full'))});out.push('Book karne ke liye is msg ka reply karein.');return out.join(String.fromCharCode(10))}
+document.addEventListener('input',function(e){if(e.target.id==='f_phone')custHint()});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,i=el.dataset.i;
+ if(a==='fsw')window.open('https://wa.me/?text='+encodeURIComponent(freeText()),'_blank');
+ else if(a==='fo'){S.bc='Namaste {naam} ji! '+decodeURIComponent(el.dataset.n)+' ke liye {cafe} me special party offer chal raha hai: decoration par chhoot. Date book karne ke liye abhi reply karein.';save();render();toast('Neeche offer msg taiyaar hai')}
+ else if(a==='af'){var nm=val('n_fn').trim(),dt=val('n_fd');if(nm&&dt){S.fest.push({id:uid(),name:nm,date:dt});save();render()}else toast('Naam aur date dono likho')}
+ else if(a==='rf'){S.fest=S.fest.filter(f=>f.id!==i);save();render()}
+ else if(a==='rad'){var am=+val('r_amt');if(!(am>0)){toast('Amount likho');return}S.rec.push({id:uid(),cat:val('r_cat'),amt:am,note:val('r_note').trim()});save();render();toast('Har mahine apne aap jud jayega')}
+ else if(a==='rrm'){S.rec=S.rec.filter(r=>r.id!==i);save();render()}
+ else if(a==='cu'){var b=find(i);if(b){document.getElementById('f_occ').value=b.occ||'Birthday';document.getElementById('f_pkg').value=b.pkg||'';document.getElementById('f_dur').value=b.dur;document.getElementById('f_total').value=b.total;toast('Details bhar di')}}
+});
+function rfp(){return S.refund===undefined?50:S.refund}
+function applyRec(){if(!S.rec)S.rec=[];if(!S.recDone)S.recDone={};if(!S.fest)S.fest=[];if(!S.coupons)S.coupons=[];var m=ymd(new Date()).slice(0,7);S.rec.forEach(r=>{var k=r.id+m;if(!S.recDone[k]){S.recDone[k]=1;S.exp.push({id:uid(),date:m+'-01',cat:r.cat,amt:r.amt,note:(r.note?r.note+' ':'')+'(har mahine)'});save()}})}
+function inc(m){var a=0,f=0;S.bookings.forEach(b=>{if(b.date.slice(0,7)!==m)return;if(b.status==='cancelled')a+=Math.max(0,(b.adv||0)-(b.ref===undefined?Math.round((b.adv||0)*rfp()/100):b.ref));else{a+=b.adv||0;f+=fin(b)}});return{a:a,f:f}}
+function sumText(){var T=ymd(new Date()),N=shift(T,1),out=[S.cafe+' - summary ('+dlabel(T)+')'];[[T,'Aaj'],[N,'Kal']].forEach(x=>{var L=S.bookings.filter(b=>b.date===x[0]&&b.status!=='cancelled').sort((a,b)=>a.start-b.start);out.push('');out.push(x[1]+': '+L.length+' booking');L.forEach(b=>out.push('- '+fr(b.start)+' '+room(b.room).name+', '+b.name+' ('+(b.occ||'party')+'), baaki Rs '+(b.total-b.adv-fin(b))))});var pd=S.bookings.filter(b=>b.status==='confirmed'&&b.adv===0&&b.total>0&&b.date>=T).length,mm=inc(T.slice(0,7)),ex=sumx(T.slice(0,7));out.push('');if(pd)out.push('Advance baaki: '+pd+' booking');out.push('Is mahine ab tak: kamai Rs '+(mm.a+mm.f)+', kharcha Rs '+ex+', munafa Rs '+(mm.a+mm.f-ex));return out.join(String.fromCharCode(10))}
+function usedBy(c){var L=S.bookings.filter(b=>b.status!=='cancelled'&&(b.note||'').indexOf('[Coupon '+c.code+']')>=0);return{n:L.length,rev:L.reduce((s,b)=>s+b.total,0)}}
+function vCpn(){return `<div class=sec><h2>Coupon aur referral</h2>${S.coupons.length?S.coupons.map(c=>{var u=usedBy(c);return `<div class=li><span><b>${esc(c.code)}</b> (${esc(c.val)}${c.val.slice(-1)==='%'?'':' Rs'} chhoot)${c.ref?' - '+esc(c.ref)+' ka':''}<br>${u.n} booking, Rs ${u.rev} kamai</span><button class=wa data-a=cs data-i=${c.id}>Bhejo</button></div>`}).join(''):'<p class=hint>Abhi koi coupon nahi. Settings me coupon banao, jaise dost ko bhejne ke liye.</p>'}</div>`}
+function vSetW(){return `<div class=sec><h2>Owner aur cancel policy</h2><label for=s_own>Owner ka WhatsApp number (summary ke liye)</label><input id=s_own type=tel inputmode=numeric value='${esc(S.owner||'')}'><label for=s_rfp>Cancel par advance kitna % wapas (0 se 100)</label><input id=s_rfp type=number inputmode=numeric value=${rfp()}></div><div class=sec><h2>Coupon / referral</h2>${S.coupons.map(c=>`<div class=li><span>${esc(c.code)} - ${esc(c.val)}${c.ref?' ('+esc(c.ref)+')':''}</span><button data-a=cr data-i=${c.id}>Hatao</button></div>`).join('')}<div class=g2><div><label for=c_code>Code (jaise ROHIT500)</label><input id=c_code></div><div><label for=c_val>Chhoot (500 ya 10%)</label><input id=c_val></div></div><label for=c_ref>Kisne diya (referral, optional)</label><input id=c_ref><button class=pri data-a=ca>Coupon banao</button></div>`}
+function cpnInit(){var t=document.getElementById('f_total');if(!t||!S.coupons.length)return;t.closest('.g2').insertAdjacentHTML('beforebegin','<label for=f_cpn>Coupon / referral code</label><div class=row><input id=f_cpn placeholder=CODE><button data-a=cp>Lagao</button></div>')}
+document.addEventListener('change',function(e){var id=e.target.id;if(id==='s_own')S.owner=e.target.value.trim();else if(id==='s_rfp')S.refund=Math.min(100,Math.max(0,+e.target.value||0));else return;save();toast('Save ho gaya')});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,i=el.dataset.i,q=i?find(i):null;
+ if(a==='cx'&&q&&q.ref===undefined){q.ref=Math.round(q.adv*rfp()/100);save();render();toast(q.adv>0?'Advance: Rs '+q.ref+' wapas, Rs '+(q.adv-q.ref)+' rakha':'Cancel ho gayi')}
+ else if(a==='re'&&q){delete q.ref;save();render()}
+ else if(a==='rfa'&&q){q.ref=q.adv;save();render()}
+ else if(a==='rfk'&&q){q.ref=0;save();render()}
+ else if(a==='sm'){var tx=sumText();if(digits(S.owner))sendWA(S.owner,tx);else window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')}
+ else if(a==='ca'){var cd=val('c_code').trim().toUpperCase(),cv=val('c_val').trim();if(!cd||!(parseFloat(cv)>0)){toast('Code aur chhoot likho');return}S.coupons.push({id:uid(),code:cd,val:cv,ref:val('c_ref').trim()});save();render();toast('Coupon ban gaya')}
+ else if(a==='cr'){S.coupons=S.coupons.filter(c=>c.id!==i);save();render()}
+ else if(a==='cs'){var c=S.coupons.filter(x=>x.id===i)[0];if(c)window.open('https://wa.me/?text='+encodeURIComponent(S.cafe+' me party book karo aur code '+c.code+' lagao: '+(c.val.slice(-1)==='%'?c.val:'Rs '+c.val)+' ki chhoot!'),'_blank')}
+ else if(a==='cp'){var code=val('f_cpn').trim().toUpperCase(),c2=S.coupons.filter(x=>x.code===code)[0],tt=document.getElementById('f_total'),nn=document.getElementById('f_note');if(!c2){toast('Ye coupon nahi hai');return}if(nn.value.indexOf('[Coupon '+code+']')>=0){toast('Ye pehle hi laga hai');return}var cur=+tt.value||0,dsc=c2.val.slice(-1)==='%'?Math.round(cur*parseFloat(c2.val)/100):Math.round(parseFloat(c2.val));tt.value=Math.max(0,cur-dsc);nn.value+=(nn.value?', ':'')+'[Coupon '+code+']';toast('Rs '+dsc+' ki chhoot lagi')}
+});
+function setTrial(c){var left=Math.ceil((new Date(c.paid_until||c.trial_ends)-new Date())/864e5),t=document.getElementById('trial');t.innerHTML='<div class=trial><span>'+(c.status==='active'?'Plan chalu: ':'Free demo: ')+Math.max(left,0)+' din baaki</span><button id=lo>Logout</button></div>';document.getElementById('lo').onclick=function(){sb.auth.signOut().then(function(){location.href='index.html'})}}
+async function boot(){
+ sb=supabase.createClient(CFG.url,CFG.key);
+ var s=(await sb.auth.getSession()).data.session;if(!s){location.href='index.html';return}
+ UID=s.user.id;
+ var c=(await sb.from('cafes').select('*').eq('id',UID).single()).data;
+ if(!c){document.getElementById('app').innerHTML='<p class=empty>Account nahi mila. Dobara login karo.</p>';return}
+ setTrial(c);
+ var ok=['trial','active'].indexOf(c.status)>=0&&new Date(c.paid_until||c.trial_ends)>new Date();
+ if(!ok){document.getElementById('app').innerHTML='<div class=sec style=text-align:center><h2>Aapka demo ya plan khatam ho gaya</h2><p class=hint>Aapka data surakshit hai. Chalu karne ke liye humse baat karein.</p><a class=pri style=display:block;text-decoration:none;padding:13px;border-radius:10px href=https://wa.me/'+CFG.wa+'>WhatsApp par renew karo</a></div>';document.querySelector('nav').style.display='none';return}
+ var d=(await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle()).data;
+ if(d&&d.data&&d.data.rooms){S=d.data}else{S.cafe=c.name||S.cafe;save()}
+ ensure();render();
+}
+boot();
+</script>
+</body>
+</html>
