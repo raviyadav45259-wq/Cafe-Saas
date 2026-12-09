@@ -70,7 +70,7 @@ dialog h2{font-size:22px}dialog p{color:var(--mut);margin:6px 0 10px}
 <input id="em" type="email" placeholder="Admin email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <button class="go" id="in">Login karo</button><p class="er" id="m" role="alert"></p></div></section>
 
-<section id="dash" class="hide"><div class="top"><div class="tw"><div class="mark">🎈</div><div><h1>Cafe admin</h1><small id="sub">Load ho raha hai…</small></div><span class="sp"></span><button class="ghost" id="rf">Refresh</button><button class="ghost" id="out">Logout</button></div></div>
+<section id="dash" class="hide"><div class="top"><div class="tw"><div class="mark">🎈</div><div><h1>Cafe admin</h1><small id="sub">Load ho raha hai…</small></div><span class="sp"></span><button class="ghost" id="bc">&#128226; Sabko msg</button><button class="ghost" id="rf">Refresh</button><button class="ghost" id="out">Logout</button></div></div>
 <div class="wrap"><div class="st" id="st"></div>
 <div class="tool"><input id="q" type="search" placeholder="Cafe ka naam, email ya phone dhundo"><div class="fl" id="fl"><button data-f="all" class="on">Sab</button><button data-f="live">Chalu</button><button data-f="soon">Jaldi khatam</button><button data-f="off">Band</button></div></div>
 <div id="L"></div></div></section>
@@ -84,6 +84,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function toast(t){var e=$('tt');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2800)}
 function info(c){var end=new Date(c.paid_until||c.trial_ends),d=Math.ceil((end-new Date())/864e5),live=['trial','active'].indexOf(c.status)>=0&&d>0;
  return{d:d,live:live,k:!live?'bd':(d<=7?'wn':'')}}
+function ed(c){return new Date(c.paid_until||c.trial_ends).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function renew(id){var c=DATA.filter(function(x){return x.id===id})[0],n=c?wa(c.phone):'';if(!n){toast('Is cafe ka number nahi hai');return}var x=info(c),nm=c.name||'Cafe',t=x.live?'Namaste '+nm+' ji! Aapka Party Room Booking ka plan '+x.d+' din me ('+ed(c)+') khatam ho raha hai. Renew karne ke liye bata dijiye, hum turant chalu kar denge.':'Namaste '+nm+' ji! Aapka Party Room Booking ka plan '+ed(c)+' ko khatam ho gaya hai. Dobara chalu karne ke liye bata dijiye.';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank')}
 function wa(p){var n=String(p||'').replace(/\D/g,'');if(n.length===10)n='91'+n;return n}
 function ask(o){return new Promise(function(res){var dl=$('dl'),i=$('di');$('dt').textContent=o.t;$('dp').textContent=o.p||'';
  i.className=o.f?'':'hide';if(o.f){i.type=o.f;i.value=o.v||'';i.placeholder=o.ph||''}
@@ -98,11 +100,11 @@ function draw(){var q=$('q').value.trim().toLowerCase(),rows=DATA.filter(functio
   return !q||[c.name,c.email,c.phone].join(' ').toLowerCase().indexOf(q)>=0});
  if(!rows.length){$('L').innerHTML='<div class="em">'+(DATA.length?'Is filter me koi cafe nahi mila.':'Abhi koi cafe register nahi hua. Landing page ka link share karo.')+'</div>';return}
  $('L').innerHTML=rows.map(function(c,j){var x=info(c),nm=c.name||'Cafe',pct=x.live?Math.min(100,x.d/30*100):0,w=wa(c.phone),
-  txt=!x.live?(c.status==='blocked'?'Band kiya hua':'Expire ho gaya'):x.d+' din baaki',lbl=!x.live?'Band':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
+  txt=!x.live?(c.status==='blocked'?'Band kiya hua':'Expire ho gaya ('+ed(c)+')'):x.d+' din baaki ('+ed(c)+' tak)',lbl=!x.live?'Band':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
   return '<article class="c '+x.k+'"><div class="hd"><div class="av" style="background:'+COL[(nm.charCodeAt(0)||0)%COL.length]+'">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+'</h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+
   '<div class="mt"><div><i style="width:'+pct+'%"></i></div><p><span>'+txt+'</span><span>'+(c.created_at?'Juda: '+new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')+'</span></p></div>'+
   '<div class="ac"><button '+i+' data-s="trial" data-d="7">+7 din demo</button><button class="p" '+i+' data-s="active" data-d="30">+30 din plan</button><button '+i+' data-s="active" data-d="365">+1 saal</button></div>'+
-  '<div class="ac2"><button '+i+' data-cd="1">Custom din</button><button '+i+' data-pw="1">Password badlo</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Band karo</button></div></article>'}).join('')}
+  '<div class="ac2"><button '+i+' data-cd="1">Custom din</button><button '+i+' data-pw="1">Password badlo</button><button '+i+' data-rn="1">Renewal msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Band karo</button></div></article>'}).join('')}
 async function load(quiet){if(!quiet)$('L').innerHTML='<div class="sk"></div><div class="sk"></div>';
  var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Is account ko admin access nahi hai.';return false}
  $('lg').classList.add('hide');$('dash').classList.remove('hide');DATA=r.data||[];stats();draw();return true}
@@ -110,10 +112,11 @@ $('in').onclick=async function(){$('m').textContent='';var r=await sb.auth.signI
  if(r.error){$('m').textContent=r.error.message;return}if(!(await load())){await sb.auth.signOut()}};
 $('pw').onkeydown=function(e){if(e.key==='Enter')$('in').click()};
 $('out').onclick=async function(){await sb.auth.signOut();location.reload()};
+$('bc').onclick=async function(){var v=await ask({t:'Sab cafe ko msg',p:'Ye msg sab cafe ke app me upar dikhega. Khali chhodke Bhejo dabao to msg hat jayega.',f:'text',ph:'Jaise: Naya feature aaya hai!',ok:'Bhejo'});if(v===null)return;var r=await sb.rpc('admin_set_broadcast',{p_msg:v});toast(r.error?'Pehle SQL chalao: '+r.error.message:(v?'Sab cafe ko dikh jayega':'Msg hata diya'))};
 $('rf').onclick=async function(){await load(true);toast('List taaza ho gayi')};
 $('q').oninput=draw;
 $('fl').onclick=function(e){var b=e.target.closest('button');if(!b)return;F=b.dataset.f;[].forEach.call($('fl').children,function(x){x.classList.toggle('on',x===b)});draw()};
-$('L').onclick=async function(e){var b=e.target.closest('button');if(!b)return;var r,days=+b.dataset.d,st=b.dataset.s,id=b.dataset.i;
+$('L').onclick=async function(e){var b=e.target.closest('button');if(!b)return;var r,days=+b.dataset.d,st=b.dataset.s,id=b.dataset.i;if(b.dataset.rn){renew(id);return}
  if(b.dataset.pw){var np=await ask({t:'Naya password',p:'Kam se kam 8 akshar. Baad me cafe ko bata dena.',f:'text',ph:'Naya password',ok:'Password badlo'});if(np===null)return;
   if(np.length<8){toast('Password 8+ akshar ka rakho');return}
   r=await sb.rpc('admin_set_password',{p_cafe:id,p_password:np});toast(r.error?r.error.message:'Password badal diya');return}
