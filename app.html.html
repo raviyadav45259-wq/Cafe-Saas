@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Party Palace Cafe — Booking Diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Baloo 2"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #F6F4FA;
+      --card: #FFFFFF;
+      --tx: #1A1429;
+      --mut: #6E6584;
+    }
+    .dark {
+      --bg: #0E0B16;
+      --card: #181326;
+      --tx: #F5F2FC;
+      --mut: #9B92B3;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E9E4F2;
+      color: var(--tx);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    html.dark, .dark body { background: #07050C; }
+
+    #appShell {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      background: var(--bg);
+      box-shadow: 0 0 40px rgba(30, 10, 60, 0.14);
+      padding-bottom: 112px;
+    }
+    .dark #appShell { box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
+
+    .shell-fixed {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .brand-grad {
+      background: linear-gradient(135deg, #7B1FA2 0%, #C2185B 65%, #E91E63 100%);
+    }
+    .btn-press {
+      transition: transform 0.14s cubic-bezier(.4,0,.2,1), opacity 0.14s ease;
+      cursor: pointer;
+    }
+    .btn-press:active { transform: scale(0.96); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .anim-sheet { animation: slideUp 0.22s cubic-bezier(.22,1,.36,1) both; }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .anim-urgent { animation: pulseUrgent 1s ease-in-out infinite; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; inset: 0; display: flex; justify-content: center; align-items: flex-start; background: #fff; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile-First App Shell -->
+  <div id="appShell">
+    <!-- Branded Gradient Header -->
+    <header class="brand-grad text-white px-4 pt-4 pb-5 rounded-b-[28px] shadow-md sticky top-0 z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="hdrLogo" class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shrink-0 overflow-hidden">🎉</div>
+          <div class="min-w-0">
+            <h1 id="hdrCafe" class="font-display text-xl font-extrabold leading-tight truncate">Party Palace Cafe</h1>
+            <p class="text-[11px] text-white/85 font-medium truncate">Smart Party Room Booking Diary</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openPublicPage()" title="Public Slot Checker" aria-label="Public Slot Checker"
+            class="btn-press w-9 h-9 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-base">🌐</button>
+          <button id="btnTheme" onclick="toggleTheme()" title="Dark / Light Mode" aria-label="Dark / Light Mode"
+            class="btn-press w-9 h-9 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-base">🌙</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main id="mainContent" class="px-3.5 pt-3.5 space-y-3.5"></main>
+
+    <!-- Bottom 4-Tab Navigation + Floating Center '+' -->
+    <nav class="shell-fixed bottom-0 z-30 bg-white/95 dark:bg-[#181326]/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 px-2 pt-1.5 pb-2 rounded-t-[24px] shadow-[0_-6px_24px_rgba(30,10,60,0.08)]">
+      <div class="grid grid-cols-5 items-center">
+        <button data-tab="today" onclick="switchTab('today')" class="nav-btn btn-press flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-bold">
+          <span class="text-lg leading-none mb-0.5">📅</span><span>Aaj</span>
+        </button>
+        <button data-tab="leads" onclick="switchTab('leads')" class="nav-btn btn-press flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-bold">
+          <span class="text-lg leading-none mb-0.5">💬</span><span>Leads</span>
+        </button>
+        <div class="flex justify-center -mt-7">
+          <button onclick="openPlusMenu()" aria-label="Quick Add"
+            class="btn-press w-14 h-14 rounded-full brand-grad text-white text-3xl font-bold shadow-[0_8px_22px_rgba(194,24,91,0.42)] flex items-center justify-center border-4 border-[#F6F4FA] dark:border-[#0E0B16]">+</button>
+        </div>
+        <button data-tab="hisaab" onclick="switchTab('hisaab')" class="nav-btn btn-press flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-bold">
+          <span class="text-lg leading-none mb-0.5">💰</span><span>Hisaab</span>
+        </button>
+        <button data-tab="settings" onclick="switchTab('settings')" class="nav-btn btn-press flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-bold">
+          <span class="text-lg leading-none mb-0.5">⚙️</span><span>Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Bottom Sheet Modal Backdrop -->
+  <div id="modalBackdrop" onclick="if(event.target===this) closeModal()"
+    class="shell-fixed inset-y-0 z-40 hidden bg-slate-950/60 backdrop-blur-[2px] flex items-end justify-center">
+    <div id="modalSheet" class="anim-sheet w-full bg-white dark:bg-[#181326] rounded-t-[28px] max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border-t border-slate-200/70 dark:border-slate-800"></div>
+  </div>
+
+  <!-- Full-Screen Live Party Timer Overlay -->
+  <div id="fsTimerRoot" class="shell-fixed inset-y-0 z-50 hidden bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center"></div>
+
+  <!-- Public Slot Checker Mini Booking Page -->
+  <div id="publicPageRoot" class="shell-fixed inset-y-0 z-50 hidden bg-[#F6F4FA] dark:bg-[#0E0B16] overflow-y-auto"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="shell-fixed bottom-24 z-[60] pointer-events-none flex justify-center px-4 opacity-0 transition-opacity duration-200">
+    <div id="toastMsg" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl max-w-full text-center"></div>
+  </div>
+
+  <!-- Print Area -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    /* =========================================================================
+       1. SAFE STORAGE WRAPPER (SANDBOXED IFRAME COMPATIBLE) & HELPERS
+       ========================================================================= */
+    const STORAGE_KEY = 'party_palace_diary_v5';
+    const memStore = {};
+    function safeGet(k) {
+      try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+    }
+    function safeSet(k, v) {
+      memStore[k] = v;
+      try { window.localStorage.setItem(k, v); } catch (e) {}
+    }
+    function safeDel(k) {
+      delete memStore[k];
+      try { window.localStorage.removeItem(k); } catch (e) {}
+    }
+
+    const OCCASIONS = ['Birthday', 'Anniversary', 'Proposal', 'Kitty Party', 'Baby Shower', 'Other'];
+    const LEAD_SOURCES = ['Instagram', 'WhatsApp', 'Phone Call', 'Walk-in', 'Google', 'Reference'];
+    const EXP_CATS = ['Rent', 'Staff Salary', 'Decoration Saaman', 'Cake / Food', 'Bijli / Paani', 'Marketing', 'Other'];
+    const ROOM_COLORS = ['#C2185B', '#7B1FA2', '#0E8F6B', '#2563EB', '#D97706'];
+    const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const DAYS_SHORT = ['Rav','Som','Man','Bud','Gur','Shu','Sha'];
+    const CHECKLIST_ITEMS = [
+      { k: 'safai', label: '🧹 Room Safai & Freshner' },
+      { k: 'balloon', label: '🎈 Balloon & Theme Decor' },
+      { k: 'banner', label: '✨ Name Banner / LED Board' },
+      { k: 'cake', label: '🎂 Cake & Table Setup' },
+      { k: 'music', label: '🎵 Music System & AC' }
+    ];
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function digits(s) { return String(s || '').replace(/\D/g, ''); }
+    function fmtRs(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+
+    function todayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    function shiftDate(ymdStr, n) {
+      const d = new Date(ymdStr + 'T00:00:00');
+      d.setDate(d.getDate() + n);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    function shiftMonth(ym, n) {
+      const d = new Date(ym + '-01T00:00:00');
+      d.setMonth(d.getMonth() + n);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 7);
+    }
+    function dlabel(ymdStr) {
+      try { return new Date(ymdStr + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); }
+      catch (e) { return ymdStr; }
+    }
+    function mlabel(ym) {
+      try { return new Date(ym + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); }
+      catch (e) { return ym; }
+    }
+    function t12(mins) {
+      mins = ((mins % 1440) + 1440) % 1440;
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+    function tShort(mins) { return t12(mins).replace(':00 ', ' '); }
+    function toHHMM(mins) { return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; }
+    function fromHHMM(str) { const p = String(str || '18:00').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+    function fmtDur(mins) { return mins % 60 === 0 ? `${mins / 60} hr` : `${(mins / 60).toFixed(1)} hr`; }
+    function fmtTimer(ms) {
+      const s = Math.floor(Math.abs(ms) / 1000);
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      const p = n => String(n).padStart(2, '0');
+      return (h ? h + ':' : '') + p(m) + ':' + p(sec);
+    }
+
+    function createDefaultData() {
+      const t0 = todayStr(0), lastYr = todayStr(-362), ym = t0.slice(0, 7);
+      return {
+        cafe: 'Party Palace Cafe',
+        addr: '2nd Floor, City Light Road, Surat',
+        phone: '9876543210',
+        loc: 'https://maps.app.goo.gl/PartyPalaceCafe',
+        upi: 'partypalace@upi',
+        rev: 'https://g.page/r/partypalace/review',
+        owner: '9876543210',
+        logo: '',
+        gap: 30,
+        refundPct: 50,
+        pin: '',
+        rcpColor: '#C2185B',
+        rcpFoot: 'Dhanyavaad! Phir milenge 🎉',
+        rooms: [
+          { id: 'r1', name: 'Royal Lounge (Room 1)' },
+          { id: 'r2', name: 'Neon Studio (Room 2)' }
+        ],
+        packages: [
+          { id: 'p1', name: 'Basic Balloon Decor', price: 1500 },
+          { id: 'p2', name: 'Classic Celebration', price: 2500 },
+          { id: 'p3', name: 'Royal Theme Setup', price: 4500 }
+        ],
+        addons: [
+          { id: 'a1', name: 'Extra 1 Hour', price: 1000 },
+          { id: 'a2', name: '1kg Designer Cake', price: 900 },
+          { id: 'a3', name: 'Cold Fire Entry', price: 600 },
+          { id: 'a4', name: 'Fog Machine', price: 500 }
+        ],
+        coupons: [{ id: 'c1', code: 'PARTY500', val: '500', ref: 'Instagram' }],
+        festivals: [{ id: 'f1', name: 'New Year Eve', date: `${new Date().getFullYear()}-12-31` }],
+        bookings: [
+          {
+            id: 'b1', name: 'Aarav Patel', phone: '9876543210', date: t0, start: 1080, dur: 120,
+            room: 'r1', occ: 'Birthday', pkg: 'p2', total: 2500, adv: 1000, advMode: 'upi', fin: 0, finMode: 'cash', disc: 0,
+            note: 'Blue & gold balloons + Happy Birthday LED', status: 'confirmed', extras: [],
+            checklist: { safai: true, balloon: true, banner: true, cake: false, music: false }, createdAt: Date.now()
+          },
+          {
+            id: 'b2', name: 'Priya Sharma', phone: '9825011223', date: t0, start: 780, dur: 120,
+            room: 'r2', occ: 'Anniversary', pkg: 'p3', total: 4500, adv: 4500, advMode: 'upi', fin: 0, finMode: 'upi', disc: 0,
+            note: 'Candle light & rose petals', status: 'confirmed', extras: [],
+            checklist: { safai: true, balloon: true, banner: true, cake: true, music: true }, createdAt: Date.now()
+          },
+          {
+            id: 'b3', name: 'Rohan Mehta', phone: '9909088776', date: t0, start: 1200, dur: 120,
+            room: 'r2', occ: 'Proposal', pkg: 'p3', total: 5100, adv: 1500, advMode: 'cash', fin: 0, finMode: 'cash', disc: 0,
+            note: 'Cold fire entry at 8:15 PM', status: 'confirmed', extras: [{ n: 'Cold Fire Entry', p: 600, q: 1 }],
+            checklist: { safai: true, balloon: false, banner: false, cake: false, music: false }, createdAt: Date.now()
+          },
+          {
+            id: 'b4', name: 'Vikram Desai', phone: '9876500112', date: lastYr, start: 1080, dur: 120,
+            room: 'r1', occ: 'Birthday', pkg: 'p2', total: 2500, adv: 1000, advMode: 'cash', fin: 1500, finMode: 'upi', disc: 0,
+            note: 'Purana customer', status: 'done', extras: [], checklist: {}, createdAt: Date.now() - 86400000 * 362
+          }
+        ],
+        leads: [
+          { id: 'l1', name: 'Karan Verma', phone: '9876112233', occ: 'Birthday', src: 'Instagram', date: t0, sent: 0 },
+          { id: 'l2', name: 'Meera Nair', phone: '9825445566', occ: 'Anniversary', src: 'WhatsApp', date: todayStr(-3), sent: 1, last: todayStr(-3) }
+        ],
+        expenses: [
+          { id: 'e1', date: t0, cat: 'Decoration Saaman', amt: 1200, mode: 'cash', note: 'Helium & LED lights' },
+          { id: 'e2', date: todayStr(-1), cat: 'Cake / Food', amt: 950, mode: 'upi', note: 'Bakery designer cake' }
+        ],
+        fixedExpenses: [
+          { id: 'fx1', cat: 'Rent', amt: 18000, mode: 'upi', note: 'Cafe Monthly Rent', active: true },
+          { id: 'fx2', cat: 'Staff Salary', amt: 12000, mode: 'cash', note: '2 Staff Members', active: true }
+        ],
+        recDone: { ['fx1_' + ym]: 1, ['fx2_' + ym]: 1 },
+        templates: {
+          c: 'Namaste {naam} ji! {cafe} me aapki {occasion} booking confirm hai.\n📅 Date: {date}\n⏰ Time: {time}\n🚪 Room: {room}\n🎈 Package: {package}\n💰 Total: Rs {total} | Advance: Rs {advance} | Baaki: Rs {baaki}\nDhanyavaad!',
+          r: 'Namaste {naam} ji! Reminder: aapki {occasion} party {date} ko {time} baje {cafe} me hai. Baaki payment: Rs {baaki}. Milte hain!',
+          p: 'Namaste {naam} ji! {cafe} me {date} ki booking ka Rs {baaki} payment baaki hai. UPI se bhej sakte hain: {upi}',
+          v: 'Namaste {naam} ji! {cafe} me {occasion} celebrate karne ke liye dhanyavaad! Please 1 min nikaal ke review dein: {review}',
+          q: 'Namaste {naam} ji! {cafe} me {occasion} inquiry ke liye dhanyavaad.\n\nHamare packages ₹1500 se shuru hote hain (2 hr private room + balloon decor + music).\nAap kis date aur time ke liye dekh rahe hain?'
+        },
+        quickReplies: [
+          { id: 'qr1', title: 'Packages & Rates', text: 'Namaste {naam} ji! {cafe} me party room packages ₹1500 (Basic), ₹2500 (Classic), aur ₹4500 (Royal Theme) hain. Aap kaun si date dekh rahe hain?' },
+          { id: 'qr2', title: 'Slot Availability', text: 'Namaste {naam} ji! Date aur time bata dijiye, main abhi room check karke confirm karta hoon.' },
+          { id: 'qr3', title: 'Advance Payment', text: '{naam} ji, slot lock karne ke liye ₹1000 advance UPI ({upi}) par bhej sakte hain.' },
+          { id: 'qr4', title: 'Follow-up', text: 'Namaste {naam} ji! {occasion} party ke baare me kya socha? Weekend slots jaldi full ho rahe hain!' }
+        ]
+      };
+    }
+
+    let S = null;
+    try {
+      const raw = safeGet(STORAGE_KEY);
+      if (raw) S = JSON.parse(raw);
+    } catch (e) { S = null; }
+    if (!S || !Array.isArray(S.rooms)) {
+      S = createDefaultData();
+      safeSet(STORAGE_KEY, JSON.stringify(S));
+    }
+    function save() { safeSet(STORAGE_KEY, JSON.stringify(S)); }
+
+    // View State
+    let activeTab = 'today';
+    let hisaabSub = 'summary';
+    let selectedDate = todayStr(0);
+    let calMonth = selectedDate.slice(0, 7);
+    let showCal = false;
+    let showTimeline = false;
+    let accMonth = todayStr(0).slice(0, 7);
+    let leadFilter = 'all';
+    let searchQuery = '';
+    let pinUnlocked = false;
+    let toastTimer = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      const tx = document.getElementById('toastMsg');
+      if (!el || !tx) return;
+      tx.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function getRoom(id) { return S.rooms.find(r => r.id === id) || { id: '', name: 'Room' }; }
+    function getPkg(id) { return S.packages.find(p => p.id === id) || null; }
+    function getRoomColor(id) {
+      const i = S.rooms.findIndex(r => r.id === id);
+      return ROOM_COLORS[(i >= 0 ? i : 0) % ROOM_COLORS.length];
+    }
+    function getFin(b) { return b.fin !== undefined ? Number(b.fin) || 0 : (b.status === 'done' ? Math.max(0, b.total - b.adv) : 0); }
+    function getPaid(b) { return (Number(b.adv) || 0) + getFin(b); }
+    function getBal(b) { return Math.max(0, (Number(b.total) || 0) - getPaid(b)); }
+    function getRecd(b) {
+      if (b.status === 'cancelled') {
+        const ref = b.ref !== undefined ? b.ref : Math.round((b.adv || 0) * (S.refundPct || 50) / 100);
+        return Math.max(0, (b.adv || 0) - ref);
+      }
+      return getPaid(b);
+    }
+
+    function clashOf(date, roomId, start, dur, ignoreId = null) {
+      const gap = Number(S.gap) || 0;
+      return S.bookings.find(b =>
+        b.id !== ignoreId &&
+        b.date === date &&
+        b.room === roomId &&
+        b.status !== 'cancelled' &&
+        start < (b.start + b.dur + gap) &&
+        b.start < (start + dur + gap)
+      ) || null;
+    }
+
+    function openWA(phone, text) {
+      let ph = digits(phone);
+      if (ph.length === 10) ph = '91' + ph;
+      window.open(`https://wa.me/${ph}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function fillTpl(tpl, b) {
+      const p = b.pkg ? getPkg(b.pkg) : null;
+      const bal = b.total !== undefined ? getBal(b) : 0;
+      const map = {
+        naam: b.name || 'Guest',
+        cafe: S.cafe,
+        occasion: b.occ || 'Party',
+        date: b.date ? dlabel(b.date) : '',
+        time: b.start !== undefined ? `${tShort(b.start)} - ${tShort(b.start + (b.dur || 120))}` : '',
+        room: b.room ? getRoom(b.room).name : '',
+        package: p ? p.name : 'Custom',
+        total: b.total || 0,
+        advance: b.adv || 0,
+        baaki: bal,
+        upi: S.upi || '(Set UPI in Settings)',
+        review: S.rev || '(Set Review Link in Settings)'
+      };
+      let out = String(tpl || '');
+      Object.keys(map).forEach(k => { out = out.split('{' + k + '}').join(map[k]); });
+      return out;
+    }
+
+    /* =========================================================================
+       2. PURE-JS DETERMINISTIC QR RENDERER
+       ========================================================================= */
+    function drawQR(ctx, text, x, y, size) {
+      const N = 21, cell = Math.floor(size / N), actual = cell * N;
+      const ox = x + Math.floor((size - actual) / 2), oy = y + Math.floor((size - actual) / 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(x - 6, y - 6, size + 12, size + 12);
+
+      const grid = Array.from({ length: N }, () => Array(N).fill(0));
+      function finder(r0, c0) {
+        for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+          const on = r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+          grid[r0 + r][c0 + c] = on ? 1 : -1;
+        }
+      }
+      finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (grid[r][c] !== 0) continue;
+        h ^= (r * 31 + c * 17); h = Math.imul(h, 16777619);
+        grid[r][c] = ((h >>> 0) % 100) < 48 ? 1 : -1;
+      }
+      ctx.fillStyle = '#111111';
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (grid[r][c] === 1) ctx.fillRect(ox + c * cell, oy + r * cell, cell, cell);
+      }
+    }
+
+    /* =========================================================================
+       3. THEME & MODAL SYSTEM
+       ========================================================================= */
+    function initTheme() {
+      const dark = safeGet('pp_theme') === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      const btn = document.getElementById('btnTheme');
+      if (btn) btn.textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      const dark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', dark);
+      safeSet('pp_theme', dark ? 'dark' : 'light');
+      document.getElementById('btnTheme').textContent = dark ? '☀️' : '🌙';
+    }
+
+    function openModal(html) {
+      const bg = document.getElementById('modalBackdrop');
+      const sheet = document.getElementById('modalSheet');
+      sheet.innerHTML = html;
+      bg.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function switchTab(t) {
+      activeTab = t;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       4. MAIN RENDERER
+       ========================================================================= */
+    function applyRecurringExpenses() {
+      const ym = todayStr(0).slice(0, 7);
+      S.recDone = S.recDone || {};
+      (S.fixedExpenses || []).forEach(fx => {
+        const key = fx.id + '_' + ym;
+        if (fx.active && !S.recDone[key]) {
+          S.recDone[key] = 1;
+          S.expenses.push({
+            id: uid(), date: ym + '-01', cat: fx.cat, amt: Number(fx.amt) || 0,
+            mode: fx.mode || 'upi', note: (fx.note || fx.cat) + ' (Auto Fix)'
+          });
+          save();
+        }
+      });
+    }
+
+    function render() {
+      applyRecurringExpenses();
+      document.getElementById('hdrCafe').textContent = S.cafe;
+      const logoEl = document.getElementById('hdrLogo');
+      logoEl.innerHTML = S.logo ? `<img src="${S.logo}" class="w-full h-full object-cover" />` : '🎉';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const on = btn.dataset.tab === activeTab;
+        btn.className = `nav-btn btn-press flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-bold ${on ? 'text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-950/40' : 'text-slate-500 dark:text-slate-400'}`;
+      });
+
+      const locked = S.pin && !pinUnlocked && (activeTab === 'hisaab' || activeTab === 'settings');
+      const main = document.getElementById('mainContent');
+      if (locked) { main.innerHTML = renderPinLock(); return; }
+
+      if (activeTab === 'today') main.innerHTML = renderAajTab();
+      else if (activeTab === 'leads') main.innerHTML = renderLeadsTab();
+      else if (activeTab === 'hisaab') main.innerHTML = renderHisaabTab();
+      else if (activeTab === 'settings') main.innerHTML = renderSettingsTab();
+    }
+
+    function renderPinLock() {
+      return `
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-6 text-center border border-slate-200/70 dark:border-slate-800 space-y-4 mt-4">
+          <div class="text-4xl">🔒</div>
+          <div><h2 class="font-display text-xl font-bold">Owner PIN Daalo</h2><p class="text-xs text-slate-500">Hisaab aur Settings sirf owner ke liye hain</p></div>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+            class="w-40 mx-auto block text-center text-2xl tracking-widest py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+          <button onclick="unlockPin()" class="btn-press w-full py-3 rounded-2xl brand-grad text-white font-bold text-sm">Kholo</button>
+        </div>
+      `;
+    }
+    function unlockPin() {
+      if ((document.getElementById('pinInput')?.value || '') === S.pin) { pinUnlocked = true; render(); toast('Unlocked!'); }
+      else toast('PIN galat hai');
+    }
+
+    /* =========================================================================
+       5. CENTER '+' QUICK ACTION SHEET
+       ========================================================================= */
+    function openPlusMenu() {
+      openModal(`
+        <div class="p-5 space-y-2.5">
+          <div class="w-10 h-1 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-1"></div>
+          <h2 class="font-display text-xl font-bold text-center">Kya jodna hai?</h2>
+          <button onclick="closeModal(); openBookingModal()" class="btn-press w-full flex items-center gap-3 p-3.5 rounded-2xl brand-grad text-white shadow-md text-left">
+            <span class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl">➕</span>
+            <div class="flex-1"><div class="font-bold text-sm">Nayi Booking</div><div class="text-[11px] text-white/80">15-sec form • Custom slot & Safai gap</div></div>
+            <span>›</span>
+          </button>
+          <button onclick="closeModal(); openVoiceBookingModal(false)" class="btn-press w-full flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-left">
+            <span class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl">🎙️</span>
+            <div class="flex-1"><div class="font-bold text-sm text-emerald-900 dark:text-emerald-200">Bol ke Book karo (Voice)</div><div class="text-[11px] text-emerald-700 dark:text-emerald-400">100% Free • Bina AI ke turant parse</div></div>
+            <span class="text-emerald-500">›</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeModal(); openLeadModal()" class="btn-press flex items-center gap-2.5 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-left">
+              <span class="text-xl">🎯</span><div><div class="font-bold text-xs">Nayi Lead</div><div class="text-[10px] text-slate-500">Inquiry jodo</div></div>
+            </button>
+            <button onclick="closeModal(); openExpenseModal()" class="btn-press flex items-center gap-2.5 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-left">
+              <span class="text-xl">💸</span><div><div class="font-bold text-xs">Kharcha Jodo</div><div class="text-[10px] text-slate-500">Cash / UPI</div></div>
+            </button>
+          </div>
+          <button onclick="closeModal(); openScannerModal()" class="btn-press w-full flex items-center gap-3 p-3 rounded-2xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 text-left">
+            <span class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center text-xl">📸</span>
+            <div class="flex-1"><div class="font-bold text-sm text-violet-900 dark:text-violet-200">Purani Diary Import</div><div class="text-[11px] text-violet-700 dark:text-violet-400">Handwritten photo (AI) ya Bulk Text</div></div>
+            <span class="text-violet-500">›</span>
+          </button>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       6. AAJ TAB
+       ========================================================================= */
+    function renderAajTab() {
+      const dayBookings = S.bookings.filter(b => b.date === selectedDate).sort((a, b) => a.start - b.start);
+      const activeB = dayBookings.filter(b => b.status !== 'cancelled');
+      let mila = 0, baaki = 0;
+      activeB.forEach(b => { mila += getPaid(b); baaki += getBal(b); });
+
+      return `
+        <div class="relative">
+          <input type="search" value="${esc(searchQuery)}" oninput="searchQuery=this.value; updateSearchBox()"
+            placeholder="🔍 Naam ya phone se booking/lead dhundo..."
+            class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-[#181326] border border-slate-200/80 dark:border-slate-800 text-xs font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-pink-500" />
+          <div id="searchResults">${renderSearchResults()}</div>
+        </div>
+
+        ${renderLiveTimerSection()}
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-3 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center gap-1.5">
+            <button onclick="selectedDate=shiftDate(selectedDate,-1); render()" class="btn-press w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-lg">‹</button>
+            <input type="date" value="${selectedDate}" onchange="if(this.value){selectedDate=this.value; render()}"
+              class="flex-1 text-center py-2 px-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 text-xs font-bold border border-slate-200/70 dark:border-slate-700" />
+            <button onclick="selectedDate=shiftDate(selectedDate,1); render()" class="btn-press w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-lg">›</button>
+            <button onclick="selectedDate=todayStr(0); render()" class="btn-press px-3 h-9 rounded-xl bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 text-xs font-bold">Aaj</button>
+            <button onclick="showCal=!showCal; calMonth=selectedDate.slice(0,7); render()" class="btn-press w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" title="Month Calendar">${showCal ? '📆' : '🗓️'}</button>
+          </div>
+          ${showCal ? renderMonthCalendar() : renderWeekStrip()}
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2.5 text-center border border-slate-200/70 dark:border-slate-800">
+            <div class="font-display text-xl font-extrabold text-slate-800 dark:text-white">${activeB.length}</div>
+            <div class="text-[10px] font-semibold text-slate-500">📅 Bookings</div>
+          </div>
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2.5 text-center border border-slate-200/70 dark:border-slate-800">
+            <div class="font-display text-xl font-extrabold text-emerald-600">${fmtRs(mila)}</div>
+            <div class="text-[10px] font-semibold text-slate-500">✅ Mila</div>
+          </div>
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2.5 text-center border border-slate-200/70 dark:border-slate-800">
+            <div class="font-display text-xl font-extrabold text-amber-600">${fmtRs(baaki)}</div>
+            <div class="text-[10px] font-semibold text-slate-500">⏳ Baaki</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${dayBookings.length ? dayBookings.map(renderBookingCard).join('') : `
+            <div class="bg-white dark:bg-[#181326] rounded-3xl p-8 text-center border border-dashed border-slate-300 dark:border-slate-700 space-y-2">
+              <div class="text-3xl">🗓️</div>
+              <div class="font-display text-base font-bold">${dlabel(selectedDate)} khali hai</div>
+              <button onclick="openBookingModal()" class="btn-press mt-1 px-5 py-2.5 rounded-2xl brand-grad text-white text-xs font-bold">+ Nayi Booking Jodo</button>
+            </div>
+          `}
+        </div>
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+          <button onclick="showTimeline=!showTimeline; render()" class="btn-press w-full px-4 py-3 flex items-center justify-between text-xs font-bold">
+            <span>🕒 Room Timeline & Khali Slots</span>
+            <span class="text-slate-400">${showTimeline ? '▲ Chhupao' : '▼ Dekho'}</span>
+          </button>
+          ${showTimeline ? renderRoomTimeline() : ''}
+        </div>
+      `;
+    }
+
+    function updateSearchBox() {
+      const box = document.getElementById('searchResults');
+      if (box) box.innerHTML = renderSearchResults();
+    }
+    function renderSearchResults() {
+      const q = searchQuery.trim().toLowerCase();
+      if (q.length < 2) return '';
+      const d = digits(q);
+      const match = o => String(o.name).toLowerCase().includes(q) || (d.length >= 3 && digits(o.phone).includes(d));
+      const B = S.bookings.filter(match).slice(0, 5);
+      const L = S.leads.filter(match).slice(0, 3);
+      if (!B.length && !L.length) return `<div class="mt-1.5 p-3 rounded-2xl bg-white dark:bg-[#181326] border border-slate-200 dark:border-slate-800 text-xs text-slate-400 text-center">Koi match nahi mila</div>`;
+      return `
+        <div class="mt-1.5 p-2 rounded-2xl bg-white dark:bg-[#181326] border border-slate-200 dark:border-slate-800 shadow-lg space-y-1">
+          ${B.map(b => `
+            <button onclick="selectedDate='${b.date}'; searchQuery=''; render()" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-left text-xs">
+              <div><div class="font-bold">${esc(b.name)}</div><div class="text-[10px] text-slate-400">${dlabel(b.date)} • ${tShort(b.start)}</div></div>
+              <span class="text-[10px] font-bold text-pink-600">Booking ›</span>
+            </button>
+          `).join('')}
+          ${L.map(l => `
+            <button onclick="searchQuery=''; switchTab('leads')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 text-left text-xs">
+              <div><div class="font-bold">${esc(l.name)}</div><div class="text-[10px] text-slate-400">Lead • ${esc(l.occ)}</div></div>
+              <span class="text-[10px] font-bold text-violet-600">Lead ›</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderWeekStrip() {
+      const d = new Date(selectedDate + 'T00:00:00');
+      const mon = shiftDate(selectedDate, -((d.getDay() + 6) % 7));
+      let html = '<div class="grid grid-cols-7 gap-1">';
+      for (let i = 0; i < 7; i++) {
+        const k = shiftDate(mon, i);
+        const dt = new Date(k + 'T00:00:00');
+        const cnt = S.bookings.filter(b => b.date === k && b.status !== 'cancelled').length;
+        const on = k === selectedDate;
+        html += `
+          <button onclick="selectedDate='${k}'; render()" class="btn-press flex flex-col items-center py-1.5 rounded-2xl ${on ? 'brand-grad text-white shadow-sm' : 'bg-slate-50 dark:bg-slate-800/70'}">
+            <span class="text-[10px] ${on ? 'text-white/85' : 'text-slate-400'}">${DAYS_SHORT[dt.getDay()]}</span>
+            <span class="font-display text-base font-bold leading-tight">${dt.getDate()}</span>
+            <span class="text-[8px] leading-none ${on ? 'text-amber-300' : 'text-emerald-500'}">${cnt ? '●'.repeat(Math.min(cnt, 3)) : '&nbsp;'}</span>
+          </button>
+        `;
+      }
+      return html + '</div>';
+    }
+
+    function renderMonthCalendar() {
+      const first = new Date(calMonth + '-01T00:00:00');
+      const daysInM = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      const offset = (first.getDay() + 6) % 7;
+      let cells = ['Som','Man','Bud','Gur','Shu','Sha','Rav'].map(x => `<div class="text-center text-[10px] font-bold text-slate-400">${x}</div>`).join('');
+      for (let i = 0; i < offset; i++) cells += '<div></div>';
+      for (let d = 1; d <= daysInM; d++) {
+        const k = `${calMonth}-${String(d).padStart(2, '0')}`;
+        const cnt = S.bookings.filter(b => b.date === k && b.status !== 'cancelled').length;
+        const on = k === selectedDate;
+        const bg = on ? 'brand-grad text-white' : cnt >= 3 ? 'bg-pink-500 text-white' : cnt ? 'bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300' : 'bg-slate-50 dark:bg-slate-800/60';
+        cells += `<button onclick="selectedDate='${k}'; showCal=false; render()" class="btn-press aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-bold ${bg}">${d}<span class="text-[8px] opacity-80">${cnt || ''}</span></button>`;
+      }
+      return `
+        <div class="pt-1 space-y-2">
+          <div class="flex items-center justify-between">
+            <button onclick="calMonth=shiftMonth(calMonth,-1); render()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">‹</button>
+            <span class="text-xs font-bold">${mlabel(calMonth)}</span>
+            <button onclick="calMonth=shiftMonth(calMonth,1); render()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1">${cells}</div>
+        </div>
+      `;
+    }
+
+    function renderBookingCard(b) {
+      const isCan = b.status === 'cancelled';
+      const isDone = b.status === 'done';
+      const paid = getPaid(b);
+      const bal = getBal(b);
+      const pct = b.total > 0 ? Math.min(100, Math.round((paid / b.total) * 100)) : 100;
+      const accent = isCan ? '#94A3B8' : (isDone || bal === 0) ? '#10B981' : '#F59E0B';
+      const ckDone = CHECKLIST_ITEMS.filter(it => b.checklist && b.checklist[it.k]).length;
+      const isRunning = b.t0 && !b.tend && !isCan;
+
+      return `
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-3.5 border border-slate-200/70 dark:border-slate-800 border-l-4 shadow-xs ${isCan ? 'opacity-60' : ''}" style="border-left-color:${accent}">
+          <div class="flex items-start gap-3">
+            <div class="bg-slate-100 dark:bg-slate-800/90 rounded-2xl px-2.5 py-2 text-center min-w-[68px] shrink-0">
+              <div class="font-display text-base font-extrabold leading-none">${tShort(b.start).split(' ')[0]}</div>
+              <div class="text-[10px] font-bold text-slate-500 mt-0.5">${tShort(b.start).split(' ')[1]} • ${fmtDur(b.dur)}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <h3 class="font-display text-base font-bold truncate">${esc(b.name)}</h3>
+                <button onclick="openBookingActions('${b.id}')" class="btn-press w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm font-bold shrink-0">⋮</button>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">🚪 ${esc(getRoom(b.room).name)} • 🎉 ${esc(b.occ)}</div>
+              <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                ${!isCan ? `<button onclick="openChecklistModal('${b.id}')" class="btn-press px-2 py-0.5 rounded-full text-[10px] font-bold ${ckDone === CHECKLIST_ITEMS.length ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">✅ ${ckDone}/${CHECKLIST_ITEMS.length} Ready</button>` : ''}
+                ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">Done</span>' : ''}
+                ${isCan ? '<span class="px-2 py-0.5 rounded-full bg-slate-400 text-white text-[10px] font-bold">Cancelled</span>' : ''}
+                ${isRunning ? '<span class="px-2 py-0.5 rounded-full bg-pink-500 text-white text-[10px] font-bold">⏱️ Live</span>' : ''}
+              </div>
+            </div>
+          </div>
+
+          ${!isCan ? `
+            <div class="mt-3">
+              <div class="w-full h-1.5 bg-amber-100 dark:bg-amber-950/50 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-bold mt-1">
+                <span class="text-emerald-600">Mila ${fmtRs(paid)}</span>
+                <span class="${bal > 0 ? 'text-amber-600' : 'text-emerald-600'}">${bal > 0 ? 'Baaki ' + fmtRs(bal) : '✔ Poora Paid'}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2.5">
+              <button onclick="openReceiptStudio('${b.id}')" class="btn-press py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">₹ Bill / Paid</button>
+              <button onclick="sendBookingTpl('${b.id}','c')" class="btn-press py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200/70 dark:border-emerald-800">💬 WhatsApp</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function openBookingActions(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      const isCan = b.status === 'cancelled';
+      const canStart = b.status === 'confirmed' && !b.t0 && b.date === todayStr(0);
+
+      openModal(`
+        <div class="p-5 space-y-3 overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-lg font-bold">${esc(b.name)}</h2>
+              <p class="text-xs text-slate-500">${dlabel(b.date)} • ${tShort(b.start)} • ${esc(getRoom(b.room).name)}</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+          </div>
+          ${canStart ? `<button onclick="closeModal(); startPartyTimer('${b.id}')" class="btn-press w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm shadow-sm">▶️ Party Shuru (Start Live Timer)</button>` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal(); openInviteStudio('${b.id}')" class="btn-press col-span-2 py-3 rounded-2xl brand-grad text-white font-bold text-sm">💌 Invitation Card Studio</button>
+            <button onclick="closeModal(); openReceiptStudio('${b.id}')" class="btn-press p-3 rounded-2xl bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-bold">🧾 Receipt Studio</button>
+            <button onclick="closeModal(); openChecklistModal('${b.id}')" class="btn-press p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✅ Decor Checklist</button>
+            <button onclick="sendBookingTpl('${b.id}','c')" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✅ Confirm Msg</button>
+            <button onclick="sendBookingTpl('${b.id}','r')" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">⏰ Reminder Msg</button>
+            <button onclick="sendBookingTpl('${b.id}','p')" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">💳 Payment Msg</button>
+            <button onclick="closeModal(); openBookingModal('${b.id}')" class="btn-press p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✏️ Edit Booking</button>
+            ${!isCan ? `<button onclick="cancelBooking('${b.id}')" class="btn-press col-span-2 p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-bold">✖️ Cancel Booking</button>`
+                     : `<button onclick="restoreBooking('${b.id}')" class="btn-press col-span-2 p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 text-xs font-bold">↩️ Wapas Chalu Karo</button>`}
+          </div>
+        </div>
+      `);
+    }
+
+    function sendBookingTpl(id, key) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      openWA(b.phone, fillTpl(S.templates[key] || S.templates.c, b));
+    }
+    function cancelBooking(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.status = 'cancelled';
+      b.ref = Math.round((b.adv || 0) * (S.refundPct || 50) / 100);
+      save(); closeModal(); render(); toast('Booking cancel ho gayi');
+    }
+    function restoreBooking(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      if (clashOf(b.date, b.room, b.start, b.dur, b.id)) { toast('⛔ Is time par ab doosri booking hai'); return; }
+      b.status = 'confirmed'; delete b.ref;
+      save(); closeModal(); render(); toast('Booking wapas chalu ho gayi');
+    }
+
+    function renderRoomTimeline() {
+      const L = S.bookings.filter(b => b.date === selectedDate && b.status !== 'cancelled');
+      const lo = 600, hi = 1380, span = hi - lo;
+      let html = '<div class="px-4 pb-4 space-y-3 border-t border-slate-100 dark:border-slate-800 pt-3">';
+      S.rooms.forEach(r => {
+        const rb = L.filter(b => b.room === r.id).sort((a, b) => a.start - b.start);
+        let cur = lo, free = [];
+        rb.forEach(b => { if (b.start > cur) free.push([cur, b.start]); cur = Math.max(cur, b.start + b.dur); });
+        if (cur < hi) free.push([cur, hi]);
+
+        html += `
+          <div>
+            <div class="text-xs font-bold mb-1">${esc(r.name)}</div>
+            <div class="relative h-7 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden">
+              ${rb.map(b => `<div class="absolute top-0.5 bottom-0.5 rounded-lg text-[10px] text-white font-bold px-1.5 flex items-center truncate" style="left:${Math.max(0,(b.start-lo)/span*100)}%;width:${Math.min(100,b.dur/span*100)}%;background:${getRoomColor(r.id)}">${esc(b.name)}</div>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-1.5">
+              ${free.filter(f => f[1] - f[0] >= 60).map(f => `
+                <button onclick="openBookingModal(null,{date:'${selectedDate}',room:'${r.id}',start:${f[0]}})" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                  + Khali ${tShort(f[0])}–${tShort(f[1])}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+      return html + '</div>';
+    }
+
+    /* =========================================================================
+       7. LIVE PARTY TIMER
+       ========================================================================= */
+    let fsTimerId = null;
+
+    function startPartyTimer(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.t0 = Date.now();
+      b.t1 = b.t0 + (b.dur || 120) * 60000;
+      delete b.tend;
+      save(); render(); toast('⏱️ Party timer shuru ho gaya!');
+    }
+    function extendPartyTimer(id, mins) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.t1 = (b.t1 || Date.now()) + mins * 60000;
+      save(); render(); toast(`+${mins} min jod diye!`);
+    }
+    function stopPartyTimer(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.tend = Date.now();
+      save();
+      if (fsTimerId === id) closeFsTimer();
+      render(); toast('Party khatam! Ab Bill / Paid mark karein');
+    }
+    function shareClientTimer(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      const left = Math.max(0, Math.ceil(((b.t1 || Date.now()) - Date.now()) / 60000));
+      openWA(b.phone, `Namaste ${b.name} ji! ${S.cafe} me aapki party chal rahi hai 🎉\n⏱️ Abhi ${left} minute bache hain. Enjoy your celebration!`);
+    }
+    function openFsTimer(id) {
+      fsTimerId = id;
+      document.getElementById('fsTimerRoot').classList.remove('hidden');
+      updateTimers();
+    }
+    function closeFsTimer() {
+      fsTimerId = null;
+      document.getElementById('fsTimerRoot').classList.add('hidden');
+    }
+
+    function renderLiveTimerSection() {
+      const now = Date.now();
+      const live = S.bookings.filter(b => b.t0 && !b.tend && b.status !== 'cancelled' && now < b.t1 + 6 * 3600000);
+      if (!live.length) return '';
+      return `
+        <div class="bg-slate-900 text-white rounded-3xl p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400">⏱️ ABHI CHAL RAHI PARTY</span>
+            <span class="text-[10px] text-slate-400">${live.length} Live</span>
+          </div>
+          ${live.map(b => {
+            const left = b.t1 - now;
+            const pct = Math.min(100, Math.max(0, ((now - b.t0) / (b.t1 - b.t0)) * 100));
+            const col = left <= 300000 ? 'text-rose-400 anim-urgent' : left <= 900000 ? 'text-amber-400' : 'text-emerald-400';
+            return `
+              <div class="bg-white/10 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold">${esc(b.name)}</span>
+                  <span class="text-white/70">${esc(getRoom(b.room).name)}</span>
+                </div>
+                <div class="live-clock font-display text-4xl font-extrabold text-center tracking-wider ${col}" data-id="${b.id}" data-s="${b.t0}" data-e="${b.t1}">
+                  ${left >= 0 ? '' : '+'}${fmtTimer(left)}
+                </div>
+                <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                  <div class="live-bar h-full bg-emerald-400 rounded-full" data-id="${b.id}" style="width:${pct}%"></div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <button onclick="extendPartyTimer('${b.id}',15)" class="btn-press px-2.5 py-1.5 rounded-xl bg-white/15 text-[11px] font-bold">+15 min</button>
+                  <button onclick="openFsTimer('${b.id}')" class="btn-press px-2.5 py-1.5 rounded-xl bg-white/15 text-[11px] font-bold">📺 Screen</button>
+                  <button onclick="shareClientTimer('${b.id}')" class="btn-press px-2.5 py-1.5 rounded-xl bg-emerald-500/80 text-[11px] font-bold">📲 Client</button>
+                  <button onclick="openReceiptStudio('${b.id}')" class="btn-press px-2.5 py-1.5 rounded-xl bg-violet-500/80 text-[11px] font-bold">💰 Bill</button>
+                  <button onclick="stopPartyTimer('${b.id}')" class="btn-press px-2.5 py-1.5 rounded-xl bg-rose-500/80 text-[11px] font-bold ml-auto">⏹️ End</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function updateTimers() {
+      const now = Date.now();
+      document.querySelectorAll('.live-clock').forEach(el => {
+        const s = +el.dataset.s, e = +el.dataset.e, left = e - now;
+        el.textContent = (left >= 0 ? '' : '+') + fmtTimer(left);
+        el.className = `live-clock font-display text-4xl font-extrabold text-center tracking-wider ${left <= 300000 ? 'text-rose-400 anim-urgent' : left <= 900000 ? 'text-amber-400' : 'text-emerald-400'}`;
+        const bar = document.querySelector(`.live-bar[data-id="${el.dataset.id}"]`);
+        if (bar) bar.style.width = Math.min(100, Math.max(0, ((now - s) / (e - s)) * 100)) + '%';
+      });
+      if (fsTimerId) {
+        const b = S.bookings.find(x => x.id === fsTimerId);
+        const root = document.getElementById('fsTimerRoot');
+        if (b && root) {
+          const left = b.t1 - now;
+          const col = left <= 300000 ? 'text-rose-400 anim-urgent' : left <= 900000 ? 'text-amber-400' : 'text-emerald-400';
+          root.innerHTML = `
+            <div class="text-sm font-bold text-white/60 uppercase tracking-widest">${esc(S.cafe)}</div>
+            <h2 class="font-display text-3xl font-extrabold mt-2">${esc(b.name)}</h2>
+            <div class="text-sm text-white/70">${esc(getRoom(b.room).name)} • ${esc(b.occ)}</div>
+            <div class="font-display text-7xl font-extrabold my-8 ${col}">${left >= 0 ? '' : '+'}${fmtTimer(left)}</div>
+            <div class="text-sm text-white/70 mb-8">${left <= 0 ? 'Time poora hua — Extra time chal raha hai' : left <= 900000 ? 'Aakhri 15 minute bache hain!' : 'Enjoy your celebration 🎉'}</div>
+            <button onclick="closeFsTimer()" class="btn-press px-6 py-3 rounded-2xl bg-white/15 font-bold text-sm">✕ Exit Screen Mode</button>
+          `;
+        }
+      }
+    }
+    setInterval(updateTimers, 1000);
+
+    /* =========================================================================
+       8. 15-SECOND BOOKING FORM
+       ========================================================================= */
+    let bf = null;
+
+    function openBookingModal(editId = null, prefill = {}) {
+      const ex = editId ? S.bookings.find(x => x.id === editId) : null;
+      bf = {
+        editId: ex ? ex.id : null,
+        name: ex ? ex.name : (prefill.name || ''),
+        phone: ex ? ex.phone : (prefill.phone || ''),
+        date: ex ? ex.date : (prefill.date || selectedDate),
+        start: ex ? ex.start : (prefill.start !== undefined ? prefill.start : 1080),
+        dur: ex ? ex.dur : (prefill.dur || 120),
+        room: ex ? ex.room : (prefill.room || (S.rooms[0]?.id || '')),
+        pkg: ex ? ex.pkg : (prefill.pkg || ''),
+        total: ex ? (ex.total + (ex.disc || 0)) : (prefill.total || 0),
+        adv: ex ? ex.adv : (prefill.adv || 0),
+        advMode: ex ? (ex.advMode || 'upi') : (prefill.advMode || 'upi'),
+        occ: ex ? ex.occ : (prefill.occ || 'Birthday'),
+        disc: ex ? (ex.disc || 0) : 0,
+        note: ex ? (ex.note || '') : (prefill.note || ''),
+        moreOpen: false,
+        leadId: prefill.leadId || null
+      };
+      renderBookingModal();
+    }
+
+    function openBookingFromLead(leadId) {
+      const l = S.leads.find(x => x.id === leadId);
+      if (!l) return;
+      openBookingModal(null, { name: l.name, phone: l.phone, occ: l.occ, leadId: l.id });
+    }
+
+    function renderBookingModal() {
+      const clash = clashOf(bf.date, bf.room, bf.start, bf.dur, bf.editId);
+      const net = Math.max(0, (Number(bf.total) || 0) - (Number(bf.disc) || 0));
+      const baaki = Math.max(0, net - (Number(bf.adv) || 0));
+
+      let custHint = '';
+      const ph10 = digits(bf.phone).slice(-10);
+      if (ph10.length === 10) {
+        const prev = S.bookings.filter(x => x.id !== bf.editId && digits(x.phone).slice(-10) === ph10);
+        if (prev.length) custHint = `<div class="text-[11px] font-bold text-emerald-600 mt-1">🌟 Purana Customer (${prev.length} baar aaye hain)</div>`;
+      }
+
+      let slotsHtml = '';
+      for (let m = 600; m <= 1320; m += 60) {
+        const busy = !!clashOf(bf.date, bf.room, m, bf.dur, bf.editId);
+        const on = bf.start === m;
+        slotsHtml += `
+          <button type="button" onclick="bf.start=${m}; renderBookingModal()"
+            class="btn-press py-1.5 px-1 rounded-xl text-[11px] font-bold border ${on ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent' : busy ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 border-rose-200 dark:border-rose-800' : 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'}">
+            ${tShort(m)}
+          </button>
+        `;
+      }
+
+      openModal(`
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <h2 class="font-display text-lg font-bold">${bf.editId ? '✏️ Edit Booking' : '🎉 Nayi Booking'}</h2>
+          <div class="flex items-center gap-1.5">
+            ${!bf.editId ? `<button type="button" onclick="openVoiceBookingModal(true)" class="btn-press px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold">🎙️ Bol ke bharo</button>` : ''}
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3.5 overflow-y-auto flex-1">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Customer Naam *</label>
+              <input value="${esc(bf.name)}" oninput="bf.name=this.value" placeholder="e.g. Rohan"
+                class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">WhatsApp Number</label>
+              <input type="tel" inputmode="numeric" value="${esc(bf.phone)}" oninput="bf.phone=this.value; if(digits(this.value).length>=10) renderBookingModal()" placeholder="9876543210"
+                class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+            </div>
+          </div>
+          ${custHint}
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Date</label>
+              <input type="date" value="${bf.date}" onchange="bf.date=this.value; renderBookingModal()"
+                class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Custom Start Time</label>
+              <input type="time" value="${toHHMM(bf.start)}" onchange="bf.start=fromHHMM(this.value); renderBookingModal()"
+                class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Duration (Kitni der)</label>
+            <div class="flex flex-wrap gap-1.5 mt-1">
+              ${[60, 90, 120, 180, 240].map(d => `
+                <button type="button" onclick="bf.dur=${d}; renderBookingModal()"
+                  class="btn-press px-2.5 py-1 rounded-xl text-xs font-bold ${bf.dur === d ? 'brand-grad text-white' : 'bg-slate-100 dark:bg-slate-800'}">${fmtDur(d)}</button>
+              `).join('')}
+              <input type="number" inputmode="numeric" value="${bf.dur}" onchange="bf.dur=Math.max(30,+this.value||120); renderBookingModal()" title="Custom minutes"
+                class="w-16 px-2 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-center" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Room Chuno</label>
+            <div class="grid grid-cols-2 gap-2 mt-1">
+              ${S.rooms.map(r => `
+                <button type="button" onclick="bf.room='${r.id}'; renderBookingModal()"
+                  class="btn-press py-2 px-3 rounded-xl text-xs font-bold border truncate ${bf.room === r.id ? 'brand-grad text-white border-transparent' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">🚪 ${esc(r.name)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Quick Slots (🟩 Khali • 🟥 Booked • Gap ${S.gap}m)</label>
+            <div class="grid grid-cols-4 gap-1.5 mt-1">${slotsHtml}</div>
+            ${clash ? `<div class="mt-2 p-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">⛔ Clash: ${esc(clash.name)} (${tShort(clash.start)}–${tShort(clash.start + clash.dur)})</div>`
+                    : `<div class="mt-2 p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✅ ${tShort(bf.start)} – ${tShort(bf.start + bf.dur)} khali hai</div>`}
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Decoration Package</label>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-1">
+              <button type="button" onclick="bf.pkg=''; renderBookingModal()" class="btn-press shrink-0 px-3 py-2 rounded-xl text-xs font-bold border ${!bf.pkg ? 'brand-grad text-white border-transparent' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">Custom</button>
+              ${S.packages.map(p => `
+                <button type="button" onclick="bf.pkg='${p.id}'; bf.total=${p.price}; renderBookingModal()"
+                  class="btn-press shrink-0 px-3 py-2 rounded-xl text-xs font-bold border ${bf.pkg === p.id ? 'brand-grad text-white border-transparent' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${esc(p.name)} • ${fmtRs(p.price)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Total ₹</label>
+                <input type="number" inputmode="numeric" value="${bf.total || ''}" oninput="bf.total=+this.value||0; updateBfSummary()" placeholder="0"
+                  class="mt-1 w-full px-3 py-2 rounded-xl bg-white dark:bg-[#181326] border border-slate-200 dark:border-slate-700 text-sm font-extrabold" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Advance Mila ₹</label>
+                <input type="number" inputmode="numeric" value="${bf.adv || ''}" oninput="bf.adv=+this.value||0; updateBfSummary()" placeholder="0"
+                  class="mt-1 w-full px-3 py-2 rounded-xl bg-white dark:bg-[#181326] border border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex bg-white dark:bg-[#181326] p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <button type="button" onclick="bf.advMode='cash'; renderBookingModal()" class="px-2.5 py-1 rounded-lg font-bold ${bf.advMode==='cash'?'bg-emerald-500 text-white':'text-slate-500'}">💵 Cash</button>
+                <button type="button" onclick="bf.advMode='upi'; renderBookingModal()" class="px-2.5 py-1 rounded-lg font-bold ${bf.advMode!=='cash'?'bg-violet-600 text-white':'text-slate-500'}">📱 UPI</button>
+              </div>
+              <span id="bfBaaki" class="font-bold text-amber-600">Baaki: ${fmtRs(baaki)}</span>
+              <button type="button" onclick="bf.adv=Math.max(0,(+bf.total||0)-(+bf.disc||0)); renderBookingModal()" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">✔ Poora</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-700 overflow-hidden">
+            <button type="button" onclick="bf.moreOpen=!bf.moreOpen; renderBookingModal()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-xs font-bold">
+              <span>➕ Aur Options (Occasion, Add-ons, Discount, Note)</span>
+              <span>${bf.moreOpen ? '▲' : '▼'}</span>
+            </button>
+            ${bf.moreOpen ? `
+              <div class="p-3 space-y-3 bg-white dark:bg-[#181326]">
+                <div>
+                  <label class="text-[11px] font-bold text-slate-500">Occasion</label>
+                  <div class="flex flex-wrap gap-1.5 mt-1">
+                    ${OCCASIONS.map(o => `<button type="button" onclick="bf.occ='${o}'; renderBookingModal()" class="px-2.5 py-1 rounded-xl text-xs font-bold ${bf.occ===o?'brand-grad text-white':'bg-slate-100 dark:bg-slate-800'}">${o}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-slate-500">Tap Add-ons (+ Total)</label>
+                  <div class="flex flex-wrap gap-1.5 mt-1">
+                    ${S.addons.map(a => `<button type="button" onclick="addBfAddon('${a.id}')" class="px-2.5 py-1 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-xs font-bold">+ ${esc(a.name)} ${fmtRs(a.price)}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-500">Discount ₹</label>
+                    <input type="number" inputmode="numeric" value="${bf.disc || ''}" oninput="bf.disc=+this.value||0; updateBfSummary()" placeholder="0"
+                      class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-500">Coupon Code</label>
+                    <div class="flex gap-1 mt-1">
+                      <input id="bfCoupon" placeholder="CODE" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase" />
+                      <button type="button" onclick="applyBfCoupon()" class="px-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">OK</button>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-slate-500">Note</label>
+                  <textarea rows="2" oninput="bf.note=this.value" placeholder="Theme colors, cake message..." class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">${esc(bf.note)}</textarea>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
+          <button type="button" onclick="saveBookingForm()" class="btn-press w-full py-3.5 rounded-2xl brand-grad text-white font-bold text-sm shadow-md">
+            💾 ${bf.editId ? 'Update Booking' : 'Save Booking'}
+          </button>
+        </div>
+      `);
+    }
+
+    function addBfAddon(aid) {
+      const a = S.addons.find(x => x.id === aid);
+      if (!a || !bf) return;
+      bf.total = (+bf.total || 0) + a.price;
+      bf.note = (bf.note ? bf.note + ', ' : '') + a.name;
+      renderBookingModal();
+    }
+    function updateBfSummary() {
+      const el = document.getElementById('bfBaaki');
+      if (!el || !bf) return;
+      const net = Math.max(0, (Number(bf.total) || 0) - (Number(bf.disc) || 0));
+      el.textContent = 'Baaki: ' + fmtRs(Math.max(0, net - (Number(bf.adv) || 0)));
+    }
+    function applyBfCoupon() {
+      const code = (document.getElementById('bfCoupon')?.value || '').trim().toUpperCase();
+      const c = S.coupons.find(x => x.code === code);
+      if (!c) { toast('Coupon nahi mila'); return; }
+      const d = c.val.endsWith('%') ? Math.round((bf.total || 0) * parseFloat(c.val) / 100) : parseFloat(c.val);
+      bf.disc = (Number(bf.disc) || 0) + (d || 0);
+      bf.note = (bf.note ? bf.note + ' ' : '') + `[${code}]`;
+      renderBookingModal(); toast(`Coupon ${code} applied!`);
+    }
+    function saveBookingForm() {
+      if (!bf.name.trim()) { toast('Customer ka naam likho'); return; }
+      const clash = clashOf(bf.date, bf.room, bf.start, bf.dur, bf.editId);
+      if (clash) { toast(`⛔ ${clash.name} ki booking se clash ho raha hai`); return; }
+      const net = Math.max(0, (Number(bf.total) || 0) - (Number(bf.disc) || 0));
+      if (bf.editId) {
+        const idx = S.bookings.findIndex(x => x.id === bf.editId);
+        if (idx >= 0) {
+          S.bookings[idx] = {
+            ...S.bookings[idx],
+            name: bf.name.trim(), phone: bf.phone.trim(), date: bf.date, start: bf.start, dur: bf.dur,
+            room: bf.room, pkg: bf.pkg, total: net, disc: Number(bf.disc) || 0,
+            adv: Number(bf.adv) || 0, advMode: bf.advMode, occ: bf.occ, note: bf.note.trim()
+          };
+        }
+      } else {
+        S.bookings.push({
+          id: uid(), name: bf.name.trim(), phone: bf.phone.trim(), date: bf.date, start: bf.start, dur: bf.dur,
+          room: bf.room, pkg: bf.pkg, total: net, disc: Number(bf.disc) || 0,
+          adv: Number(bf.adv) || 0, advMode: bf.advMode, fin: 0, finMode: 'cash', occ: bf.occ, note: bf.note.trim(),
+          status: 'confirmed', extras: [], checklist: {}, createdAt: Date.now()
+        });
+        if (bf.leadId) {
+          const ld = S.leads.find(x => x.id === bf.leadId);
+          if (ld) ld.won = true;
+        }
+      }
+      selectedDate = bf.date;
+      save(); closeModal(); activeTab = 'today'; render(); toast('✅ Booking save ho gayi!');
+    }
+
+    /* =========================================================================
+       9. VOICE-TO-BOOKING (100% FREE LOCAL PARSER)
+       ========================================================================= */
+    let vb = { lang: 'en-IN', listening: false, text: '', parsed: null, fromForm: false };
+    let vbRec = null;
+
+    function openVoiceBookingModal(fromForm = false) {
+      vb = { lang: vb.lang || 'en-IN', listening: false, text: '', parsed: null, fromForm };
+      renderVoiceModal();
+    }
+    function parseVoiceText(raw) {
+      const text = String(raw || '').trim(), lower = text.toLowerCase();
+      const res = { date: selectedDate, start: 1080, dur: 120, room: S.rooms[0]?.id || '', occ: 'Birthday', phone: '', total: 0, adv: 0, advMode: 'upi', name: '' };
+
+      if (/\b(parso|day after)\b/i.test(lower)) res.date = todayStr(2);
+      else if (/\b(kal|tomorrow)\b/i.test(lower)) res.date = todayStr(1);
+      else if (/\b(aaj|today)\b/i.test(lower)) res.date = todayStr(0);
+
+      const isMorning = /(subah|morning|am)/i.test(lower);
+      const rng = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(?:se|to|-)\s*(\d{1,2})(?::(\d{2}))?\b/);
+      if (rng) {
+        let h1 = +rng[1], m1 = +rng[2] || 0, h2 = +rng[3], m2 = +rng[4] || 0;
+        if (!isMorning && h1 <= 11) h1 += 12;
+        if (!isMorning && h2 <= 11) h2 += 12;
+        if (h2 <= h1) h2 += 12;
+        res.start = h1 * 60 + m1;
+        res.dur = Math.max(60, (h2 * 60 + m2) - res.start);
+      } else {
+        const sng = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(?:baje|pm|am)\b/);
+        if (sng) {
+          let h = +sng[1], mi = +sng[2] || 0;
+          if (!isMorning && h <= 10) h += 12;
+          res.start = h * 60 + mi;
+        }
+      }
+      S.rooms.forEach((r, idx) => {
+        if (lower.includes(r.name.toLowerCase()) || new RegExp(`room\\s*${idx + 1}`, 'i').test(lower)) res.room = r.id;
+      });
+      if (/anniversary/i.test(lower)) res.occ = 'Anniversary';
+      else if (/proposal/i.test(lower)) res.occ = 'Proposal';
+      else if (/kitty/i.test(lower)) res.occ = 'Kitty Party';
+      else if (/baby/i.test(lower)) res.occ = 'Baby Shower';
+
+      const ph = text.replace(/[\s\-]/g, '').match(/(?:\+91)?([6-9]\d{9})/);
+      if (ph) res.phone = ph[1];
+      const tot = lower.match(/(?:total|bill|rate)\s*(?:rs\.?|₹)?\s*(\d{3,6})|(\d{3,6})\s*(?:rs\.?|₹)?\s*(?:total|bill)/);
+      if (tot) res.total = Number(tot[1] || tot[2]) || 0;
+      const adv = lower.match(/(?:advance|adv|jama)\s*(?:rs\.?|₹)?\s*(\d{2,6})|(\d{2,6})\s*(?:rs\.?|₹)?\s*(?:advance|adv|jama)/);
+      if (adv) res.adv = Number(adv[1] || adv[2]) || 0;
+      if (/\bcash\b/i.test(lower)) res.advMode = 'cash';
+
+      const nm = text.match(/\b([A-Za-z]{3,18})\s+(?:ka|ki|ke|'s)\s+(?:birthday|anniversary|party|proposal|booking)/i) || text.match(/(?:naam|name|for)\s+([A-Za-z]{3,18})/i);
+      if (nm) res.name = nm[1];
+      return res;
+    }
+
+    function renderVoiceModal() {
+      const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      openModal(`
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div><h2 class="font-display text-lg font-bold">🎙️ Voice-to-Booking</h2><p class="text-[11px] text-slate-400">100% Free • Bina AI ke turant parse</p></div>
+          <button onclick="stopVoice(); closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+        </div>
+        <div class="p-4 space-y-3.5 overflow-y-auto flex-1">
+          <div class="flex justify-center gap-2">
+            <button onclick="vb.lang='en-IN'; renderVoiceModal()" class="px-3 py-1 rounded-xl text-xs font-bold ${vb.lang==='en-IN'?'brand-grad text-white':'bg-slate-100 dark:bg-slate-800'}">Hinglish</button>
+            <button onclick="vb.lang='hi-IN'; renderVoiceModal()" class="px-3 py-1 rounded-xl text-xs font-bold ${vb.lang==='hi-IN'?'brand-grad text-white':'bg-slate-100 dark:bg-slate-800'}">Hindi</button>
+          </div>
+          <div class="text-center">
+            ${SpeechAPI ? `
+              <button onclick="${vb.listening ? 'stopVoice()' : 'startVoice()'}" class="btn-press w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl shadow-lg ${vb.listening ? 'bg-rose-500 text-white anim-urgent' : 'brand-grad text-white'}">${vb.listening ? '⏹️' : '🎙️'}</button>
+              <div class="text-xs font-bold mt-1.5 text-slate-500">${vb.listening ? 'Sun raha hoon... Boliye!' : 'Mic daba kar boliye'}</div>
+            ` : '<p class="text-xs text-amber-600 font-semibold">Mic support nahi hai — neeche 1 line me likh dein!</p>'}
+          </div>
+          <textarea rows="3" oninput="vb.text=this.value; vb.parsed=parseVoiceText(this.value); updateVbPreview()"
+            placeholder="Example: Kal shaam 7 se 9 Room 1 me Rohan ka birthday, 3500 total, 1000 advance cash, 9876543210"
+            class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">${esc(vb.text)}</textarea>
+          <div id="vbPrev">${renderVbPreview(vb.parsed)}</div>
+        </div>
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
+          <button onclick="applyVoiceBooking()" class="btn-press w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm">✅ Form Me Bharo</button>
+        </div>
+      `);
+    }
+    function renderVbPreview(p) {
+      if (!p) return '<div class="text-[11px] text-slate-400 text-center">Bolte hi ya likhte hi preview dikhega</div>';
+      return `
+        <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs grid grid-cols-2 gap-1">
+          <span>👤 <b>${esc(p.name || '—')}</b></span><span>📞 <b>${esc(p.phone || '—')}</b></span>
+          <span>📅 <b>${dlabel(p.date)}</b></span><span>⏰ <b>${tShort(p.start)} (${fmtDur(p.dur)})</b></span>
+          <span>🚪 <b>${esc(getRoom(p.room).name)}</b></span><span>🎉 <b>${esc(p.occ)}</b></span>
+          <span>💰 <b>${fmtRs(p.total)}</b></span><span>💵 Adv: <b>${fmtRs(p.adv)} (${p.advMode.toUpperCase()})</b></span>
+        </div>
+      `;
+    }
+    function updateVbPreview() { const el = document.getElementById('vbPrev'); if (el) el.innerHTML = renderVbPreview(vb.parsed); }
+    function startVoice() {
+      const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechAPI) return;
+      try {
+        vbRec = new SpeechAPI();
+        vbRec.lang = vb.lang; vbRec.interimResults = true;
+        vb.listening = true; renderVoiceModal();
+        vbRec.onresult = e => { vb.text = Array.from(e.results).map(r => r[0].transcript).join(' '); vb.parsed = parseVoiceText(vb.text); renderVoiceModal(); };
+        vbRec.onerror = () => { vb.listening = false; renderVoiceModal(); toast('Mic error'); };
+        vbRec.onend = () => { vb.listening = false; renderVoiceModal(); };
+        vbRec.start();
+      } catch (e) { vb.listening = false; renderVoiceModal(); }
+    }
+    function stopVoice() { try { if (vbRec) vbRec.stop(); } catch (e) {} vb.listening = false; }
+    function applyVoiceBooking() {
+      stopVoice();
+      const p = vb.parsed || parseVoiceText(vb.text);
+      if (vb.fromForm && bf) {
+        Object.assign(bf, { name: p.name || bf.name, phone: p.phone || bf.phone, date: p.date, start: p.start, dur: p.dur, room: p.room, occ: p.occ, total: p.total || bf.total, adv: p.adv || bf.adv, advMode: p.advMode });
+        renderBookingModal();
+      } else openBookingModal(null, p);
+      toast('🎙️ Details form me bhar di!');
+    }
+
+    /* =========================================================================
+       10. LEADS TAB & QUICK REPLIES
+       ========================================================================= */
+    function leadStatus(l) {
+      if (l.won) return 'booked';
+      if (!l.sent) return 'new';
+      const days = l.last ? Math.round((new Date(todayStr(0)) - new Date(l.last)) / 86400000) : 0;
+      return days >= 2 ? 'followup' : 'sent';
+    }
+
+    function renderLeadsTab() {
+      const total = S.leads.length, sent = S.leads.filter(l => l.sent).length, booked = S.leads.filter(l => l.won).length;
+      const conv = total ? Math.round((booked / total) * 100) : 0;
+      const filtered = S.leads.filter(l => leadFilter === 'all' || leadStatus(l) === leadFilter);
+
+      return `
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2 text-center border border-slate-200/70 dark:border-slate-800"><div class="font-display text-lg font-extrabold">${total}</div><div class="text-[10px] text-slate-500">Total</div></div>
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2 text-center border border-slate-200/70 dark:border-slate-800"><div class="font-display text-lg font-extrabold text-violet-600">${sent}</div><div class="text-[10px] text-slate-500">Msg Gaya</div></div>
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2 text-center border border-slate-200/70 dark:border-slate-800"><div class="font-display text-lg font-extrabold text-emerald-600">${booked}</div><div class="text-[10px] text-slate-500">Booked</div></div>
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-2 text-center border border-slate-200/70 dark:border-slate-800"><div class="font-display text-lg font-extrabold text-pink-600">${conv}%</div><div class="text-[10px] text-slate-500">Convert</div></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${[['all','Sab'],['new','Naye'],['followup','Follow-up'],['booked','Booked']].map(f => `
+              <button onclick="leadFilter='${f[0]}'; render()" class="btn-press shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold ${leadFilter===f[0]?'brand-grad text-white':'bg-white dark:bg-[#181326] border border-slate-200/70 dark:border-slate-800'}">${f[1]}</button>
+            `).join('')}
+          </div>
+          <button onclick="openLeadModal()" class="btn-press shrink-0 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">+ Lead</button>
+        </div>
+
+        <div class="space-y-2.5">
+          ${filtered.length ? filtered.map(l => {
+            const st = leadStatus(l);
+            const badge = st === 'booked' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">✔ Booked</span>'
+                        : st === 'followup' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">🔔 Follow-up</span>'
+                        : st === 'new' ? '<span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[10px] font-bold">🆕 Naya</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Msg Gaya</span>';
+            return `
+              <div class="bg-white dark:bg-[#181326] rounded-3xl p-3.5 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2"><h3 class="font-display text-base font-bold">${esc(l.name)}</h3>${badge}</div>
+                    <div class="text-[11px] text-slate-500">📞 ${esc(l.phone || '—')} • 🎉 ${esc(l.occ)} • 📍 ${esc(l.src)}</div>
+                  </div>
+                  <button onclick="deleteLead('${l.id}')" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1.5">✕</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="openBookingFromLead('${l.id}')" class="btn-press py-2 rounded-xl bg-emerald-500 text-white text-[11px] font-bold">📅 Book</button>
+                  <button onclick="sendLeadInquiry('${l.id}')" class="btn-press py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">💬 Inquiry</button>
+                  <button onclick="openQuickReplySheet('${l.id}')" class="btn-press py-2 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-[11px] font-bold">⚡ Quick</button>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="text-center py-8 text-xs text-slate-400">Is filter me koi lead nahi hai</div>'}
+        </div>
+      `;
+    }
+
+    function openLeadModal() {
+      openModal(`
+        <div class="p-5 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold">🎯 Nayi Lead Jodo</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+          <input id="ld_name" placeholder="Customer Naam *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          <input id="ld_phone" type="tel" inputmode="numeric" placeholder="WhatsApp Number" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="ld_occ" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">${OCCASIONS.map(o => `<option>${o}</option>`).join('')}</select>
+            <select id="ld_src" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">${LEAD_SOURCES.map(s => `<option>${s}</option>`).join('')}</select>
+          </div>
+          <button onclick="saveLead(true)" class="btn-press w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-xs">💬 Save & Inquiry Msg Bhejo</button>
+          <button onclick="saveLead(false)" class="btn-press w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">Sirf Save Karo</button>
+        </div>
+      `);
+    }
+    function saveLead(andSend) {
+      const name = (document.getElementById('ld_name')?.value || '').trim();
+      if (!name) { toast('Naam likho'); return; }
+      const l = { id: uid(), name, phone: (document.getElementById('ld_phone')?.value || '').trim(), occ: document.getElementById('ld_occ').value, src: document.getElementById('ld_src').value, date: todayStr(0), sent: andSend ? 1 : 0, last: andSend ? todayStr(0) : '' };
+      S.leads.unshift(l); save(); closeModal(); render();
+      if (andSend) openWA(l.phone, fillTpl(S.templates.q, l));
+      toast('Lead save ho gayi!');
+    }
+    function sendLeadInquiry(id) {
+      const l = S.leads.find(x => x.id === id);
+      if (!l) return;
+      l.sent = (l.sent || 0) + 1; l.last = todayStr(0); save(); render();
+      openWA(l.phone, fillTpl(S.templates.q, l));
+    }
+    function deleteLead(id) { S.leads = S.leads.filter(x => x.id !== id); save(); render(); toast('Lead hata di'); }
+
+    function openQuickReplySheet(leadId) {
+      const l = S.leads.find(x => x.id === leadId);
+      if (!l) return;
+      openModal(`
+        <div class="p-5 space-y-3 overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-lg font-bold">⚡ Quick Reply: ${esc(l.name)}</h2>
+            <div class="flex gap-1.5">
+              <button onclick="closeModal(); openSettingsPanel('messages')" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✏️ Edit</button>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${S.quickReplies.map(q => `
+              <button onclick="sendQuickReply('${l.id}','${q.id}')" class="btn-press w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-left">
+                <div class="font-bold text-xs text-violet-700 dark:text-violet-300">${esc(q.title)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${esc(fillTpl(q.text, l))}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+    function sendQuickReply(leadId, qrId) {
+      const l = S.leads.find(x => x.id === leadId);
+      const q = S.quickReplies.find(x => x.id === qrId);
+      if (!l || !q) return;
+      l.sent = (l.sent || 0) + 1; l.last = todayStr(0); save(); closeModal(); render();
+      openWA(l.phone, fillTpl(q.text, l));
+    }
+
+    /* =========================================================================
+       11. HISAAB TAB (SUMMARY + CASH/UPI, FIX KHARCHE, GROWTH)
+       ========================================================================= */
+    function monthIncome(ym) {
+      let total = 0, cashIn = 0, upiIn = 0;
+      S.bookings.forEach(b => {
+        if (b.date.slice(0, 7) !== ym) return;
+        if (b.status === 'cancelled') {
+          const kept = getRecd(b);
+          total += kept;
+          if ((b.advMode || 'cash') === 'upi') upiIn += kept; else cashIn += kept;
+        } else {
+          const a = Number(b.adv) || 0, f = getFin(b);
+          total += a + f;
+          if ((b.advMode || 'cash') === 'upi') upiIn += a; else cashIn += a;
+          if ((b.finMode || 'cash') === 'upi') upiIn += f; else cashIn += f;
+        }
+      });
+      return { total, cashIn, upiIn };
+    }
+    function monthExpense(ym) {
+      const list = S.expenses.filter(x => x.date.slice(0, 7) === ym);
+      let total = 0, cashOut = 0, upiOut = 0;
+      list.forEach(x => {
+        const a = Number(x.amt) || 0;
+        total += a;
+        if ((x.mode || 'cash') === 'upi') upiOut += a; else cashOut += a;
+      });
+      return { list, total, cashOut, upiOut };
+    }
+
+    function renderHisaabTab() {
+      const pills = `
+        <div class="grid grid-cols-3 gap-1.5 bg-white dark:bg-[#181326] p-1 rounded-2xl border border-slate-200/70 dark:border-slate-800">
+          ${[['summary','📊 Summary'],['fixed','🔁 Fix Kharche'],['growth','📈 Growth']].map(p => `
+            <button onclick="hisaabSub='${p[0]}'; render()" class="btn-press py-2 rounded-xl text-xs font-bold ${hisaabSub===p[0]?'brand-grad text-white shadow-xs':'text-slate-500'}">${p[1]}</button>
+          `).join('')}
+        </div>
+      `;
+      if (hisaabSub === 'summary') return pills + renderHisaabSummary();
+      if (hisaabSub === 'fixed') return pills + renderFixKharche();
+      return pills + renderGrowthSection();
+    }
+
+    function renderHisaabSummary() {
+      const inc = monthIncome(accMonth), exp = monthExpense(accMonth);
+      const profit = inc.total - exp.total, netCash = inc.cashIn - exp.cashOut, netUpi = inc.upiIn - exp.upiOut;
+      const months6 = [5,4,3,2,1,0].map(i => shiftMonth(accMonth, -i));
+      const vals = months6.map(m => [monthIncome(m).total, monthExpense(m).total]);
+      const mx = Math.max(1, ...vals.flat());
+
+      return `
+        <div class="flex items-center justify-between bg-white dark:bg-[#181326] px-3 py-2 rounded-2xl border border-slate-200/70 dark:border-slate-800">
+          <button onclick="accMonth=shiftMonth(accMonth,-1); render()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">‹</button>
+          <span class="font-display text-base font-bold">${mlabel(accMonth)}</span>
+          <button onclick="accMonth=shiftMonth(accMonth,1); render()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">›</button>
+        </div>
+
+        <div class="brand-grad text-white rounded-3xl p-4 shadow-md">
+          <div class="text-xs text-white/80 font-semibold">Is Mahine Ka Net Munafa</div>
+          <div class="font-display text-4xl font-extrabold mt-0.5">${profit < 0 ? '-' : ''}${fmtRs(Math.abs(profit))}</div>
+          <div class="text-xs text-white/85 mt-1">Kamai ${fmtRs(inc.total)} − Kharcha ${fmtRs(exp.total)}</div>
+        </div>
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-3.5 border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between"><span class="font-display text-sm font-bold">💵 Cash vs 📱 UPI Hisaab</span><span class="text-[10px] text-slate-400">Galla & Bank Tally</span></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800">
+              <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">💵 Cash (Galla)</div>
+              <div class="font-display text-xl font-extrabold text-emerald-700 dark:text-emerald-300">${netCash < 0 ? '-' : ''}${fmtRs(Math.abs(netCash))}</div>
+              <div class="text-[10px] text-slate-500">In ${fmtRs(inc.cashIn)} • Out ${fmtRs(exp.cashOut)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200/70 dark:border-violet-800">
+              <div class="text-[11px] font-bold text-violet-700 dark:text-violet-300">📱 UPI / Bank</div>
+              <div class="font-display text-xl font-extrabold text-violet-700 dark:text-violet-300">${netUpi < 0 ? '-' : ''}${fmtRs(Math.abs(netUpi))}</div>
+              <div class="text-[10px] text-slate-500">In ${fmtRs(inc.upiIn)} • Out ${fmtRs(exp.upiOut)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-3.5 border border-slate-200/70 dark:border-slate-800">
+          <div class="text-xs font-bold mb-2">6 Mahine: Kamai (Pink) vs Kharcha (Teal)</div>
+          <div class="grid grid-cols-6 gap-2 items-end h-28 pt-2">
+            ${months6.map((m, i) => `
+              <div class="flex flex-col items-center h-full justify-end">
+                <div class="flex items-end gap-0.5 w-full flex-1">
+                  <div class="flex-1 bg-pink-500 rounded-t-md" style="height:${Math.max(4, Math.round(vals[i][0]/mx*100))}%"></div>
+                  <div class="flex-1 bg-teal-500 rounded-t-md" style="height:${Math.max(4, Math.round(vals[i][1]/mx*100))}%"></div>
+                </div>
+                <span class="text-[10px] text-slate-400 mt-1">${MONTHS_SHORT[+m.slice(5)-1]}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-3.5 border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base font-bold">Is Mahine Ke Kharche</h3>
+            <button onclick="openExpenseModal()" class="btn-press px-3 py-1 rounded-xl brand-grad text-white text-xs font-bold">+ Kharcha</button>
+          </div>
+          ${exp.list.length ? exp.list.sort((a,b) => a.date < b.date ? 1 : -1).map(x => `
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
+              <div>
+                <div class="font-bold">${esc(x.cat)} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${x.mode==='upi'?'📱 UPI':'💵 Cash'}</span></div>
+                <div class="text-[11px] text-slate-400">${dlabel(x.date)}${x.note ? ' • ' + esc(x.note) : ''}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-rose-600">${fmtRs(x.amt)}</span>
+                <button onclick="deleteExpense('${x.id}')" class="text-slate-400 hover:text-rose-500 font-bold">✕</button>
+              </div>
+            </div>
+          `).join('') : '<p class="text-xs text-slate-400 text-center py-3">Koi kharcha nahi likha hai</p>'}
+        </div>
+      `;
+    }
+
+    function openExpenseModal() {
+      openModal(`
+        <div class="p-5 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold">💸 Kharcha Likho</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ex_date" type="date" value="${todayStr(0)}" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            <input id="ex_amt" type="number" inputmode="numeric" placeholder="Amount ₹ *" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <select id="ex_cat" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">${EXP_CATS.map(c => `<option>${c}</option>`).join('')}</select>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"><input type="radio" name="ex_m" value="cash" checked /> 💵 Cash</label>
+            <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"><input type="radio" name="ex_m" value="upi" /> 📱 UPI</label>
+          </div>
+          <input id="ex_note" placeholder="Note (Optional)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <button onclick="saveExpense()" class="btn-press w-full py-3 rounded-2xl brand-grad text-white font-bold text-sm">Save Kharcha</button>
+        </div>
+      `);
+    }
+    function saveExpense() {
+      const amt = Number(document.getElementById('ex_amt')?.value) || 0;
+      if (amt <= 0) { toast('Amount likho'); return; }
+      const date = document.getElementById('ex_date').value || todayStr(0);
+      const mode = document.querySelector('input[name="ex_m"]:checked')?.value || 'cash';
+      S.expenses.push({ id: uid(), date, amt, mode, cat: document.getElementById('ex_cat').value, note: (document.getElementById('ex_note')?.value || '').trim() });
+      accMonth = date.slice(0, 7); save(); closeModal(); render(); toast('Kharcha save ho gaya!');
+    }
+    function deleteExpense(id) { S.expenses = S.expenses.filter(x => x.id !== id); save(); render(); toast('Kharcha hata diya'); }
+
+    function renderFixKharche() {
+      const list = S.fixedExpenses || [];
+      const totalActive = list.filter(x => x.active).reduce((s, x) => s + (Number(x.amt) || 0), 0);
+      return `
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-3">
+          <div><h3 class="font-display text-base font-bold">🔁 Har Mahine Ke Fix Kharche</h3><p class="text-[11px] text-slate-400">Har mahine ki 1 tarikh ko auto judenge • Active Total: ${fmtRs(totalActive)}</p></div>
+          <button onclick="addFixedNowToMonth()" class="btn-press w-full py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
+            ➕ Is Mahine (${mlabel(accMonth)}) Me Abhi Jodo
+          </button>
+          <div class="space-y-2">
+            ${list.map(fx => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 text-xs">
+                <div>
+                  <div class="font-bold">${esc(fx.cat)} • ${fmtRs(fx.amt)}</div>
+                  <div class="text-[10px] text-slate-400">${esc(fx.note || '')} • ${fx.mode==='upi'?'📱 UPI':'💵 Cash'}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleFix('${fx.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${fx.active?'bg-emerald-500 text-white':'bg-slate-300 dark:bg-slate-700 text-slate-600'}">${fx.active?'Active':'Paused'}</button>
+                  <button onclick="deleteFix('${fx.id}')" class="text-slate-400 hover:text-rose-500 font-bold">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="text-xs font-bold">Naya Fix Kharcha Jodo</div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="fx_cat" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">${EXP_CATS.map(c => `<option>${c}</option>`).join('')}</select>
+              <input id="fx_amt" type="number" inputmode="numeric" placeholder="Amount ₹" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            </div>
+            <div class="flex gap-2">
+              <input id="fx_note" placeholder="Note (e.g. Shop Rent)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button onclick="addFix()" class="btn-press px-4 py-2 rounded-xl brand-grad text-white text-xs font-bold">Jodo</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function addFix() {
+      const amt = Number(document.getElementById('fx_amt')?.value) || 0;
+      if (amt <= 0) { toast('Amount likho'); return; }
+      S.fixedExpenses.push({ id: uid(), cat: document.getElementById('fx_cat').value, amt, mode: 'upi', note: (document.getElementById('fx_note')?.value || '').trim(), active: true });
+      save(); render(); toast('Fix kharcha jud gaya!');
+    }
+    function toggleFix(id) { const f = S.fixedExpenses.find(x => x.id === id); if (f) { f.active = !f.active; save(); render(); } }
+    function deleteFix(id) { S.fixedExpenses = S.fixedExpenses.filter(x => x.id !== id); save(); render(); toast('Hata diya'); }
+    function addFixedNowToMonth() {
+      let c = 0;
+      S.fixedExpenses.filter(x => x.active).forEach(fx => {
+        S.expenses.push({ id: uid(), date: accMonth + '-01', cat: fx.cat, amt: Number(fx.amt) || 0, mode: fx.mode || 'upi', note: (fx.note || fx.cat) + ' (Fix)' });
+        c++;
+      });
+      save(); hisaabSub = 'summary'; render(); toast(`${c} fix kharche ${mlabel(accMonth)} me jud gaye!`);
+    }
+
+    function sendRepeatOffer(bookingId) {
+      const b = S.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      openWA(b.phone, `Namaste ${b.name} ji! Pichhli baar aapne ${S.cafe} me ${b.occ} celebrate kiya tha. Is baar special discount ke liye abhi book karein!`);
+    }
+
+    function renderGrowthSection() {
+      const activeB = S.bookings.filter(b => b.status !== 'cancelled');
+      const totalRev = activeB.reduce((s, b) => s + (b.total || 0), 0);
+      const avg = activeB.length ? Math.round(totalRev / activeB.length) : 0;
+      const past = activeB.filter(b => b.date < todayStr(0)).slice(0, 5);
+
+      return `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-3 border border-slate-200/70 dark:border-slate-800 text-center">
+            <div class="font-display text-xl font-extrabold text-pink-600">${fmtRs(avg)}</div>
+            <div class="text-[10px] text-slate-500">Avg Booking Value</div>
+          </div>
+          <div class="bg-white dark:bg-[#181326] rounded-2xl p-3 border border-slate-200/70 dark:border-slate-800 text-center">
+            <div class="font-display text-xl font-extrabold text-violet-600">${activeB.length}</div>
+            <div class="text-[10px] text-slate-500">Total Bookings</div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-2.5">
+          <h3 class="font-display text-base font-bold">🔁 Wapas Bulao (Purane Customers)</h3>
+          ${past.length ? past.map(b => `
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
+              <div><div class="font-bold">${esc(b.name)}</div><div class="text-[10px] text-slate-400">${esc(b.occ)} • ${dlabel(b.date)}</div></div>
+              <button onclick="sendRepeatOffer('${b.id}')" class="btn-press px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-bold">💬 Offer</button>
+            </div>
+          `).join('') : '<p class="text-xs text-slate-400">Purani bookings yahan dikhengi</p>'}
+        </div>
+
+        <div class="bg-white dark:bg-[#181326] rounded-3xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-2">
+          <h3 class="font-display text-base font-bold">💡 Business Insights</h3>
+          <p class="text-xs text-slate-500">• Weekend evening slots (6 PM–10 PM) sabse zyada demand me rehte hain — advance zaroor lein.</p>
+          <p class="text-xs text-slate-500">• Har party ke 15 min baad Google Review link bhejne se organic leads 2x badhti hain.</p>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       12. STUDIOS: CHECKLIST, INVITATION, RECEIPT, PUBLIC PAGE, DIARY IMPORT
+       ========================================================================= */
+    function openChecklistModal(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.checklist = b.checklist || {};
+      const done = CHECKLIST_ITEMS.filter(it => b.checklist[it.k]).length;
+      const pct = Math.round((done / CHECKLIST_ITEMS.length) * 100);
+      openModal(`
+        <div class="p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div><h2 class="font-display text-lg font-bold">✅ Staff Prep Checklist</h2><p class="text-xs text-slate-500">${esc(b.name)} • ${esc(getRoom(b.room).name)}</p></div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>
+          <div class="space-y-2">
+            ${CHECKLIST_ITEMS.map(it => {
+              const on = !!b.checklist[it.k];
+              return `
+                <button onclick="toggleChecklist('${b.id}','${it.k}')" class="btn-press w-full flex items-center justify-between p-3 rounded-2xl border text-left ${on ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}">
+                  <span class="text-xs font-bold ${on ? 'line-through text-emerald-700 dark:text-emerald-300' : ''}">${it.label}</span>
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${on ? 'bg-emerald-500 text-white' : 'border border-slate-300'}">${on ? '✓' : ''}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+    }
+    function toggleChecklist(id, k) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.checklist = b.checklist || {}; b.checklist[k] = !b.checklist[k];
+      save(); openChecklistModal(id); render();
+    }
+
+    const INV_THEMES = {
+      royal: { name: 'Royal Gold', bg1: '#231145', bg2: '#6D1446', acc: '#FFD166', tx: '#FFFFFF', card: 'rgba(255,255,255,0.10)' },
+      rose: { name: 'Rose Glamour', bg1: '#880E4F', bg2: '#D81B60', acc: '#FFE082', tx: '#FFFFFF', card: 'rgba(255,255,255,0.14)' },
+      neon: { name: 'Midnight Neon', bg1: '#0B1026', bg2: '#1B1445', acc: '#00F5D4', tx: '#FFFFFF', card: 'rgba(0,245,212,0.08)' },
+      ivory: { name: 'Ivory Classic', bg1: '#FFFBF2', bg2: '#F6E8D5', acc: '#9E1B4F', tx: '#23172B', card: 'rgba(158,27,79,0.06)' }
+    };
+    let invState = { id: null, theme: 'royal', guest: '' };
+
+    function openInviteStudio(id) { invState = { id, theme: invState.theme || 'royal', guest: '' }; renderInviteStudio(); }
+    function renderInviteStudio() {
+      const b = S.bookings.find(x => x.id === invState.id);
+      if (!b) return;
+      openModal(`
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <h2 class="font-display text-lg font-bold">💌 Invitation Card Studio</h2>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+        </div>
+        <div class="p-4 space-y-3 overflow-y-auto flex-1">
+          <div class="grid grid-cols-4 gap-1.5">
+            ${Object.keys(INV_THEMES).map(k => `
+              <button onclick="invState.theme='${k}'; renderInviteStudio()" class="btn-press py-1.5 rounded-xl text-[11px] font-bold border ${invState.theme===k?'brand-grad text-white border-transparent':'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${INV_THEMES[k].name.split(' ')[0]}</button>
+            `).join('')}
+          </div>
+          <input value="${esc(invState.guest)}" oninput="invState.guest=this.value; drawInviteCanvas()" placeholder="Guest Name (Khali chhodo = Common Card)"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          <div class="flex justify-center">
+            <canvas id="invCanvas" width="720" height="900" class="w-full max-w-[300px] rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700"></canvas>
+          </div>
+        </div>
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 shrink-0">
+          <button onclick="downloadCanvas('invCanvas','Invitation.png')" class="btn-press py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">⬇️ Download PNG</button>
+          <button onclick="shareInviteWA('${b.id}')" class="btn-press py-3 rounded-2xl bg-emerald-500 text-white text-xs font-bold">📲 Share WhatsApp</button>
+        </div>
+      `);
+      setTimeout(drawInviteCanvas, 20);
+    }
+
+    function drawInviteCanvas() {
+      const c = document.getElementById('invCanvas'), b = S.bookings.find(x => x.id === invState.id);
+      if (!c || !b) return;
+      const ctx = c.getContext('2d'), th = INV_THEMES[invState.theme] || INV_THEMES.royal, W = c.width, H = c.height;
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, th.bg1); grad.addColorStop(1, th.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = th.acc; ctx.lineWidth = 4; ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.fillStyle = th.card; ctx.fillRect(54, 130, W - 108, H - 260);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = th.acc; ctx.font = 'bold 28px "Baloo 2", sans-serif';
+      ctx.fillText(S.cafe.toUpperCase(), W / 2, 92);
+
+      const heading = invState.guest.trim() ? `Dear ${invState.guest.trim()},` : "YOU'RE INVITED!";
+      ctx.fillStyle = th.tx; ctx.font = '800 44px "Baloo 2", sans-serif';
+      ctx.fillText(heading, W / 2, 225);
+
+      ctx.fillStyle = th.acc; ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${b.name}'s ${b.occ}`, W / 2, 295);
+
+      ctx.fillStyle = th.tx; ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`📅 ${dlabel(b.date)}`, W / 2, 385);
+      ctx.fillText(`⏰ ${tShort(b.start)} – ${tShort(b.start + b.dur)}`, W / 2, 435);
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`📍 ${S.addr || S.cafe}`, W / 2, 495);
+
+      if (S.loc || S.addr) {
+        drawQR(ctx, S.loc || S.addr, W / 2 - 75, 540, 150);
+        ctx.fillStyle = th.tx; ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Scan for Google Maps Location', W / 2, 725);
+      }
+      ctx.fillStyle = th.acc; ctx.font = '700 24px "Baloo 2", sans-serif';
+      ctx.fillText('Aapka intezaar rahega! 🎉', W / 2, 825);
+    }
+
+    function shareInviteWA(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      const g = invState.guest.trim() ? `Dear ${invState.guest.trim()}, ` : '';
+      openWA(b.phone, `${g}You're Invited to ${b.name}'s ${b.occ} at ${S.cafe}!\n📅 ${dlabel(b.date)} • ⏰ ${tShort(b.start)}\n📍 Location: ${S.loc || S.addr}`);
+    }
+
+    let rcpId = null;
+    function openReceiptStudio(id) {
+      rcpId = id;
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      const bal = getBal(b);
+      openModal(`
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <h2 class="font-display text-lg font-bold">🧾 Receipt & Bill: ${esc(b.name)}</h2>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+        </div>
+        <div class="p-4 space-y-3 overflow-y-auto flex-1">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 mb-1">Tap Add-on (+ Bill)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${S.addons.map(a => `<button onclick="addBillAddon('${b.id}','${a.id}')" class="btn-press px-2.5 py-1 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 text-[11px] font-bold">+ ${esc(a.name)} ${fmtRs(a.price)}</button>`).join('')}
+            </div>
+          </div>
+          ${bal > 0 ? `
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+              <span class="font-bold">Baaki ${fmtRs(bal)} Mode:</span>
+              <div class="flex gap-1">
+                <button onclick="setBillMode('${b.id}','cash')" class="px-2.5 py-1 rounded-lg font-bold ${(b.finMode||'cash')==='cash'?'bg-emerald-500 text-white':'bg-white dark:bg-slate-700'}">💵 Cash</button>
+                <button onclick="setBillMode('${b.id}','upi')" class="px-2.5 py-1 rounded-lg font-bold ${b.finMode==='upi'?'bg-violet-600 text-white':'bg-white dark:bg-slate-700'}">📱 UPI</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="flex justify-center">
+            <canvas id="rcpCanvas" width="700" height="920" class="w-full max-w-[300px] rounded-2xl shadow-md border border-slate-200 dark:border-slate-700"></canvas>
+          </div>
+        </div>
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2 shrink-0">
+          ${bal > 0 || b.status !== 'done' ? `<button onclick="markBillPaid('${b.id}')" class="btn-press w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm">✅ ${bal > 0 ? `Baaki ${fmtRs(bal)} Mila (Mark Paid)` : 'Mark Party Done'}</button>` : ''}
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadCanvas('rcpCanvas','Receipt.png')" class="btn-press py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">⬇️ Download PNG</button>
+            <button onclick="printReceipt()" class="btn-press py-2.5 rounded-2xl bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-xs font-bold">🖨️ Print / PDF</button>
+          </div>
+        </div>
+      `);
+      setTimeout(drawReceiptCanvas, 20);
+    }
+
+    function addBillAddon(bid, aid) {
+      const b = S.bookings.find(x => x.id === bid), a = S.addons.find(x => x.id === aid);
+      if (!b || !a) return;
+      b.extras = b.extras || [];
+      b.extras.push({ n: a.name, p: a.price, q: 1 });
+      b.total = (Number(b.total) || 0) + a.price;
+      save(); openReceiptStudio(bid); render(); toast(`+${a.name} added!`);
+    }
+    function setBillMode(id, m) { const b = S.bookings.find(x => x.id === id); if (b) { b.finMode = m; save(); openReceiptStudio(id); } }
+    function markBillPaid(id) {
+      const b = S.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.fin = Math.max(0, (Number(b.total) || 0) - (Number(b.adv) || 0));
+      b.status = 'done';
+      if (b.t0 && !b.tend) b.tend = Date.now();
+      save(); closeModal(); render(); toast('✅ Poora payment likh liya!');
+    }
+
+    function drawReceiptCanvas() {
+      const c = document.getElementById('rcpCanvas'), b = S.bookings.find(x => x.id === rcpId);
+      if (!c || !b) return;
+      const ctx = c.getContext('2d'), W = c.width, H = c.height, ac = S.rcpColor || '#C2185B';
+      const paid = getPaid(b), bal = getBal(b), p = getPkg(b.pkg);
+
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = ac; ctx.fillRect(0, 0, W, 16);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ac; ctx.font = '800 36px "Baloo 2", sans-serif';
+      ctx.fillText(S.cafe, W / 2, 74);
+      ctx.fillStyle = '#64748B'; ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(S.addr || '', W / 2, 108);
+
+      ctx.fillStyle = '#E2E8F0'; ctx.fillRect(40, 130, W - 80, 2);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#0F172A'; ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('RECEIPT', 40, 174);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#64748B'; ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('No. #' + b.id.slice(0, 6).toUpperCase(), W - 40, 174);
+
+      let y = 225;
+      function row(k, v, bold = false) {
+        ctx.textAlign = 'left'; ctx.fillStyle = '#64748B'; ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(k, 40, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#0F172A'; ctx.font = (bold ? '800' : '600') + ' 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(v, W - 40, y);
+        y += 40;
+      }
+      row('Customer', b.name, true);
+      row('Date & Time', `${dlabel(b.date)} • ${tShort(b.start)}`);
+      row('Room', getRoom(b.room).name);
+      if (p) row('Package', p.name);
+      (b.extras || []).forEach(x => row(`+ ${x.n}`, fmtRs(x.p * x.q)));
+
+      ctx.fillStyle = '#E2E8F0'; ctx.fillRect(40, y - 16, W - 80, 2); y += 20;
+      row('Total Bill', fmtRs(b.total), true);
+      row('Paid (Advance + Final)', fmtRs(paid));
+
+      ctx.fillStyle = bal <= 0 ? '#10B981' : ac;
+      ctx.fillRect(40, y - 14, W - 80, 54);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(bal <= 0 ? '✔ PAID IN FULL' : `BALANCE DUE: ${fmtRs(bal)}`, W / 2, y + 22);
+      y += 75;
+
+      if (bal > 0 && S.upi) {
+        drawQR(ctx, `upi://pay?pa=${S.upi}&pn=${encodeURIComponent(S.cafe)}&am=${bal}&cu=INR`, W / 2 - 75, y, 150);
+        y += 178;
+        ctx.fillStyle = '#475569'; ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`Scan UPI QR to pay ${fmtRs(bal)} (${S.upi})`, W / 2, y);
+        y += 32;
+      }
+      ctx.fillStyle = '#0F172A'; ctx.font = '700 22px "Baloo 2", sans-serif';
+      ctx.fillText(S.rcpFoot || 'Dhanyavaad!', W / 2, Math.min(H - 40, y + 20));
+    }
+
+    function downloadCanvas(canvasId, filename) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = filename;
+      a.click();
+      toast('PNG Download ho gaya!');
+    }
+    function printReceipt() {
+      const c = document.getElementById('rcpCanvas');
+      if (!c) return;
+      const pa = document.getElementById('printArea');
+      pa.innerHTML = `<img src="${c.toDataURL('image/png')}" style="max-width:100%;height:auto;" />`;
+      pa.classList.remove('hidden');
+      window.print();
+      setTimeout(() => pa.classList.add('hidden'), 500);
+    }
+
+    let pub = { date: todayStr(0), room: '', slot: null, pkg: '' };
+    function openPublicPage() {
+      pub = { date: selectedDate, room: S.rooms[0]?.id || '', slot: null, pkg: S.packages[0]?.id || '' };
+      renderPublicPage();
+      document.getElementById('publicPageRoot').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePublicPage() {
+      document.getElementById('publicPageRoot').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function renderPublicPage() {
+      const slots = [];
+      for (let m = 600; m <= 1260; m += 120) slots.push({ m, busy: !!clashOf(pub.date, pub.room, m, 120) });
+
+      document.getElementById('publicPageRoot').innerHTML = `
+        <div class="pb-10">
+          <div class="brand-grad text-white p-4 rounded-b-3xl shadow-md space-y-2.5">
+            <div class="flex items-center justify-between">
+              <button onclick="closePublicPage()" class="btn-press px-3 py-1.5 rounded-xl bg-white/20 text-xs font-bold">← Back to Admin</button>
+              <span class="px-2.5 py-1 rounded-xl bg-white/20 text-[10px] font-bold">🌐 Public View</span>
+            </div>
+            <div><h1 class="font-display text-2xl font-extrabold">${esc(S.cafe)}</h1><p class="text-xs text-white/85">${esc(S.addr)}</p></div>
+          </div>
+
+          <div class="p-4 space-y-3.5">
+            <div class="bg-white dark:bg-[#181326] rounded-3xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-base font-bold">📅 Check Live Slots</span>
+                <input type="date" value="${pub.date}" min="${todayStr(0)}" onchange="pub.date=this.value; pub.slot=null; renderPublicPage()"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" />
+              </div>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                ${S.rooms.map(r => `<button onclick="pub.room='${r.id}'; pub.slot=null; renderPublicPage()" class="btn-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold ${pub.room===r.id?'brand-grad text-white':'bg-slate-100 dark:bg-slate-800'}">🚪 ${esc(r.name)}</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${slots.map(s => `
+                  <button ${s.busy ? 'disabled' : `onclick="pub.slot=${s.m}; renderPublicPage()"`}
+                    class="btn-press p-3 rounded-2xl border text-left ${s.busy ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 opacity-60' : pub.slot===s.m ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent' : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800'}">
+                    <div class="font-bold text-xs">${tShort(s.m)} – ${tShort(s.m + 120)}</div>
+                    <div class="text-[10px] font-bold mt-0.5 ${s.busy?'text-rose-600':pub.slot===s.m?'opacity-80':'text-emerald-600'}">${s.busy ? '🟥 Booked' : '🟩 Available'}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-[#181326] rounded-3xl p-4 border border-slate-200/70 dark:border-slate-800 space-y-2">
+              <h2 class="font-display text-base font-bold">🎈 Packages</h2>
+              ${S.packages.map(p => `
+                <button onclick="pub.pkg='${p.id}'; renderPublicPage()" class="btn-press w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-bold ${pub.pkg===p.id?'bg-pink-50 dark:bg-pink-950/40 border-pink-400':'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}">
+                  <span>${esc(p.name)}</span><span class="font-display text-base text-pink-600">${fmtRs(p.price)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button onclick="bookPublicWA()" class="btn-press w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm shadow-lg">📲 Book Slot on WhatsApp</button>
+          </div>
+        </div>
+      `;
+    }
+    function bookPublicWA() {
+      const rm = getRoom(pub.room), pk = getPkg(pub.pkg);
+      const tm = pub.slot ? `${tShort(pub.slot)}–${tShort(pub.slot + 120)}` : 'Any free slot';
+      openWA(S.owner || S.phone, `Namaste ${S.cafe}! Main party room book karna chahta hoon:\n📅 ${dlabel(pub.date)}\n🚪 ${rm.name}\n⏰ ${tm}${pk ? `\n🎈 ${pk.name} (${fmtRs(pk.price)})` : ''}`);
+    }
+
+    let scanTab = 'photo', scanRows = [], scanLoading = false;
+    function openScannerModal() { scanRows = []; scanLoading = false; renderScannerModal(); }
+    function renderScannerModal() {
+      openModal(`
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <h2 class="font-display text-lg font-bold">📸 Purani Diary Import</h2>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+        </div>
+        <div class="p-4 space-y-3 overflow-y-auto flex-1">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+            <button onclick="scanTab='photo'; renderScannerModal()" class="py-1.5 rounded-xl text-xs font-bold ${scanTab==='photo'?'bg-white dark:bg-[#181326] shadow-xs':'text-slate-500'}">📸 AI Photo Scan</button>
+            <button onclick="scanTab='text'; renderScannerModal()" class="py-1.5 rounded-xl text-xs font-bold ${scanTab==='text'?'bg-white dark:bg-[#181326] shadow-xs':'text-slate-500'}">📋 Bulk Text Paste</button>
+          </div>
+          ${scanTab === 'photo' ? `
+            <div class="p-4 rounded-2xl border-2 border-dashed border-violet-300 dark:border-violet-700 text-center space-y-2">
+              <div class="text-3xl">📒</div>
+              <div class="text-xs font-bold">Handwritten Diary Page Photo Upload Karo</div>
+              <input type="file" accept="image/*" onchange="handleDiaryPhoto(this.files[0])" class="text-xs mx-auto block" />
+              ${scanLoading ? '<div class="text-xs font-bold text-violet-600 animate-pulse">✨ AI diary padh raha hai...</div>' : ''}
+            </div>
+            ${scanRows.length ? `
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-emerald-600">${scanRows.length} Bookings Mili:</div>
+                ${scanRows.map((r, i) => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between gap-2">
+                    <div class="min-w-0"><div class="font-bold truncate">${esc(r.name)} • ${fmtRs(r.total)}</div><div class="text-[10px] text-slate-400">${esc(r.date)} • ${esc(r.phone || 'No phone')}</div></div>
+                    <button onclick="scanRows.splice(${i},1); renderScannerModal()" class="text-rose-500 font-bold">✕</button>
+                  </div>
+                `).join('')}
+                <button onclick="saveScannedRows()" class="btn-press w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-xs">✅ Save All (${scanRows.length})</button>
+              </div>
+            ` : ''}
+          ` : `
+            <p class="text-[11px] text-slate-500">Har line me: Date (YYYY-MM-DD), Naam, Phone, Occasion, Total, Advance</p>
+            <textarea id="bulkTxt" rows="5" placeholder="2025-12-20, Rohit, 9876543210, Birthday, 3500, 1000" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+            <button onclick="importBulkText()" class="btn-press w-full py-3 rounded-2xl brand-grad text-white font-bold text-xs">📥 Import Karo</button>
+          `}
+        </div>
+      `);
+    }
+
+    async function handleDiaryPhoto(file) {
+      if (!file) return;
+      scanLoading = true; renderScannerModal();
+      try {
+        const b64 = await new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result.split(',')[1]);
+          fr.onerror = rej;
+          fr.readAsDataURL(file);
+        });
+        const apiKey = "";
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ role: 'user', parts: [
+            { text: 'Extract all party room bookings from this handwritten diary photo. Return JSON array with fields: name, phone, date (YYYY-MM-DD), occ, total (number), adv (number).' },
+            { inlineData: { mimeType: file.type || 'image/jpeg', data: b64 } }
+          ]}],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' }, phone: { type: 'STRING' }, date: { type: 'STRING' },
+                  occ: { type: 'STRING' }, total: { type: 'NUMBER' }, adv: { type: 'NUMBER' }
+                }
+              }
+            }
+          }
+        };
+        const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await resp.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        scanRows = txt ? JSON.parse(txt) : [];
+        if (!scanRows.length) toast('Koi booking nahi mili, clear photo try karein');
+      } catch (e) { toast('AI scan me dikkat aayi — Bulk Text tab use karein'); }
+      scanLoading = false; renderScannerModal();
+    }
+
+    function saveScannedRows() {
+      scanRows.forEach(r => {
+        S.bookings.push({
+          id: uid(), name: r.name || 'Guest', phone: r.phone || '', date: r.date || todayStr(0),
+          start: 1080, dur: 120, room: S.rooms[0]?.id || '', occ: r.occ || 'Birthday', pkg: '',
+          total: Number(r.total) || 0, adv: Number(r.adv) || 0, advMode: 'cash', fin: 0, finMode: 'cash',
+          disc: 0, note: 'AI Diary Scan', status: 'confirmed', extras: [], checklist: {}, createdAt: Date.now()
+        });
+      });
+      save(); closeModal(); render(); toast(`✅ ${scanRows.length} bookings import ho gayi!`);
+    }
+
+    function importBulkText() {
+      const lines = (document.getElementById('bulkTxt')?.value || '').split('\n').filter(Boolean);
+      let c = 0;
+      lines.forEach(l => {
+        const p = l.split(',').map(x => x.trim());
+        if (p.length < 2) return;
+        S.bookings.push({
+          id: uid(), date: /^\d{4}-\d{2}-\d{2}$/.test(p[0]) ? p[0] : todayStr(0),
+          name: p[1], phone: p[2] || '', occ: p[3] || 'Birthday',
+          total: Number(p[4]) || 0, adv: Number(p[5]) || 0, advMode: 'cash', fin: 0, finMode: 'cash',
+          start: 1080, dur: 120, room: S.rooms[0]?.id || '', pkg: '', disc: 0,
+          note: 'Bulk Import', status: 'confirmed', extras: [], checklist: {}, createdAt: Date.now()
+        });
+        c++;
+      });
+      save(); closeModal(); render(); toast(`${c} bookings import hui!`);
+    }
+
+    /* =========================================================================
+       13. SETTINGS TAB
+       ========================================================================= */
+    function renderSettingsTab() {
+      const items = [
+        { id: 'profile', ic: '🏠', t: 'Cafe Profile, Location & UPI', sub: `${S.cafe} • ${S.upi || 'Set UPI'}` },
+        { id: 'rooms', ic: '🚪', t: 'Rooms, Packages, Add-ons & Safai Gap', sub: `${S.rooms.length} Rooms • ${S.packages.length} Pkgs • ${S.gap}m Gap` },
+        { id: 'messages', ic: '💬', t: 'WhatsApp Templates & Quick Replies', sub: `${S.quickReplies.length} Quick Replies • Editable` },
+        { id: 'public', ic: '🌐', t: 'Public Slot Checker Page', sub: 'Customer-facing live slots preview' },
+        { id: 'import', ic: '📥', t: 'Data Import (Diary Scan) & Backup', sub: 'AI Photo Scan, Bulk Paste' },
+        { id: 'pin', ic: '🔒', t: 'Owner PIN Lock', sub: S.pin ? 'PIN Active (Protected)' : 'No PIN set' },
+        { id: 'danger', ic: '⚠️', t: 'Safe Data Reset / Account Delete', sub: 'Backup first • PIN & Confirmation', red: true }
+      ];
+      return `
+        <div class="bg-white dark:bg-[#181326] rounded-3xl border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+          ${items.map(it => `
+            <button onclick="${it.id==='public'?'openPublicPage()':it.id==='import'?'openScannerModal()':`openSettingsPanel('${it.id}')`}"
+              class="btn-press w-full p-3.5 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <span class="w-9 h-9 rounded-xl ${it.red?'bg-rose-50 dark:bg-rose-950/40':'bg-slate-100 dark:bg-slate-800'} flex items-center justify-center text-lg shrink-0">${it.ic}</span>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-xs ${it.red?'text-rose-600':''}">${it.t}</div>
+                <div class="text-[11px] text-slate-400 truncate">${esc(it.sub)}</div>
+              </div>
+              <span class="text-slate-400">›</span>
+            </button>
+          `).join('')}
+        </div>
+        <button onclick="downloadJsonBackup()" class="btn-press w-full py-3 rounded-2xl bg-white dark:bg-[#181326] border border-slate-200/70 dark:border-slate-800 text-xs font-bold">💾 Download Full JSON Backup</button>
+      `;
+    }
+
+    function openSettingsPanel(panel) {
+      if (panel === 'profile') {
+        openModal(`
+          <div class="p-5 space-y-3 overflow-y-auto">
+            <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold">🏠 Cafe Profile & UPI</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+            <input id="sp_cafe" value="${esc(S.cafe)}" placeholder="Cafe Name" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            <input id="sp_addr" value="${esc(S.addr)}" placeholder="Address" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="sp_loc" value="${esc(S.loc)}" placeholder="Google Maps Link" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="sp_upi" value="${esc(S.upi)}" placeholder="UPI ID (e.g. cafe@upi)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="sp_rev" value="${esc(S.rev)}" placeholder="Google Review Link" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <button onclick="saveProfile()" class="btn-press w-full py-3 rounded-2xl brand-grad text-white font-bold text-xs">Save Profile</button>
+          </div>
+        `);
+      } else if (panel === 'rooms') {
+        openModal(`
+          <div class="p-5 space-y-3.5 overflow-y-auto">
+            <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold">🚪 Rooms, Packages & Gap</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+              <span>🧹 Safai Gap (Minutes)</span>
+              <input type="number" inputmode="numeric" value="${S.gap}" onchange="S.gap=Math.max(0,+this.value||0); save(); toast('Gap saved')" class="w-16 text-center py-1 rounded-lg bg-white dark:bg-[#181326] border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold">Rooms</div>
+              ${S.rooms.map(r => `<div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs"><span>${esc(r.name)}</span><button onclick="S.rooms=S.rooms.filter(x=>x.id!=='${r.id}'); save(); openSettingsPanel('rooms'); render()" class="text-rose-500 font-bold">✕</button></div>`).join('')}
+              <div class="flex gap-1.5"><input id="nr_nm" placeholder="New Room Name" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" /><button onclick="const v=document.getElementById('nr_nm').value.trim(); if(v){S.rooms.push({id:uid(),name:v}); save(); openSettingsPanel('rooms'); render()}" class="px-3 rounded-xl brand-grad text-white text-xs font-bold">Add</button></div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold">Packages</div>
+              ${S.packages.map(p => `<div class="flex justify-between items-center p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs"><span>${esc(p.name)} • ${fmtRs(p.price)}</span><button onclick="S.packages=S.packages.filter(x=>x.id!=='${p.id}'); save(); openSettingsPanel('rooms'); render()" class="text-rose-500 font-bold">✕</button></div>`).join('')}
+              <div class="flex gap-1.5"><input id="np_nm" placeholder="Package Name" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" /><input id="np_pr" type="number" placeholder="₹" class="w-20 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" /><button onclick="const n=document.getElementById('np_nm').value.trim(),p=+document.getElementById('np_pr').value||0; if(n){S.packages.push({id:uid(),name:n,price:p}); save(); openSettingsPanel('rooms'); render()}" class="px-3 rounded-xl brand-grad text-white text-xs font-bold">Add</button></div>
+            </div>
+          </div>
+        `);
+      } else if (panel === 'messages') {
+        openModal(`
+          <div class="p-5 space-y-3 overflow-y-auto">
+            <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold">💬 Templates & Quick Replies</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Confirm Message</label><textarea rows="3" onchange="S.templates.c=this.value; save(); toast('Saved')" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">${esc(S.templates.c)}</textarea></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Inquiry Message</label><textarea rows="3" onchange="S.templates.q=this.value; save(); toast('Saved')" class="mt-1 w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">${esc(S.templates.q)}</textarea></div>
+            <div class="text-xs font-bold pt-1">Quick Replies</div>
+            ${S.quickReplies.map((q, i) => `
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 space-y-1">
+                <div class="flex justify-between"><span class="font-bold text-xs">${esc(q.title)}</span><button onclick="S.quickReplies.splice(${i},1); save(); openSettingsPanel('messages')" class="text-rose-500 text-xs font-bold">✕</button></div>
+                <textarea rows="2" onchange="S.quickReplies[${i}].text=this.value; save(); toast('Saved')" class="w-full p-1.5 rounded-lg bg-white dark:bg-[#181326] text-[11px]">${esc(q.text)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      } else if (panel === 'pin') {
+        openModal(`
+          <div class="p-5 space-y-3">
+            <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold">🔒 Owner PIN Lock</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+            <p class="text-xs text-slate-500">PIN set karne par Hisaab aur Settings lock rahenge. Khali chhodne par PIN hat jayega.</p>
+            <input id="sp_pin" type="password" inputmode="numeric" maxlength="6" value="${esc(S.pin)}" placeholder="4-6 digit PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center" />
+            <button onclick="S.pin=document.getElementById('sp_pin').value.trim(); pinUnlocked=true; save(); closeModal(); render(); toast('PIN updated!')" class="btn-press w-full py-3 rounded-2xl brand-grad text-white font-bold text-xs">Save PIN</button>
+          </div>
+        `);
+      } else if (panel === 'danger') {
+        openModal(`
+          <div class="p-5 space-y-3.5 overflow-y-auto">
+            <div class="flex items-center justify-between"><h2 class="font-display text-lg font-bold text-rose-600">⚠️ Data & Account Management</h2><button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">✕</button></div>
+            <button onclick="downloadJsonBackup()" class="btn-press w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 font-bold text-xs">💾 Backup First (Download JSON)</button>
+            ${S.pin ? `<input id="dg_pin" type="password" inputmode="numeric" placeholder="Confirm Owner PIN *" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />` : ''}
+            <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2">
+              <div class="font-bold text-xs text-amber-800 dark:text-amber-300">🔄 Reset Bookings & Hisaab</div>
+              <div class="flex gap-2"><input id="dg_reset" placeholder="Type RESET" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#181326] text-xs font-bold uppercase" /><button onclick="executeSafeReset('partial')" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Reset</button></div>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2">
+              <div class="font-bold text-xs text-rose-700 dark:text-rose-300">🗑️ Delete All Account Data</div>
+              <div class="flex gap-2"><input id="dg_delete" placeholder="Type DELETE" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#181326] text-xs font-bold uppercase" /><button onclick="executeSafeReset('full')" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button></div>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function saveProfile() {
+      S.cafe = (document.getElementById('sp_cafe')?.value || '').trim() || 'Party Palace Cafe';
+      S.addr = (document.getElementById('sp_addr')?.value || '').trim();
+      S.loc = (document.getElementById('sp_loc')?.value || '').trim();
+      S.upi = (document.getElementById('sp_upi')?.value || '').trim();
+      S.rev = (document.getElementById('sp_rev')?.value || '').trim();
+      save(); closeModal(); render(); toast('Profile save ho gaya!');
+    }
+
+    function downloadJsonBackup() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+      a.download = `PartyDiary-Backup-${todayStr(0)}.json`;
+      a.click();
+      toast('JSON Backup download ho gaya!');
+    }
+
+    function executeSafeReset(mode) {
+      if (S.pin && (document.getElementById('dg_pin')?.value || '').trim() !== S.pin) { toast('Owner PIN galat hai'); return; }
+      if (mode === 'partial') {
+        if ((document.getElementById('dg_reset')?.value || '').trim().toUpperCase() !== 'RESET') { toast('RESET likh kar confirm karein'); return; }
+        S.bookings = []; S.leads = []; S.expenses = []; S.recDone = {};
+        save(); closeModal(); render(); toast('Bookings & Hisaab reset ho gaye!');
+      } else {
+        if ((document.getElementById('dg_delete')?.value || '').trim().toUpperCase() !== 'DELETE') { toast('DELETE likh kar confirm karein'); return; }
+        safeDel(STORAGE_KEY);
+        S = createDefaultData();
+        S.bookings = []; S.leads = []; S.expenses = [];
+        save(); closeModal(); activeTab = 'today'; render(); toast('Account data delete ho gaya!');
+      }
+    }
+
+    /* =========================================================================
+       14. BOOT
+       ========================================================================= */
+    initTheme();
+    render();
+    if (location.hash === '#public') openPublicPage();
+  </script>
+</body>
+</html>
