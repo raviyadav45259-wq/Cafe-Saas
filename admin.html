@@ -208,7 +208,7 @@ function draw(){
     return '<article class="c '+x.k+'"><div class="hd"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+'</h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+
     '<div class="mt"><div><i style="width:'+pct+'%"></i></div><p><span>'+txt+'</span><span>'+(c.created_at?new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')+'</span></p></div>'+
     '<div class="ac"><button '+i+' data-s="trial" data-d="7">+7d Demo</button><button class="p" '+i+' data-s="active" data-d="30">+30d Plan</button><button '+i+' data-s="active" data-d="365">+1 Year</button></div>'+
-    '<div class="ac2"><button '+i+' data-cd="1">Custom Days</button><button '+i+' data-pw="1">Reset Password</button><button '+i+' data-rn="1">Renewal Msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button></div></article>';
+    '<div class="ac2"><button '+i+' data-cd="1">Custom Days</button><button '+i+' data-pw="1">Reset Password</button><button '+i+' data-rn="1">Renewal Msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button><button class="dg" style="margin-left:4px" '+i+' data-del="1" data-n="'+esc(nm)+'">Delete</button></div></article>';
   }).join('');
 }
 async function load(){var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Admin access nahi hai.';return false}$('lg').classList.add('hide');$('dash').classList.remove('hide');DATA=r.data||[];stats();draw();return true}
@@ -225,6 +225,14 @@ $('L').onclick=async function(e){
   var b=e.target.closest('button');if(!b)return;
   var r,days=+b.dataset.d,st=b.dataset.s,id=b.dataset.i;
   if(b.dataset.rn){renew(id);return}
+  if(b.dataset.del){
+    var cf=await ask({t:'Permanent Delete: '+b.dataset.n+'?',p:'Is cafe ka User ID, Login, Bookings aur saara data hamesha ke liye delete ho jayega. Confirm karne ke liye DELETE likhein:',f:'text',ph:'Type DELETE',ok:'Delete Forever',dg:1});
+    if(cf===null)return;
+    if(cf.trim().toUpperCase()!=='DELETE'){toast('Delete cancel: sahi se DELETE nahi likha');return}
+    r=await sb.rpc('admin_delete_cafe',{p_cafe:id});
+    if(r.error){toast(r.error.message);return}
+    await load();toast('Cafe permanently deleted');return;
+  }
   if(b.dataset.pw){var np=await ask({t:'Reset Password',p:'Minimum 8 characters.',f:'text',ph:'New password',ok:'Update'});if(np===null)return;if(np.length<8){toast('8+ characters required');return}r=await sb.rpc('admin_set_password',{p_cafe:id,p_password:np});toast(r.error?r.error.message:'Password updated');return}
   if(b.dataset.cd){var v=await ask({t:'Custom Days',p:'Add days to plan.',f:'number',v:'30',ok:'Add Days'});days=parseInt(v);if(!(days>0))return;st='active'}
   if(st==='blocked'){if(!(await ask({t:'Block '+b.dataset.n+'?',p:'Data safe rahega, par app access band ho jayega.',ok:'Block',dg:1})))return}
