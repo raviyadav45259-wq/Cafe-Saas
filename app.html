@@ -557,10 +557,10 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-a]'
 });
 
 function dsc(){var e=document.getElementById('f_disc');return e?Math.min(Math.max(0,+e.value||0),+val('f_total')||0):0}
-function netUpd(){var n=document.getElementById('f_net');if(n)n.textContent='Rs '+Math.max(0,(+val('f_total')||0)-dsc())}
+function netUpd(){var n=document.getElementById('f_net');if(!n)return;var k=Math.max(0,(+val('f_total')||0)-dsc()),ad=document.getElementById('f_adv'),av=ad?+ad.value||0:0;n.textContent='Rs '+k;var d=document.getElementById('f_due');if(d)d.textContent='Baaki (advance ke baad): Rs '+Math.max(0,k-av)}
 function discInit(){var t=document.getElementById('f_total');if(!t||document.getElementById('f_disc'))return;var b=editId?find(editId):null,d=(b&&b.disc)||0;if(d)t.value=b.gross!==undefined?b.gross:b.total+d;
- t.closest('.g2').insertAdjacentHTML('afterend','<div class=g2><div><label for=f_disc>Chhoot / discount (Rs)</label><input id=f_disc type=number inputmode=numeric value='+d+'></div><div><label>Kul dena hai</label><div id=f_net class=net></div></div></div><div class=chips>'+[50,100,200,500].map(function(n){return '<button type=button data-a=dc data-i='+n+'>- Rs '+n+'</button>'}).join('')+'<button type=button data-a=dc data-i=0>Chhoot hatao</button></div>');netUpd()}
-document.addEventListener('input',function(e){if(e.target.id==='f_total'||e.target.id==='f_disc')netUpd()});
+ t.closest('.g2').insertAdjacentHTML('afterend','<div class=g2><div><label for=f_disc>Chhoot / discount (Rs)</label><input id=f_disc type=number inputmode=numeric value='+d+'></div><div><label>Kul dena hai (chhoot ke baad)</label><div id=f_net class=net></div><div id=f_due class=net style="margin-top:6px"></div></div></div><div class=chips>'+[50,100,200,500].map(function(n){return '<button type=button data-a=dc data-i='+n+'>- Rs '+n+'</button>'}).join('')+'<button type=button data-a=dc data-i=0>Chhoot hatao</button></div>');netUpd()}
+document.addEventListener('input',function(e){if(e.target.id==='f_total'||e.target.id==='f_disc'||e.target.id==='f_adv')netUpd()});
 ['click','change'].forEach(function(v){document.addEventListener(v,function(){setTimeout(netUpd,0)})});
 document.addEventListener('click',function(e){var el=e.target.closest('[data-a=dc]');if(!el)return;document.getElementById('f_disc').value=el.dataset.i;netUpd()});
 
