@@ -218,13 +218,37 @@ nav button.on{color:var(--blue)}
 .req-banner button{background:rgba(255,255,255,.22);color:#fff;padding:7px 13px;border-radius:99px;font-size:12.5px}
 .rem-banner{background:var(--sf);border:1px solid var(--sep);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--sh)}
 .rem-banner button{background:rgba(52,199,89,.15);color:var(--green);padding:6px 12px;border-radius:99px;font-size:12px}
+
+/* v7: Keyword Chips, Live WA Preview, Apple Setup Wizard */
+.kw-bar{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
+.kw-bar button{padding:5px 9px;font-size:11.5px;border-radius:8px;background:rgba(0,122,255,.1);color:var(--blue);font-weight:600}
+.wa-prev{
+  background:#DCF8C6;color:#111B21;border-radius:14px 14px 14px 4px;
+  padding:10px 13px;font-size:13px;line-height:1.45;margin:6px 0 12px;
+  white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative;
+}
+:root[data-theme="dark"] .wa-prev{background:#005C4B;color:#E9EDEF}
+.wa-prev small{display:block;text-align:right;font-size:10px;opacity:.65;margin-top:4px}
+#wizOv{
+  position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;
+  display:none;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+}
+#wizOv.s{display:block;animation:fadeUp .28s var(--sp)}
+.wiz-in{max-width:520px;margin:0 auto}
+.wiz-prog{height:5px;background:var(--sf2);border-radius:99px;overflow:hidden;margin:12px 0 18px}
+.wiz-prog i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .35s var(--sp)}
+.wiz-hd{display:flex;justify-content:space-between;align-items:center}
+.wiz-hd small{color:var(--mut);font-weight:600}
+.celeb{text-align:center;padding:24px 10px}
+.celeb-ic{width:76px;height:76px;border-radius:50%;background:rgba(52,199,89,.15);color:var(--green);display:grid;place-items:center;font-size:38px;margin:0 auto 16px;animation:popCheck .45s var(--sp)}
+@keyframes popCheck{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
 <div id="trial"></div>
 <div id="bc"></div>
 <header>
-  <div class="hbrand"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
+  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
   <div class="hacts">
     <button class="hbtn" id="staffBtn" data-a="staffToggle">Owner</button>
     <button class="hbtn" data-a="pubOpen" aria-label="Public Slots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></button>
@@ -242,6 +266,7 @@ nav button.on{color:var(--blue)}
   <button data-t="set"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</button>
 </nav>
 
+<div id="wizOv"><div class="wiz-in" id="wizIn"></div></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div id="undo"><span>Hata diya</span><button id="undoBtn">Undo</button></div>
 <div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t">now</span></div>
@@ -614,27 +639,34 @@ function vSet(){
   var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button></div>';
   var R=S.rcp,C=S.cat;
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
-  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Details</h2><label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><label>Safai Gap (Minutes)</label><input id="s_gap" type="number" value="'+gp()+'"></div>'+
+  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><label>Safai Gap (Minutes)</label><input id="s_gap" type="number" value="'+gp()+'"></div>'+
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
     '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
     '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
     '<div class="card"><h2>Decoration Packages (Photo &amp; Details)</h2>'+S.packages.map(function(p){return '<div style="border-bottom:1px solid var(--sep);padding:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(p.name)+' — ₹'+p.price+'</b><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></div><textarea data-pkd="'+p.id+'" rows="2" placeholder="Package me kya-kya milega (public page par dikhega)" style="margin-top:6px;font-size:13px">'+esc(p.desc||'')+'</textarea>'+(p.img?'<div class="lg"><img src="'+p.img+'"><button data-a="pkix" data-i="'+p.id+'" style="font-size:12px">Remove Photo</button></div>':'<input type="file" accept="image/*" data-pki="'+p.id+'" style="margin-top:6px;font-size:12.5px">')+'</div>'}).join('')+'<div class="row" style="margin-top:10px"><input id="n_pn" placeholder="Package name"><input id="n_pp" type="number" placeholder="Rs" style="max-width:90px"><button data-a="ap">Add</button></div></div>'+
     '<div class="card"><h2>Extra Add-ons</h2>'+S.addons.map(function(a){return '<div class="li"><span>'+esc(a.name)+' — ₹'+a.price+'</span><button style="color:var(--red)" data-a="ra" data-i="'+a.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_an" placeholder="Add-on"><input id="n_ap2" type="number" placeholder="Rs" style="max-width:90px"><button data-a="aa">Add</button></div></div></div>';
 
-  if(setSub==='wa') return hd+'<div class="card"><h2>WhatsApp Templates</h2><p class="hint">Tags: {naam} {date} {time} {room} {package} {total} {advance} {paid} {baaki} {cafe} {occasion} {upi} {review}</p><label>Confirm</label><textarea id="t_c" rows="4">'+esc(S.tpl.c)+'</textarea><label>Reminder</label><textarea id="t_r" rows="3">'+esc(S.tpl.r)+'</textarea><label>Payment Request</label><textarea id="t_p" rows="3">'+esc(S.tpl.p)+'</textarea><label>Review Request</label><textarea id="t_v" rows="3">'+esc(S.tpl.v)+'</textarea><label>Lead Inquiry</label><textarea id="t_q" rows="4">'+esc(S.tpl.q)+'</textarea><label>Anniversary (Wapas Bulao)</label><textarea id="t_w" rows="3">'+esc(S.tpl.w)+'</textarea><label>Text Receipt</label><textarea id="t_rc" rows="4">'+esc(S.tpl.rc)+'</textarea></div>'+
+  if(setSub==='wa') return hd+'<div class="card"><h2>WhatsApp Templates</h2><p class="hint">Tag tap karo to message me jud jayega, neeche live WhatsApp preview dikhega.</p>'+
+    tplField('Booking Confirm','t_c',S.tpl.c,4)+
+    tplField('Party Reminder','t_r',S.tpl.r,3)+
+    tplField('Payment Request','t_p',S.tpl.p,3)+
+    tplField('Review Request','t_v',S.tpl.v,3)+
+    tplField('Lead Inquiry','t_q',S.tpl.q,4)+
+    tplField('Anniversary (Wapas Bulao)','t_w',S.tpl.w,3)+
+    tplField('Text Receipt','t_rc',S.tpl.rc,4)+'</div>'+
     '<div class="card"><h2>Quick Replies</h2>'+S.qr.map(function(q,idx){return '<div class="li"><span><b>'+esc(q.t)+'</b><br><small>'+esc(q.m).slice(0,55)+'…</small></span><button style="color:var(--red)" data-a="qrd" data-i="'+idx+'">Remove</button></div>'}).join('')+'<input id="qr_t" placeholder="Title" style="margin-top:8px"><textarea id="qr_m" rows="2" placeholder="Message ({n} {c} {o})" style="margin-top:6px"></textarea><button class="pri" data-a="qra">Add Quick Reply</button></div></div>';
 
   if(setSub==='pdf') return hd+'<div class="card"><h2>Receipt PDF Format</h2><label>Cafe Logo</label>'+(R.logo?'<div class="lg"><img src="'+R.logo+'"><button data-a="lgx">Remove</button></div>':'<input id="rc_logo" type="file" accept="image/*">')+'<label>Address</label><input id="rc_addr" value="'+esc(R.addr)+'"><label>Phone</label><input id="rc_ph" type="tel" value="'+esc(R.ph)+'"><label>Footer</label><input id="rc_foot" value="'+esc(R.foot)+'"><label>Terms</label><textarea id="rc_terms" rows="2">'+esc(R.terms)+'</textarea><label>Brand Color</label><input id="rc_col" type="color" value="'+(R.color||'#007AFF')+'"></div><div class="grp">'+ck('logo','Show Logo')+ck('date','Date &amp; Time')+ck('room','Room')+ck('occ','Occasion')+ck('pkg','Package')+ck('pay','Payment Summary')+ck('qr','UPI Payment QR')+ck('terms','Terms')+'</div><button class="pri" style="margin:0 0 14px" data-a="rpv">Preview Receipt</button><div id="rpv"></div>'+
     '<div class="card"><h2>Photo Catalogue PDF</h2><label>Heading</label><input id="ct_title" value="'+esc(C.title)+'"><label>Intro</label><textarea id="ct_intro" rows="2">'+esc(C.intro)+'</textarea>'+C.items.map(function(it,i){return '<div style="border-top:1px solid var(--sep);margin-top:10px;padding-top:6px"><input id="ci_name_'+i+'" value="'+esc(it.name)+'" placeholder="Item name"><input id="ci_price_'+i+'" value="'+esc(it.price)+'" placeholder="Price" style="margin-top:5px"><textarea id="ci_desc_'+i+'" rows="2" placeholder="Details" style="margin-top:5px">'+esc(it.desc)+'</textarea>'+(it.img?'<div class="lg"><img src="'+it.img+'"><button data-a="cix" data-i="'+i+'">Remove Photo</button></div>':'<input id="ci_img_'+i+'" type="file" accept="image/*" style="margin-top:5px">')+'<button style="color:var(--red);margin-top:6px" data-a="cdel" data-i="'+i+'">Delete Item</button></div>'}).join('')+'<div class="chips" style="margin-top:10px">'+(C.items.length<8?'<button data-a="cadd">+ Item</button><button data-a="cfill">Fill from Packages</button>':'')+'<button class="pri" style="margin:0;width:auto" data-a="cpv">Generate PDF</button></div></div></div>';
 
-  if(setSub==='pay') return hd+'<div class="card"><h2>Payment &amp; Security</h2><label>UPI ID (QR &amp; Payment Link)</label><input id="s_upi" value="'+esc(S.upi||'')+'" placeholder="cafe@upi"><label>Google Review Link</label><input id="s_rev" value="'+esc(S.rev||'')+'"><label>Owner WhatsApp (Samaan List &amp; Summary)</label><input id="s_own" type="tel" value="'+esc(S.owner||'')+'"><label>Cancel Advance Refund % (0–100)</label><input id="s_rfp" type="number" value="'+rfp()+'"><label>Owner PIN (4–6 digits for Staff Mode)</label><input id="s_pin" type="password" inputmode="numeric" maxlength="6" value="'+esc(S.pin||'')+'"></div></div>';
+  if(setSub==='pay') return hd+'<div class="card"><h2>Payment &amp; Security</h2><label>UPI ID (QR &amp; Payment Link)</label><input id="s_upi" value="'+esc(S.upi||'')+'" placeholder="cafe@upi"><label>Google Review Link</label><input id="s_rev" value="'+esc(S.rev||'')+'"><label>Owner WhatsApp (Samaan List &amp; Summary)</label><input id="s_own" type="tel" value="'+esc(S.owner||'')+'"><label>Cancel Advance Refund % (0–100)</label><input id="s_rfp" type="number" value="'+rfp()+'"><label>Owner PIN (4–6 digits for Staff Mode)</label><input id="s_pin" type="password" inputmode="numeric" maxlength="6" value="'+esc(S.pin||'')+'"></div><div class="card"><h2>Live Notification Test</h2><p class="hint">Check karein ki naya online order aane par Apple notification aur sound kaisa dikhta hai.</p><button class="pri" style="margin-top:4px" data-a="testNotif">Send Test Notification</button></div></div>';
 
   if(setSub==='cpn') return hd+'<div class="card"><h2>Coupons &amp; Referrals</h2>'+S.coupons.map(function(c){return '<div class="li"><span><b>'+esc(c.code)+'</b> — '+esc(c.val)+(c.ref?' ('+esc(c.ref)+')':'')+'</span><button style="color:var(--red)" data-a="cr" data-i="'+c.id+'">Remove</button></div>'}).join('')+'<div class="g2" style="margin-top:8px"><input id="c_code" placeholder="CODE"><input id="c_val" placeholder="500 or 10%"></div><input id="c_ref" placeholder="Referral name (optional)" style="margin-top:6px"><button class="pri" data-a="ca">Create Coupon</button></div>'+
     '<div class="card"><h2>Custom Festivals</h2>'+S.fest.map(function(f){return '<div class="li"><span>'+esc(f.name)+' — '+dlabel(f.date)+'</span><button style="color:var(--red)" data-a="rf" data-i="'+f.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_fn" placeholder="Festival"><input id="n_fd" type="date" style="max-width:145px"><button data-a="af">Add</button></div></div></div>';
 
   return hd+'<div class="card"><h2>Bulk Data Import</h2><p class="hint">Format per line: YYYY-MM-DD, Name, Phone, Occasion, Amount</p><textarea id="imp" rows="4" placeholder="2025-12-14, Rohit, 9876543210, Birthday, 3500"></textarea><button class="pri" data-a="im">Import Bookings</button></div>'+
     '<div class="card"><h2>Export &amp; Backup</h2><div class="g2"><button data-a="xl">Excel (.xlsx)</button><button data-a="bk">Backup JSON</button></div><label>Restore Backup JSON</label><textarea id="bk_in" rows="2"></textarea><button style="width:100%;margin-top:6px" data-a="rs">Restore</button></div>'+
-    '<div class="grp"><div class="grow tap" data-a="resetData"><span style="color:var(--red);font-weight:600">Reset All Data</span></div><div class="grow tap" data-a="logout"><span style="color:var(--red);font-weight:600">Logout</span></div></div></div>';
+    '<div class="grp"><div class="grow tap" data-a="openWiz"><span style="color:var(--blue);font-weight:600">Run Setup Wizard Again</span><span class="chev">›</span></div><div class="grow tap" data-a="resetData"><span style="color:var(--red);font-weight:600">Reset All Data</span></div><div class="grow tap" data-a="logout"><span style="color:var(--red);font-weight:600">Logout</span></div></div></div>';
 }
 
 function vLocked(){return '<div class="card empty"><b>Staff Mode Active</b><br><small>Unlock karne ke liye upar "Staff" button tap karke Owner PIN daalein.</small></div>'}
@@ -819,17 +851,21 @@ function exportExcel(){
 function render(){
   ensure();applyRec();
   document.getElementById('ttl').textContent=S.cafe;
+  var hl=document.getElementById('hLogo');
+  if(hl&&S.rcp&&S.rcp.logo){hl.innerHTML='<img src="'+S.rcp.logo+'" style="width:32px;height:32px;border-radius:9px;object-fit:cover;display:block">'}
   document.getElementById('sub').textContent=staffMode?'Staff Mode Active':dlabel(date);
   var sbBtn=document.getElementById('staffBtn');
   sbBtn.textContent=staffMode?'Staff':'Owner';
   sbBtn.className='hbtn'+(staffMode?' staff-on':'');
   document.querySelectorAll('#nav [data-t]').forEach(function(b){b.className=b.dataset.t===tab?'on':''});
   document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='leads'?vLeads():tab==='acc'?vAcc():vSet();
+  if(document.getElementById('wizOv').className==='s')renderWiz();
 }
 
 document.addEventListener('input',function(e){
   var id=e.target.id;
   if(id==='f_total'||id==='f_disc'||id==='f_adv')updNet();
+  else if(id.indexOf('t_')===0&&S.tpl){S.tpl[id.slice(2)]=e.target.value;updWaPrev(id,e.target.value)}
   else if(id==='f_phone')custHint();
   else if(id==='q'){
     var v=e.target.value.trim().toLowerCase(),d=digits(v),r=document.getElementById('qres');
@@ -1038,6 +1074,20 @@ document.addEventListener('click',function(e){
   else if(a==='rs'){try{var d3=JSON.parse(val('bk_in'));if(!d3.rooms||!d3.bookings)throw 0;S=d3;save();render();toast('Restored')}catch(err){toast('Invalid JSON')}}
   else if(a==='resetData'){if(prompt('Type RESET to wipe all data:')==='RESET'){S=emptyState(S.cafe);save();setSub=null;render();toast('Data reset')}}
   else if(a==='openReqs'){openReqsSheet()}
+  else if(a==='testNotif'){showIosNotif('New Booking Request · Rohit Sharma','Tomorrow 6:00 PM · Est ₹3,500 (Test)')}
+  else if(a==='openWiz'){openWiz(1)}
+  else if(a==='wizPrev'){if(wizStep>1){wizStep--;renderWiz()}}
+  else if(a==='wizNext'){wizStep++;renderWiz()}
+  else if(a==='wizSkip'||a==='wizDone'){S.setupDone=1;save();closeWiz();render();toast('Welcome to '+S.cafe+'!')}
+  else if(a==='insKw'){
+    var ta=document.getElementById(el.dataset.t),tag=el.dataset.v;
+    if(ta){
+      var s1=ta.selectionStart||ta.value.length,s2=ta.selectionEnd||ta.value.length;
+      ta.value=ta.value.slice(0,s1)+tag+ta.value.slice(s2);
+      ta.focus();ta.selectionStart=ta.selectionEnd=s1+tag.length;
+      if(ta.id.indexOf('t_')===0){S.tpl[ta.id.slice(2)]=ta.value;save();updWaPrev(ta.id,ta.value)}
+    }
+  }
   else if(a==='openRems'){openRemsSheet()}
   else if(a==='remOne'&&b){b.remSent=1;save();sendWA(b.phone,fillTpl(S.tpl.r,b));openRemsSheet();render()}
   else if(a==='copyPub'){var u=pubUrl();if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Public Booking Link copied!')});else prompt('Copy Link:',u)}
@@ -1115,7 +1165,7 @@ function downloadStandee(){
   g.fillStyle='#007AFF';g.fillRect(0,0,W,18);
   g.textAlign='center';
   function T(t,y,sz,w,col){g.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col||'#000';g.fillText(t,W/2,y)}
-  T(S.cafe.toUpperCase(),130,44,'800','#000');
+  T(S.cafe.toUpperCase(),150,42,'800','#000');
   T('PARTY ROOM BOOKING',185,22,'600','#007AFF');
   T('Scan to Check Live Slots & Book',280,34,'700','#1C1C1E');
   var u=pubUrl();
@@ -1147,6 +1197,65 @@ async function loadRequests(notifyNew){
   }catch(e){}
 }
 
+
+var KW_LIST=[['Naam','{naam}'],['Date','{date}'],['Time','{time}'],['Room','{room}'],['Package','{package}'],['Total','{total}'],['Advance','{advance}'],['Baaki','{baaki}'],['UPI','{upi}'],['Cafe','{cafe}']];
+function sampleFilled(txt){
+  var b={name:'Rohit Sharma',occ:'Birthday',date:ymd(new Date()),start:1080,dur:120,room:(S.rooms[0]||{}).id,pkg:(S.packages[0]||{}).id,total:4500,adv:1500,status:'confirmed'};
+  return fillTpl(txt||'',b);
+}
+function tplField(label,id,valStr,rows){
+  return '<label>'+label+'</label><textarea id="'+id+'" rows="'+(rows||3)+'">'+esc(valStr)+'</textarea>'+
+    '<div class="kw-bar">'+KW_LIST.map(function(k){return '<button type="button" data-a="insKw" data-t="'+id+'" data-v="'+k[1]+'">+ '+k[0]+'</button>'}).join('')+'</div>'+
+    '<div class="wa-prev" id="pv_'+id+'">'+esc(sampleFilled(valStr))+'<small>11:45 AM ✓✓</small></div>';
+}
+function updWaPrev(id,txt){
+  var pv=document.getElementById('pv_'+id);
+  if(pv)pv.innerHTML=esc(sampleFilled(txt))+'<small>11:45 AM ✓✓</small>';
+}
+
+/* 4-Step Guided Setup Wizard + Celebration */
+var wizStep=1;
+function openWiz(step){wizStep=step||1;document.getElementById('wizOv').className='s';renderWiz();window.scrollTo(0,0)}
+function closeWiz(){document.getElementById('wizOv').className=''}
+function renderWiz(){
+  var el=document.getElementById('wizIn');if(!el)return;
+  var pct=Math.min(100,wizStep*25),R=S.rcp;
+  if(wizStep===5){
+    var u=pubUrl();
+    el.innerHTML='<div class="card celeb"><div class="celeb-ic">✓</div><h2 style="font-size:24px;margin-bottom:6px">Your Cafe is Live!</h2><p class="hint" style="font-size:14px;margin-bottom:18px"><b>'+esc(S.cafe)+'</b> ka poora setup ready hai. Ab aap bookings, public page aur live notifications use kar sakte hain.</p>'+
+      '<div class="g2" style="margin-bottom:10px"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><a class="pri wa" style="margin:0;text-align:center;text-decoration:none" href="'+u+'" target="_blank" rel="noopener">Open Public Page</a></div>'+
+      '<button style="width:100%;margin-bottom:10px" data-a="testNotif">Send Test Notification</button>'+
+      '<button class="pri" style="background:var(--tx);color:var(--bg)" data-a="wizDone">Open Dashboard →</button></div>';
+    return;
+  }
+  var hd='<div class="wiz-hd"><b>Setup Wizard</b><small>Step '+wizStep+' of 4</small></div><div class="wiz-prog"><i style="width:'+pct+'%"></i></div>';
+  var body='';
+  if(wizStep===1){
+    body='<div class="card"><h2>1. Cafe Profile &amp; Logo</h2><p class="hint">Ye details aapke App, Public Page aur Receipt PDF par dikhengi.</p>'+
+      '<label>Cafe Logo</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove</button></div>':'<input id="rc_logo" type="file" accept="image/*">')+
+      '<label>Cafe Name *</label><input id="s_cafe" value="'+esc(S.cafe)+'" placeholder="e.g. Party Palace">'+
+      '<label>Owner WhatsApp Number</label><input id="s_own" type="tel" value="'+esc(S.owner||'')+'" placeholder="10-digit number">'+
+      '<label>Google Maps Link (Optional)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."></div>';
+  }else if(wizStep===2){
+    body='<div class="card"><h2>2. Rooms &amp; Packages</h2><p class="hint">Apne party rooms aur decoration packages set karein.</p>'+
+      '<label>Rooms</label>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+
+      '<div class="row" style="margin-top:6px"><input id="n_room" placeholder="New room name"><button data-a="ar">Add</button></div>'+
+      '<label style="margin-top:14px">Decoration Packages</label>'+S.packages.map(function(p){return '<div class="li"><span>'+esc(p.name)+' — ₹'+p.price+'</span><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></div>'}).join('')+
+      '<div class="row" style="margin-top:6px"><input id="n_pn" placeholder="Package"><input id="n_pp" type="number" placeholder="Rs" style="max-width:90px"><button data-a="ap">Add</button></div></div>';
+  }else if(wizStep===3){
+    body='<div class="card"><h2>3. Payment &amp; Security</h2><p class="hint">Receipt UPI QR aur Staff Mode lock ke liye.</p>'+
+      '<label>UPI ID (Optional)</label><input id="s_upi" value="'+esc(S.upi||'')+'" placeholder="cafe@upi">'+
+      '<label>Safai Gap between parties (Minutes)</label><input id="s_gap" type="number" value="'+gp()+'">'+
+      '<label>Owner PIN (4–6 digits for Staff Mode)</label><input id="s_pin" type="password" inputmode="numeric" maxlength="6" value="'+esc(S.pin||'')+'" placeholder="e.g. 1234"></div>';
+  }else if(wizStep===4){
+    body='<div class="card"><h2>4. WhatsApp Messages</h2><p class="hint">Keywords tap karke apna message customize karein aur neeche live preview dekhein.</p>'+
+      tplField('Booking Confirm Message','t_c',S.tpl.c,4)+
+      tplField('Lead Inquiry Message','t_q',S.tpl.q,4)+'</div>';
+  }
+  var nav='<div class="g2" style="margin-top:12px">'+(wizStep>1?'<button data-a="wizPrev">← Back</button>':'<button data-a="wizSkip" style="color:var(--mut)">Skip for now</button>')+'<button class="pri" style="margin:0" data-a="wizNext">'+(wizStep===4?'Finish Setup ✓':'Next →')+'</button></div>';
+  el.innerHTML=hd+body+nav;
+}
+
 var savedTheme=localStorage.getItem('pr_theme');if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
 
 async function boot(){
@@ -1172,6 +1281,7 @@ async function boot(){
   var d=(await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle()).data;
   if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
   ensure();render();
+  if(!S.setupDone&&S.bookings.length===0)openWiz(1);
   loadRequests(false);
   try{
     sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){

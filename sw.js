@@ -1,4 +1,4 @@
-var V='pr-v6',A=['app.html','index.html','admin.html','timer.html','book.html','privacy.html','manifest.json','icon-192.png','icon-512.png','config.js'];
+var V='pr-v7',A=['app.html','index.html','admin.html','timer.html','book.html','privacy.html','manifest.json','icon-192.png','icon-512.png','config.js'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(A.map(function(u){return c.add(u).catch(function(){})}))}));self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;e.respondWith(fetch(r).then(function(res){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)});return res}).catch(function(){return caches.match(r)}))});
