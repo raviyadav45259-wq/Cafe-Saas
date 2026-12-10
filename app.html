@@ -131,7 +131,7 @@ main{max-width:560px;margin:0 auto;padding:14px 16px 24px}
 .slots button small{display:block;font-size:9.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .slots button.busy{background:rgba(255,59,48,.13);color:var(--red)}.slots button.near{background:var(--sf2);color:var(--mut)}.slots button.on{background:var(--blue);color:#fff}
 .stbox{border-radius:12px;padding:9px 12px;margin-top:8px;font-size:13px;font-weight:600}
-.stbox.ok{background:rgba(52,199,89,.13);color:var(--green)}.stbox.no{background:rgba(255,59,48,.13);color:var(--red)}
+.stbox.ok{background:rgba(52,199,89,.13);color:var(--green)}.stbox.wn{background:rgba(255,149,0,.15);color:var(--orange)}.stbox.no{background:rgba(255,59,48,.13);color:var(--red)}
 .sug{margin-top:8px;background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px}
 .sug small{display:block;font-weight:600;color:var(--blue);margin-bottom:6px;font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -388,6 +388,11 @@ function saveContact(n,ph){
 }
 
 /* Clash + Next Free Slot Suggest */
+function hardClashOf(d,rm,st,du,ignoreId){
+  return S.bookings.filter(function(x){
+    return x.id!==ignoreId&&x.date===d&&x.room===rm&&x.status!=='cancelled'&&st<x.start+x.dur&&x.start<st+du;
+  }).sort(function(a,b){return a.start-b.start})[0];
+}
 function clashOf(d,rm,st,du,ignoreId){
   return S.bookings.filter(function(x){
     return x.id!==ignoreId&&x.date===d&&x.room===rm&&x.status!=='cancelled'&&st<x.start+x.dur+gp()&&x.start<st+du+gp();
@@ -639,7 +644,7 @@ function vSet(){
   var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button></div>';
   var R=S.rcp,C=S.cat;
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
-  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><label>Safai Gap (Minutes)</label><input id="s_gap" type="number" value="'+gp()+'"></div>'+
+  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div></div>'+
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
     '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
     '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
@@ -695,15 +700,23 @@ function checkSlotUI(){
   var d=val('f_date'),rm=val('f_room'),st=tmin(val('f_time')),du=+val('f_dur')||120;
   var B=S.bookings.filter(function(b){return b.id!==editId&&b.date===d&&b.room===rm&&b.status!=='cancelled'}),H='';
   for(var m=600;m<1380;m+=60){
-    var inb=B.find(function(b){return m>=b.start&&m<b.start+b.dur}),c=inb?'busy':clashOf(d,rm,m,du,editId)?'near':'';
+    var inb=B.find(function(b){return m>=b.start&&m<b.start+b.dur}),c=inb?'busy':hardClashOf(d,rm,m,du,editId)?'near':'';
     H+='<button type="button" class="'+c+(m===st?' on':'')+'" data-a="slot" data-i="'+m+'">'+fr(m)+(inb?'<small>'+esc(inb.name)+'</small>':'')+'</button>';
   }
   g.innerHTML=H;
-  var cl=clashOf(d,rm,st,du,editId);
-  if(!cl){box.innerHTML='<div class="stbox ok">'+fr(st)+' – '+fr(st+du)+' Available</div>';return}
-  var sugs=suggestSlots(d,rm,st,du,editId);
-  box.innerHTML='<div class="stbox no">Conflict with '+esc(cl.name)+' ('+fr(cl.start)+'–'+fr(cl.start+cl.dur)+')</div>'+
-    (sugs.length?'<div class="sug"><small>Next Available Slots (Tap to select):</small><div class="chips">'+sugs.map(function(s){return '<button type="button" data-a="pickSug" data-r="'+s.rm+'" data-m="'+s.m+'">'+esc(s.lbl)+'</button>'}).join('')+'</div></div>':'');
+  var hcl=hardClashOf(d,rm,st,du,editId);
+  if(hcl){
+    var sugs=suggestSlots(d,rm,st,du,editId);
+    box.innerHTML='<div class="stbox no">Conflict with '+esc(hcl.name)+' ('+fr(hcl.start)+'–'+fr(hcl.start+hcl.dur)+')</div>'+
+      (sugs.length?'<div class="sug"><small>Next Available Slots (Tap to select):</small><div class="chips">'+sugs.map(function(s){return '<button type="button" data-a="pickSug" data-r="'+s.rm+'" data-m="'+s.m+'">'+esc(s.lbl)+'</button>'}).join('')+'</div></div>':'');
+    return;
+  }
+  var gcl=gp()>0?clashOf(d,rm,st,du,editId):null;
+  if(gcl){
+    box.innerHTML='<div class="stbox wn">Back-to-back ('+esc(gcl.name)+' '+fr(gcl.start)+'–'+fr(gcl.start+gcl.dur)+'): Safai gap kam hai, par aap save kar sakte ho.</div>';
+    return;
+  }
+  box.innerHTML='<div class="stbox ok">'+fr(st)+' – '+fr(st+du)+' Available</div>';
 }
 function custHint(){
   var h=document.getElementById('cust');if(!h)return;
@@ -929,6 +942,7 @@ document.addEventListener('click',function(e){
   else if(a==='sm'){var tx=sumText();if(digits(S.owner))sendWA(S.owner,tx);else window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')}
   else if(a==='setSub'){setSub=i;render();window.scrollTo(0,0)}
   else if(a==='setBack'){setSub=null;render();window.scrollTo(0,0)}
+  else if(a==='togPubGap'){S.pubGap=S.pubGap?0:1;save();render();toast(S.pubGap?'Public page par gap ON':'Public page par back-to-back ON')}
   else if(a==='staffToggle'){
     if(!staffMode){
       if(!S.pin){toast('Pehle Settings > Payment & Security me Owner PIN set karo');tab='set';setSub='pay';render();return}
@@ -957,7 +971,7 @@ document.addEventListener('click',function(e){
   else if(a==='sv'){
     var nm=val('f_name').trim();if(!nm){toast('Customer name likho');return}
     var d=val('f_date'),rm=val('f_room'),st=tmin(val('f_time')),du=+val('f_dur')||120;
-    if(clashOf(d,rm,st,du,editId)){toast('Slot conflict — select a free slot');return}
+    if(hardClashOf(d,rm,st,du,editId)){toast('Slot conflict — select a free slot');return}
     var gross=+val('f_total')||0,disc=Math.min(Math.max(0,+val('f_disc')||0),gross);
     var nb={id:editId||uid(),name:nm,phone:val('f_phone').trim(),guests:val('f_guests').trim(),date:d,room:rm,start:st,dur:du,pkg:val('f_pkg'),occ:val('f_occ'),gross:gross,disc:disc,total:Math.max(0,gross-disc),adv:+val('f_adv')||0,payMode:val('f_mode')||'UPI',note:val('f_note').trim(),status:'confirmed'};
     if(editId){var old=find(editId);if(old)S.bookings[S.bookings.indexOf(old)]=Object.assign({},old,nb)}
@@ -1006,7 +1020,7 @@ document.addEventListener('click',function(e){
   else if(a==='pl'&&b){sendWA(b.phone,'Namaste '+b.name+' ji! Live party timer: '+tlink(b))}
   else if(a==='po'&&b){window.open(tlink(b),'_blank')}
   else if(a==='cx'&&b){b.status='cancelled';if(b.ref===undefined)b.ref=Math.round((b.adv||0)*rfp()/100);save();closeSh();render();toast('Booking cancelled')}
-  else if(a==='re'&&b){if(clashOf(b.date,b.room,b.start,b.dur,b.id)){toast('Slot already booked');return}b.status='confirmed';delete b.ref;save();closeSh();render();toast('Booking restored')}
+  else if(a==='re'&&b){if(hardClashOf(b.date,b.room,b.start,b.dur,b.id)){toast('Slot already booked');return}b.status='confirmed';delete b.ref;save();closeSh();render();toast('Booking restored')}
   else if(a==='rfa'&&b){b.ref=b.adv||0;save();render()}
   else if(a==='rfk'&&b){b.ref=0;save();render()}
   /* Leads */
@@ -1096,7 +1110,7 @@ document.addEventListener('click',function(e){
   else if(a==='pkix'){var pk2=pkg(i);if(pk2){pk2.img='';save();render()}}
   else if(a==='reqOk'){
     var rq=REQS.find(function(x){return x.id===i});if(!rq)return;
-    if(clashOf(rq.date,rq.room,rq.start,rq.dur)){toast('Slot clash! Please check timeline first');return}
+    if(hardClashOf(rq.date,rq.room,rq.start,rq.dur)){toast('Slot clash! Please check timeline first');return}
     var nb={id:uid(),name:rq.name,phone:rq.phone,guests:rq.guests||'',date:rq.date,room:rq.room,start:rq.start,dur:rq.dur,pkg:rq.pkg||'',occ:rq.occ||'Birthday',extras:rq.addons||[],total:+rq.est_total||0,adv:0,payMode:'UPI',note:rq.note||'',status:'confirmed'};
     S.bookings.push(nb);save();
     if(sb)sb.from('booking_requests').update({status:'approved'}).eq('id',rq.id).then(function(){});
