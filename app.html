@@ -198,6 +198,26 @@ nav button.on{color:var(--blue)}
 #toast.s{opacity:1}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
 @keyframes fadeUp{from{transform:translateY(8px);opacity:0}}
+
+/* Apple iOS Top Notification Banner */
+#iosNotif{
+  position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);
+  width:min(94vw,420px);z-index:95;background:var(--glass);
+  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  border:1px solid var(--sep);border-radius:22px;padding:12px 14px;
+  box-shadow:0 16px 42px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:transform .45s cubic-bezier(.22,1,.36,1);
+}
+#iosNotif.s{transform:translate(-50%,0)}
+.ni-ic{width:38px;height:38px;border-radius:11px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;font-weight:700;font-size:17px}
+.ni-b{flex:1;min-width:0}
+.ni-b b{display:block;font-size:14px;line-height:1.2}
+.ni-b span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni-t{font-size:11px;color:var(--mut);align-self:flex-start}
+.req-banner{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 22px rgba(0,122,255,.26)}
+.req-banner button{background:rgba(255,255,255,.22);color:#fff;padding:7px 13px;border-radius:99px;font-size:12.5px}
+.rem-banner{background:var(--sf);border:1px solid var(--sep);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--sh)}
+.rem-banner button{background:rgba(52,199,89,.15);color:var(--green);padding:6px 12px;border-radius:99px;font-size:12px}
 </style>
 </head>
 <body>
@@ -224,13 +244,14 @@ nav button.on{color:var(--blue)}
 
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div id="undo"><span>Hata diya</span><button id="undoBtn">Undo</button></div>
+<div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t">now</span></div>
 <div id="toast"></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var K='pr_v4_',S=null,sb=null,UID=null,svT=null,tab='today',accTab='sum',setSub=null,editId=null,curLead=null,staffMode=false;
-var lper='m',lf='all',UNDO=null,utm=null;
+var lper='m',lf='all',UNDO=null,utm=null,REQS=[],reqT=null;
 var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 var QRU='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
 var PDFU='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
@@ -266,7 +287,7 @@ function emptyState(name){
     rooms:[{id:'r1',name:'Room 1'},{id:'r2',name:'Room 2'}],
     packages:[{id:'p1',name:'Basic Decor',price:1500},{id:'p2',name:'Balloon + Cake Table',price:2500},{id:'p3',name:'Premium Theme',price:4000}],
     addons:[{id:'a1',name:'Extra Ghanta',price:1000},{id:'a2',name:'Cake',price:800},{id:'a3',name:'Photographer',price:1500},{id:'a4',name:'Projector',price:500}],
-    bookings:[],leads:[],exp:[],rec:[],recDone:{},fest:[],coupons:[],sent:{},
+    bookings:[],leads:[],exp:[],rec:[],recDone:{},fest:[],coupons:[],sent:{},gallery:[],
     tpl:Object.assign({},DT),qr:DQR.map(function(x){return Object.assign({},x)}),
     rcp:{logo:'',addr:'',ph:'',foot:'Dhanyavaad! Phir milenge.',terms:'',color:'#007AFF',show:{logo:1,date:1,room:1,occ:1,pkg:1,pay:1,qr:1,terms:1}},
     cat:{title:'Hamare Party Packages',intro:'',items:[]}
@@ -275,7 +296,7 @@ function emptyState(name){
 function ensure(){
   if(!S)S=emptyState();
   var def=emptyState(S.cafe);
-  ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=def[k]});
+  ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons','gallery'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=def[k]});
   if(!S.recDone)S.recDone={};if(!S.sent)S.sent={};
   if(!S.tpl)S.tpl=Object.assign({},DT);for(var k in DT)if(!S.tpl[k])S.tpl[k]=DT[k];
   if(!Array.isArray(S.qr)||!S.qr.length)S.qr=DQR.map(function(x){return Object.assign({},x)});
@@ -448,6 +469,8 @@ function vToday(){
   var got=0,due=0;A.forEach(function(b){got+=(b.adv||0)+fin(b);due+=Math.max(0,b.total-(b.adv||0)-fin(b))});
   var newL=S.leads.filter(function(l){return !l.sent&&!l.lost&&!lwon(l)}).length;
   var h='<input id="q" type="search" placeholder="Search name or mobile number" autocomplete="off" style="margin-bottom:10px"><div id="qres"></div>'+vLive()+
+    (REQS.length?'<div class="req-banner"><div><b>'+REQS.length+' New Online Booking Request'+(REQS.length>1?'s':'')+'</b><div style="font-size:12px;opacity:.9">'+esc(REQS[0].name)+' · '+dlabel(REQS[0].date)+'</div></div><button data-a="openReqs">Review</button></div>':'')+
+    (function(){var tm=shift(ymd(new Date()),1),TL=S.bookings.filter(function(b){return b.date===tm&&b.status==='confirmed'&&!b.remSent});return TL.length?'<div class="rem-banner"><span style="font-size:13px"><b>Kal ki '+TL.length+' parties</b> — Reminder baki hai</span><button data-a="openRems">Send</button></div>':''})()+
     (newL?'<div class="card" style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13.5px"><b>'+newL+'</b> new leads waiting</span><button data-t="leads" style="padding:6px 12px;font-size:12px;background:var(--blue);color:#fff">View</button></div>':'')+
     '<div class="row" style="margin-bottom:10px"><button data-a="pv" style="padding:9px 13px">‹</button><input type="date" id="dt" value="'+date+'" style="flex:1;text-align:center;font-weight:600"><button data-a="nx" style="padding:9px 13px">›</button><button data-a="td" style="padding:9px 12px">Aaj</button></div>'+
     '<div class="qpills"><button data-a="openCal">Calendar</button><button data-a="openTL">Timeline</button><button data-a="samaan">Samaan List</button></div>'+
@@ -593,7 +616,9 @@ function vSet(){
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
   if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Details</h2><label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><label>Safai Gap (Minutes)</label><input id="s_gap" type="number" value="'+gp()+'"></div>'+
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
-    '<div class="card"><h2>Decoration Packages</h2>'+S.packages.map(function(p){return '<div class="li"><span>'+esc(p.name)+' — ₹'+p.price+'</span><button style="color:var(--red)" data-a="rp" data-i="'+p.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_pn" placeholder="Package"><input id="n_pp" type="number" placeholder="Rs" style="max-width:90px"><button data-a="ap">Add</button></div></div>'+
+    '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
+    '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
+    '<div class="card"><h2>Decoration Packages (Photo &amp; Details)</h2>'+S.packages.map(function(p){return '<div style="border-bottom:1px solid var(--sep);padding:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(p.name)+' — ₹'+p.price+'</b><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></div><textarea data-pkd="'+p.id+'" rows="2" placeholder="Package me kya-kya milega (public page par dikhega)" style="margin-top:6px;font-size:13px">'+esc(p.desc||'')+'</textarea>'+(p.img?'<div class="lg"><img src="'+p.img+'"><button data-a="pkix" data-i="'+p.id+'" style="font-size:12px">Remove Photo</button></div>':'<input type="file" accept="image/*" data-pki="'+p.id+'" style="margin-top:6px;font-size:12.5px">')+'</div>'}).join('')+'<div class="row" style="margin-top:10px"><input id="n_pn" placeholder="Package name"><input id="n_pp" type="number" placeholder="Rs" style="max-width:90px"><button data-a="ap">Add</button></div></div>'+
     '<div class="card"><h2>Extra Add-ons</h2>'+S.addons.map(function(a){return '<div class="li"><span>'+esc(a.name)+' — ₹'+a.price+'</span><button style="color:var(--red)" data-a="ra" data-i="'+a.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_an" placeholder="Add-on"><input id="n_ap2" type="number" placeholder="Rs" style="max-width:90px"><button data-a="aa">Add</button></div></div></div>';
 
   if(setSub==='wa') return hd+'<div class="card"><h2>WhatsApp Templates</h2><p class="hint">Tags: {naam} {date} {time} {room} {package} {total} {advance} {paid} {baaki} {cafe} {occasion} {upi} {review}</p><label>Confirm</label><textarea id="t_c" rows="4">'+esc(S.tpl.c)+'</textarea><label>Reminder</label><textarea id="t_r" rows="3">'+esc(S.tpl.r)+'</textarea><label>Payment Request</label><textarea id="t_p" rows="3">'+esc(S.tpl.p)+'</textarea><label>Review Request</label><textarea id="t_v" rows="3">'+esc(S.tpl.v)+'</textarea><label>Lead Inquiry</label><textarea id="t_q" rows="4">'+esc(S.tpl.q)+'</textarea><label>Anniversary (Wapas Bulao)</label><textarea id="t_w" rows="3">'+esc(S.tpl.w)+'</textarea><label>Text Receipt</label><textarea id="t_rc" rows="4">'+esc(S.tpl.rc)+'</textarea></div>'+
@@ -691,7 +716,9 @@ function rcpCanvas(b,done){
       y+=8;g.fillStyle='#E5E5EA';g.fillRect(50,y,W-100,2);y+=44;
       (b.extras||[]).forEach(function(x){row(x.n+(x.q>1?' x'+x.q:''),'Rs '+x.p*x.q)});
       if(b.disc)row('Discount','- Rs '+b.disc);
-      row('Total','Rs '+b.total);row('Advance','Rs '+(b.adv||0));if(fn)row('Balance Paid','Rs '+fn);row('Total Paid ('+(b.payMode||'UPI')+')','Rs '+paid,1);
+      row('Total','Rs '+b.total);
+      if(fn>0){row('Advance','Rs '+(b.adv||0));row('Balance Paid','Rs '+fn);row('Total Paid ('+(b.payMode||'UPI')+')','Rs '+paid,1)}
+      else{row('Advance Paid ('+(b.payMode||'UPI')+')','Rs '+(b.adv||0),1)}
       y+=6;g.fillStyle=bal<=0?'#34C759':ac;g.fillRect(50,y-28,W-100,54);T(bal<=0?'PAID IN FULL':'Balance Due: Rs '+bal,W/2,y+8,26,'#fff','center','700');y+=68;
     }
     if(bal>0&&S.upi&&sh.qr&&window.qrcode){
@@ -831,6 +858,9 @@ document.addEventListener('change',function(e){
   else if(id.indexOf('rs_')===0){R.show[id.slice(3)]=t.checked?1:0;save()}
   else if(/^rc_(addr|ph|foot|terms|col)$/.test(id)){R[id==='rc_col'?'color':id.slice(3)]=t.value;save();toast('Saved')}
   else if(id==='rc_logo'&&t.files[0]){var fr=new FileReader(),im=new Image();fr.onload=function(){im.onload=function(){var k=Math.min(1,260/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);R.logo=c.toDataURL('image/png');save();render();toast('Logo saved')};im.src=fr.result};fr.readAsDataURL(t.files[0])}
+  else if(t.dataset.pkd){var pk0=pkg(t.dataset.pkd);if(pk0){pk0.desc=t.value.trim();save()}}
+  else if(t.dataset.pki&&t.files[0]){var pk1=pkg(t.dataset.pki);if(pk1){var fp=new FileReader(),ip=new Image();fp.onload=function(){ip.onload=function(){var k=Math.min(1,720/Math.max(ip.width,ip.height)),c=document.createElement('canvas');c.width=ip.width*k;c.height=ip.height*k;c.getContext('2d').drawImage(ip,0,0,c.width,c.height);pk1.img=c.toDataURL('image/jpeg',.72);save();render();toast('Package photo saved')};ip.src=fp.result};fp.readAsDataURL(t.files[0])}}
+  else if(id==='gal_add'&&t.files[0]){var fg=new FileReader(),ig=new Image();fg.onload=function(){ig.onload=function(){var k=Math.min(1,800/Math.max(ig.width,ig.height)),c=document.createElement('canvas');c.width=ig.width*k;c.height=ig.height*k;c.getContext('2d').drawImage(ig,0,0,c.width,c.height);S.gallery=S.gallery||[];S.gallery.push(c.toDataURL('image/jpeg',.72));save();render();toast('Gallery photo added')};ig.src=fg.result};fg.readAsDataURL(t.files[0])}
   else if(id==='ct_title'||id==='ct_intro'){C[id.slice(3)]=t.value.trim();save()}
   else{
     var cm=id.match(/^ci_(name|price|desc|img)_(\d+)$/);
@@ -1007,7 +1037,33 @@ document.addEventListener('click',function(e){
   else if(a==='bk'){fileOut(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'Party-Diary-Backup-'+ymd(new Date())+'.json','application/json')}
   else if(a==='rs'){try{var d3=JSON.parse(val('bk_in'));if(!d3.rooms||!d3.bookings)throw 0;S=d3;save();render();toast('Restored')}catch(err){toast('Invalid JSON')}}
   else if(a==='resetData'){if(prompt('Type RESET to wipe all data:')==='RESET'){S=emptyState(S.cafe);save();setSub=null;render();toast('Data reset')}}
+  else if(a==='openReqs'){openReqsSheet()}
+  else if(a==='openRems'){openRemsSheet()}
+  else if(a==='remOne'&&b){b.remSent=1;save();sendWA(b.phone,fillTpl(S.tpl.r,b));openRemsSheet();render()}
+  else if(a==='copyPub'){var u=pubUrl();if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Public Booking Link copied!')});else prompt('Copy Link:',u)}
+  else if(a==='qrStandee'){downloadStandee()}
+  else if(a==='gdel'){S.gallery.splice(+i,1);save();render()}
+  else if(a==='pkix'){var pk2=pkg(i);if(pk2){pk2.img='';save();render()}}
+  else if(a==='reqOk'){
+    var rq=REQS.find(function(x){return x.id===i});if(!rq)return;
+    if(clashOf(rq.date,rq.room,rq.start,rq.dur)){toast('Slot clash! Please check timeline first');return}
+    var nb={id:uid(),name:rq.name,phone:rq.phone,guests:rq.guests||'',date:rq.date,room:rq.room,start:rq.start,dur:rq.dur,pkg:rq.pkg||'',occ:rq.occ||'Birthday',extras:rq.addons||[],total:+rq.est_total||0,adv:0,payMode:'UPI',note:rq.note||'',status:'confirmed'};
+    S.bookings.push(nb);save();
+    if(sb)sb.from('booking_requests').update({status:'approved'}).eq('id',rq.id).then(function(){});
+    REQS=REQS.filter(function(x){return x.id!==rq.id});
+    date=nb.date;closeSh();render();toast('Approved! Sending WhatsApp Confirm…');
+    sendWA(nb.phone,fillTpl(S.tpl.c,nb));
+  }
+  else if(a==='reqNo'){
+    if(sb)sb.from('booking_requests').update({status:'rejected'}).eq('id',i).then(function(){});
+    REQS=REQS.filter(function(x){return x.id!==i});
+    openReqsSheet();render();toast('Request rejected');
+  }
   else if(a==='pubOpen'){
+    var u2=pubUrl();
+    openSh('<h2>Public Booking Page</h2><p class="hint">Is link ko Instagram bio ya WhatsApp me share karo — clients live slots, package photos aur price estimate dekh kar request bhej sakte hain.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Link</button><a class="pri wa" style="margin:0;text-align:center;text-decoration:none" href="'+u2+'" target="_blank" rel="noopener">Open Page</a></div><button style="width:100%;margin-top:10px" data-a="qrStandee">Download Reception QR Standee</button>');
+  }
+  else if(a==='pubOpenLegacy'){
     var L=S.bookings.filter(function(b){return b.date===date&&b.status!=='cancelled'});
     openSh('<h2>Public Slots ('+dlabel(date)+')</h2><p class="hint">Customers sirf available/booked slots dekhte hain.</p>'+
       S.rooms.map(function(r){
@@ -1021,6 +1077,75 @@ document.addEventListener('click',function(e){
   else if(a==='logout'){if(confirm('Logout karna hai?'))sb.auth.signOut().then(function(){location.href='index.html'})}
   else if(a==='bcx'){localStorage.setItem('bc_seen',i);document.getElementById('bc').innerHTML=''}
 });
+
+
+function pubUrl(){return location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'book.html'+(UID?'?c='+UID:'')}
+function playAppleChime(){
+  try{var ctx=new(window.AudioContext||window.webkitAudioContext)();[880,1174.66].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.001,ctx.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.14,ctx.currentTime+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.11+.32);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.11);o.stop(ctx.currentTime+i*.11+.35)})}catch(e){}
+}
+function showIosNotif(title,msg){
+  var el=document.getElementById('iosNotif');if(!el)return;
+  document.getElementById('niT').textContent=title;document.getElementById('niM').textContent=msg;
+  el.className='s';playAppleChime();
+  if(navigator.vibrate)navigator.vibrate([120,60,120]);
+  clearTimeout(showIosNotif.t);showIosNotif.t=setTimeout(function(){el.className=''},6000);
+}
+document.getElementById('iosNotif').onclick=function(){this.className='';openReqsSheet()};
+
+function openReqsSheet(){
+  if(!REQS.length){openSh('<h2>Online Requests</h2><p class="empty">Abhi koi pending request nahi hai.</p>');return}
+  openSh('<h2>Online Booking Requests ('+REQS.length+')</h2>'+REQS.map(function(r){
+    var p=pkg(r.pkg);
+    return '<div class="card"><b>'+esc(r.name)+'</b> <span style="color:var(--mut);font-size:12.5px">('+esc(r.phone)+')</span><p class="hint" style="color:var(--tx);margin:4px 0">'+dlabel(r.date)+' · '+t12(r.start)+' ('+(r.dur/60)+'h) · '+esc(room(r.room).name)+'</p><p class="hint">'+(r.occ||'Party')+(r.guests?' · '+r.guests+' guests':'')+(p?' · '+esc(p.name):'')+' · Est ₹'+(r.est_total||0)+(r.note?'<br>Note: '+esc(r.note):'')+'</p><div class="g2" style="margin-top:8px"><button class="pri" style="margin:0;background:var(--green)" data-a="reqOk" data-i="'+r.id+'">Approve &amp; WA</button><button style="color:var(--red)" data-a="reqNo" data-i="'+r.id+'">Reject</button></div></div>';
+  }).join(''));
+}
+
+function openRemsSheet(){
+  var tm=shift(ymd(new Date()),1),TL=S.bookings.filter(function(b){return b.date===tm&&b.status==='confirmed'});
+  if(!TL.length){openSh('<h2>Kal ki Reminders</h2><p class="empty">Kal koi confirmed booking nahi hai.</p>');return}
+  openSh('<h2>Kal ki Parties ('+dlabel(tm)+')</h2>'+TL.map(function(b){
+    return '<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+esc(b.name)+'</b><div class="hint" style="margin:2px 0">'+t12(b.start)+' · '+esc(room(b.room).name)+' · Baaki ₹'+Math.max(0,b.total-(b.adv||0)-fin(b))+'</div></div><button class="'+(b.remSent?'':'wa')+'" data-a="remOne" data-i="'+b.id+'" style="padding:8px 13px;font-size:12.5px">'+(b.remSent?'Sent ✓':'Send WA')+'</button></div></div>';
+  }).join(''));
+}
+
+function downloadStandee(){
+  if(!window.qrcode&&!downloadStandee.q){downloadStandee.q=1;return loadScr(QRU,downloadStandee)}
+  var W=900,H=1260,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
+  g.fillStyle='#007AFF';g.fillRect(0,0,W,18);
+  g.textAlign='center';
+  function T(t,y,sz,w,col){g.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col||'#000';g.fillText(t,W/2,y)}
+  T(S.cafe.toUpperCase(),130,44,'800','#000');
+  T('PARTY ROOM BOOKING',185,22,'600','#007AFF');
+  T('Scan to Check Live Slots & Book',280,34,'700','#1C1C1E');
+  var u=pubUrl();
+  if(window.qrcode){
+    var qr=qrcode(0,'M');qr.addData(u);qr.make();
+    var n=qr.getModuleCount(),cs=Math.floor(420/n),sz=cs*n,x0=(W-sz)/2,y0=340;
+    g.strokeStyle='#E5E5EA';g.lineWidth=4;g.strokeRect(x0-24,y0-24,sz+48,sz+48);
+    g.fillStyle='#000';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(x0+k*cs,y0+r*cs,cs,cs);
+  }
+  T('1. Packages & Photos Dekhein',870,26,'600','#6E6E73');
+  T('2. Free Time Slot & Estimate Check Karein',915,26,'600','#6E6E73');
+  T('3. Instant Booking Request Bhejein',960,26,'600','#6E6E73');
+  if(S.rcp&&S.rcp.ph)T('Contact: '+S.rcp.ph,1080,28,'700','#000');
+  T('Powered by Party Room Diary',1190,20,'500','#8E8E93');
+  c.toBlob(function(bl){fileOut(bl,'QR-Standee-'+S.cafe.replace(/[^\w]+/g,'_')+'.png','image/png')},'image/png');
+}
+
+async function loadRequests(notifyNew){
+  if(!sb||!UID)return;
+  try{
+    var r=await sb.from('booking_requests').select('*').eq('cafe_id',UID).eq('status','pending').order('created_at',{ascending:false});
+    if(r.error||!r.data)return;
+    var oldIds=REQS.map(function(x){return x.id});
+    REQS=r.data;
+    if(notifyNew&&REQS.length&&oldIds.indexOf(REQS[0].id)<0){
+      showIosNotif('New Booking Request · '+REQS[0].name,dlabel(REQS[0].date)+' '+t12(REQS[0].start)+' · Est ₹'+(REQS[0].est_total||0));
+    }
+    if(tab==='today')render();
+  }catch(e){}
+}
 
 var savedTheme=localStorage.getItem('pr_theme');if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
 
@@ -1047,6 +1172,16 @@ async function boot(){
   var d=(await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle()).data;
   if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
   ensure();render();
+  loadRequests(false);
+  try{
+    sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
+      var nr=payload.new;if(!nr||nr.status!=='pending')return;
+      if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
+      showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
+      if(tab==='today')render();
+    }).subscribe();
+  }catch(e){}
+  clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
   sb.rpc('get_broadcast').then(function(r){
     var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
     if(!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;

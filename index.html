@@ -134,6 +134,11 @@ section{padding:72px 0}
 #open{display:none;margin-top:10px;padding:12px;border-radius:12px;background:rgba(52,199,89,.15);color:var(--green);font-weight:600;text-align:center}
 footer{padding:36px 20px;text-align:center;color:var(--mut);font-size:13.5px}
 .wa-fab{position:fixed;right:18px;bottom:18px;z-index:35;background:var(--green);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:13.5px;box-shadow:0 8px 24px rgba(52,199,89,.35)}
+.auth-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.auth-ov.s{display:flex;animation:fadeIn .2s ease}
+.auth-ov .abox{width:100%;max-width:410px;box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;animation:popIn .26s cubic-bezier(.32,.72,0,1)}
+.close-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:var(--sf2);color:var(--tx);font-size:18px;cursor:pointer;display:grid;place-items:center}
+@keyframes fadeIn{from{opacity:0}}@keyframes popIn{from{transform:scale(.94) translateY(16px);opacity:0}}
 </style>
 </head>
 <body>
@@ -145,9 +150,9 @@ footer{padding:36px 20px;text-align:center;color:var(--mut);font-size:13.5px}
       <div class="nlinks">
         <a href="#features">Features</a>
         <a href="#faq">FAQ</a>
-        <a href="#join" id="navLogin">Login</a>
       </div>
-      <a class="btn sm" href="#join">Free Demo</a>
+      <button type="button" class="btn sm sec" id="topLoginBtn">Login</button>
+      <button type="button" class="btn sm" id="topDemoBtn">Free Demo</button>
     </nav>
   </div>
 </div>
@@ -238,6 +243,28 @@ footer{padding:36px 20px;text-align:center;color:var(--mut);font-size:13.5px}
   </div>
 </section>
 
+<div class="auth-ov" id="authOv">
+  <div class="abox">
+    <button type="button" class="close-x" id="authClose" aria-label="Close">×</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><b style="font-size:17px">Party Room Diary</b><br><small style="color:var(--mut)">Instant Login / 10-Day Free Demo</small></div></div>
+    <div class="seg" style="grid-template-columns:1fr 1fr">
+      <button id="mt2" class="on">Login</button>
+      <button id="mt1">Naya Register</button>
+    </div>
+    <div id="mreg" style="display:none">
+      <div class="fld"><input id="mcn" placeholder="Cafe ka naam (jaise: Party Palace)"></div>
+      <div class="fld"><input id="mph" type="tel" placeholder="WhatsApp number"></div>
+    </div>
+    <div class="fld"><input id="mem" type="email" placeholder="Email address" autocomplete="username"></div>
+    <div class="fld">
+      <input id="mpw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+      <button type="button" class="eye" id="mEye">Show</button>
+    </div>
+    <button class="go" id="mgo">Login Karo</button>
+    <p id="mmsg" style="margin:10px 0 0;font-size:13.5px;font-weight:600;color:var(--red);min-height:18px" role="alert"></p>
+    <a id="mopen" href="app.html" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:rgba(52,199,89,.15);color:var(--green);font-weight:600;text-align:center">Aap pehle se login hain — App Kholo →</a>
+  </div>
+</div>
 <footer>Party Room Diary · <a href="privacy.html" style="color:var(--blue)">Privacy Policy</a></footer>
 <a class="wa-fab" id="waHelp" href="#join" target="_blank" rel="noopener">WhatsApp Help</a>
 
@@ -260,7 +287,33 @@ if(typeof CFG!=='undefined'&&CFG.wa)document.getElementById('waHelp').href='http
 
 var sb=supabase.createClient(CFG.url,CFG.key),mode='r',$=function(i){return document.getElementById(i)};
 function setMode(m){mode=m;$('t1').className=m==='r'?'on':'';$('t2').className=m==='l'?'on':'';$('reg').style.display=m==='r'?'block':'none';$('go').textContent=m==='r'?'10 Din Free Shuru Karo':'Login Karo';$('msg').textContent=''}
-$('t1').onclick=function(){setMode('r')};$('t2').onclick=function(){setMode('l')};$('navLogin').onclick=function(){setMode('l')};
+$('t1').onclick=function(){setMode('r')};$('t2').onclick=function(){setMode('l')};var mmode='l';
+function setMMode(m){mmode=m;$('mt1').className=m==='r'?'on':'';$('mt2').className=m==='l'?'on':'';$('mreg').style.display=m==='r'?'block':'none';$('mgo').textContent=m==='r'?'10 Din Free Shuru Karo':'Login Karo';$('mmsg').textContent=''}
+function openAuth(m){setMMode(m);$('authOv').className='auth-ov s';setTimeout(function(){(m==='r'?$('mcn'):$('mem')).focus()},80)}
+$('topLoginBtn').onclick=function(){openAuth('l')};
+$('topDemoBtn').onclick=function(){openAuth('r')};
+$('authClose').onclick=function(){$('authOv').className='auth-ov'};
+$('authOv').onclick=function(e){if(e.target.id==='authOv')$('authOv').className='auth-ov'};
+$('mt1').onclick=function(){setMMode('r')};$('mt2').onclick=function(){setMMode('l')};
+$('mEye').onclick=function(){var p=$('mpw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};
+sb.auth.getSession().then(function(r){if(r.data.session)$('mopen').style.display='block'});
+$('mgo').onclick=async function(){
+  var e=$('mem').value.trim(),p=$('mpw').value,m=$('mmsg'),b=$('mgo');m.textContent='';
+  if(!e||p.length<6){m.textContent='Email aur 6+ akshar ka password likho';return}
+  b.disabled=true;b.textContent='Please wait…';
+  try{
+    var r;
+    if(mmode==='r'){
+      if(!$('mcn').value.trim()){m.textContent='Cafe ka naam likho';b.disabled=false;setMMode('r');return}
+      r=await sb.auth.signUp({email:e,password:p,options:{data:{cafe_name:$('mcn').value.trim(),phone:$('mph').value.trim()}}});
+      if(!r.error&&!r.data.session){m.style.color='var(--green)';m.textContent='Email par aaye link se verify karo, phir Login karo.';b.disabled=false;setMMode('l');return}
+    }else r=await sb.auth.signInWithPassword({email:e,password:p});
+    if(r.error){m.style.color='var(--red)';m.textContent=r.error.message;b.disabled=false;setMMode(mmode);return}
+    var a=mmode==='l'?await sb.rpc('admin_list'):{error:1};
+    location.href=a.error?'app.html':'admin.html';
+  }catch(err){m.textContent='Network error, dobara try karo';b.disabled=false;setMMode(mmode)}
+};
+$('mpw').onkeydown=function(e){if(e.key==='Enter')$('mgo').click()};
 $('eyeBtn').onclick=function(){var p=$('pw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};
 sb.auth.getSession().then(function(r){if(r.data.session)$('open').style.display='block'});
 $('go').onclick=async function(){
