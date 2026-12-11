@@ -209,7 +209,7 @@ function draw(){
   if(!rows.length){$('L').innerHTML='<div class="em">'+(DATA.length?'No cafes match this filter.':'No cafes registered yet.')+'</div>';return}
   $('L').innerHTML=rows.map(function(c){
     var x=info(c),nm=c.name||'Cafe',pct=x.live?Math.min(100,x.d/30*100):0,w=wa(c.phone),
-    var acBadge=isActiveCafe(c)?'Active ('+(c.booking_count||(c.data&&c.data.bookings?c.data.bookings.length:0))+')':'Inactive';
+    acBadge=isActiveCafe(c)?'Active ('+(c.booking_count||(c.data&&c.data.bookings?c.data.bookings.length:0))+')':'Inactive',
     txt=!x.live?(c.status==='blocked'?'Blocked':'Expired ('+ed(c)+')'):x.d+' din baaki ('+ed(c)+' tak)',
     lbl=!x.live?'Off':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
     return '<article class="c '+x.k+'"><div class="hd"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+'</h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+
