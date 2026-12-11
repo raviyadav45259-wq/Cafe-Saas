@@ -30,9 +30,9 @@ body{
   -webkit-font-smoothing:antialiased;transition:background .25s ease,color .2s ease;
 }
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;background:var(--sf2);padding:10px 14px;font-weight:600;transition:transform .15s var(--sp),opacity .15s}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--sf2);padding:10px 14px;font-weight:600;transition:transform .15s var(--sp),opacity .15s;touch-action:manipulation}
 button:active{transform:scale(.95)}
-input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--sep);border-radius:12px;background:var(--sf);outline:none;transition:border-color .15s}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--sep);border-radius:12px;background:var(--sf);outline:none;transition:border-color .15s;font-size:16px;touch-action:manipulation}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 input[type=color]{height:42px;padding:4px}
@@ -953,8 +953,9 @@ document.addEventListener('change',function(e){
 
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-t]');
-  if(t){tab=t.dataset.t;if(tab==='set')setSub=null;curLead=null;render();window.scrollTo(0,0);return}
+  if(t){if(navigator.vibrate)try{navigator.vibrate(12)}catch(er){};tab=t.dataset.t;if(tab==='set')setSub=null;curLead=null;render();window.scrollTo(0,0);return}
   var el=e.target.closest('[data-a]');if(!el)return;
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(er){}
   var a=el.dataset.a,i=el.dataset.i,b=i?find(i):null;
 
   if(a==='pv'){date=shift(date,-1);render()}
@@ -989,7 +990,7 @@ document.addEventListener('click',function(e){
   else if(a==='voice'){startVoice()}
   else if(a==='slot'){document.getElementById('f_time').value=hm(+i);checkSlotUI()}
   else if(a==='pickSug'){document.getElementById('f_room').value=el.dataset.r;document.getElementById('f_time').value=hm(+el.dataset.m);checkSlotUI();toast('Slot selected')}
-  else if(a==='ao'){var ad=S.addons.find(function(x){return x.id===i});if(ad){var ft=document.getElementById('f_total'),fn=document.getElementById('f_note');ft.value=(+ft.value||0)+ad.price;fn.value+=(fn.value?', ':'')+ad.name;updNet()}}
+  else if(a==='ao'){var ad=S.addons.find(function(x){return x.id===i});if(ad){var ft=document.getElementById('f_total'),fn=document.getElementById('f_note');ft.value=(+ft.value||0)+ad.price;fn.value+=(fn.value?', ':'')+ad.name;el.classList.toggle('on',true);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){};updNet();toast('+ '+ad.name+' (₹'+ad.price+') added')}}
   else if(a==='cu'&&b){document.getElementById('f_occ').value=b.occ||'Birthday';document.getElementById('f_pkg').value=b.pkg||'';document.getElementById('f_dur').value=b.dur;document.getElementById('f_total').value=b.total;updNet();toast('Filled previous details')}
   else if(a==='cp'){
     var code=val('f_cpn').trim().toUpperCase(),c2=S.coupons.find(function(x){return x.code===code});
