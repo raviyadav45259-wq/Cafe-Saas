@@ -221,7 +221,8 @@ function renderPage(){
     '<div class="g2"><div><label>Occasion</label><select id="b_occ"><option>Birthday</option><option>Anniversary</option><option>Kitty / Get-together</option><option>Baby shower</option><option>Proposal</option><option>Other</option></select></div><div><label>Guests Count</label><input id="b_guests" type="number" placeholder="e.g. 12"></div></div>'+
     '<label>Cake / Decor Note (Optional)</label><textarea id="b_note" rows="2" placeholder="Cake flavour, name on cake, balloon colors…"></textarea></div>';
 
-  document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard;
+  var rulesCard=D.rules?'<div class="card"><h2>Booking Rules &amp; Policy</h2><p class="pkg-d" style="margin:0">'+esc(D.rules)+'</p></div>':'';
+  document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard+rulesCard;
   document.getElementById('estBar').style.display='block';
   applyPkgDurationLock();renderSlots();
 
