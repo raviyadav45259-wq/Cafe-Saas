@@ -333,7 +333,7 @@ function save(){
   clearTimeout(svT);
   svT=setTimeout(function(){
     if(!sb||!UID)return;
-    sb.from('cafe_data').upsert({cafe_id:UID,data:S,updated_at:new Date().toISOString()}).then(function(r){if(r.error)toast('Sync error: '+r.error.message)});
+    sb.from('cafe_data').upsert({cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()}).then(function(r){if(r.error)toast('Sync error: '+r.error.message)});
   },700);
 }
 function snapUndo(){UNDO=JSON.stringify(S);var u=document.getElementById('undo');u.className='s';clearTimeout(utm);utm=setTimeout(function(){u.className=''},6000)}
@@ -400,7 +400,7 @@ function clashOf(d,rm,st,du,ignoreId){
 }
 function suggestSlots(d,rm,st,du,ignoreId){
   var out=[];
-  for(var m=Math.max(540,st+30);m<=1380-du;m+=30){if(!clashOf(d,rm,m,du,ignoreId)){out.push({rm:rm,m:m,lbl:room(rm).name+' · '+fr(m)});if(out.length>=2)break}}
+  for(var m=Math.max(whOpen(),st+30);m<=whClose()-du;m+=30){if(!clashOf(d,rm,m,du,ignoreId)){out.push({rm:rm,m:m,lbl:room(rm).name+' · '+fr(m)});if(out.length>=2)break}}
   S.rooms.forEach(function(r){if(r.id!==rm&&!clashOf(d,r.id,st,du,ignoreId))out.push({rm:r.id,m:st,lbl:r.name+' · '+fr(st)})});
   return out.slice(0,3);
 }
@@ -429,7 +429,7 @@ function sendSamaanList(){
 }
 
 function freeText(){
-  var L=S.bookings.filter(function(b){return b.date===date&&b.status!=='cancelled'}),lo=540,hi=1440,out=[S.cafe+' — '+dlabel(date)+' Available Slots:'];
+  var L=S.bookings.filter(function(b){return b.date===date&&b.status!=='cancelled'}),lo=whOpen(),hi=whClose(),out=[S.cafe+' — '+dlabel(date)+' ('+fr(lo)+' – '+fr(hi)+') Available Slots:'];
   S.rooms.forEach(function(r){
     var RB=L.filter(function(b){return b.room===r.id}).sort(function(a,b){return a.start-b.start}),cur=lo,F=[];
     RB.forEach(function(b){if(b.start>cur)F.push(fr(cur)+' - '+fr(b.start));cur=Math.max(cur,b.start+b.dur)});
@@ -536,7 +536,7 @@ function openCalendarSheet(){
   openSh('<h2>Calendar Heatmap</h2><div class="row" style="margin-bottom:8px"><button data-a="cmp">‹</button><b style="flex:1;text-align:center">'+mlabel(calm)+'</b><button data-a="cmn">›</button></div><div class="cal">'+c+'</div>');
 }
 function openTimelineSheet(){
-  var L=S.bookings.filter(function(b){return b.date===date&&b.status!=='cancelled'}),lo=540,hi=1440;
+  var L=S.bookings.filter(function(b){return b.date===date&&b.status!=='cancelled'}),lo=whOpen(),hi=whClose();
   L.forEach(function(b){lo=Math.min(lo,Math.floor(b.start/60)*60);hi=Math.max(hi,Math.ceil((b.start+b.dur)/60)*60)});
   var span=hi-lo,ticks='';
   for(var m=lo;m<=hi;m+=180)ticks+='<span style="left:'+(m-lo)/span*100+'%;transform:translateX('+(m===lo?'0':m>=hi-30?'-100%':'-50%')+')">'+fr(m)+'</span>';
@@ -644,7 +644,8 @@ function vSet(){
   var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button></div>';
   var R=S.rcp,C=S.cat;
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
-  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div></div>'+
+  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><div class="g2"><div><label style="margin-top:0">Opening Time</label><input id="s_open" type="time" value="'+fmtClockVal(whOpen())+'"></div><div><label style="margin-top:0">Closing Time</label><input id="s_close" type="time" value="'+fmtClockVal(whClose())+'"></div></div>
+<label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div></div>'+
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
     '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
     '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
@@ -699,7 +700,7 @@ function checkSlotUI(){
   var box=document.getElementById('slotCheck'),g=document.getElementById('slots');if(!box||!g)return;
   var d=val('f_date'),rm=val('f_room'),st=tmin(val('f_time')),du=+val('f_dur')||120;
   var B=S.bookings.filter(function(b){return b.id!==editId&&b.date===d&&b.room===rm&&b.status!=='cancelled'}),H='';
-  for(var m=600;m<1380;m+=60){
+  for(var m=whOpen();m+du<=whClose();m+=60){
     var inb=B.find(function(b){return m>=b.start&&m<b.start+b.dur}),c=inb?'busy':hardClashOf(d,rm,m,du,editId)?'near':'';
     H+='<button type="button" class="'+c+(m===st?' on':'')+'" data-a="slot" data-i="'+m+'">'+fr(m)+(inb?'<small>'+esc(inb.name)+'</small>':'')+'</button>';
   }
@@ -714,6 +715,10 @@ function checkSlotUI(){
   var gcl=gp()>0?clashOf(d,rm,st,du,editId):null;
   if(gcl){
     box.innerHTML='<div class="stbox wn">Back-to-back ('+esc(gcl.name)+' '+fr(gcl.start)+'–'+fr(gcl.start+gcl.dur)+'): Safai gap kam hai, par aap save kar sakte ho.</div>';
+    return;
+  }
+  if(!isWithinHours(st,du)){
+    box.innerHTML='<div class="stbox wn">Outside working hours ('+fr(whOpen())+' – '+fr(whClose())+') — aap chahein to save kar sakte ho.</div>';
     return;
   }
   box.innerHTML='<div class="stbox ok">'+fr(st)+' – '+fr(st+du)+' Available</div>';
@@ -897,6 +902,8 @@ document.addEventListener('change',function(e){
   else if(id==='s_cafe'){S.cafe=t.value.trim()||'Mera Cafe';save();render()}
   else if(id==='s_loc'){S.loc=t.value.trim();save();toast('Saved')}
   else if(id==='s_gap'){S.gap=Math.max(0,+t.value||0);save();toast('Saved')}
+  else if(id==='s_open'){var pv=parseClockVal(t.value);if(pv!==null){S.openM=pv;save();render();toast('Opening time updated')}}
+  else if(id==='s_close'){var pv2=parseClockVal(t.value);if(pv2!==null){S.closeM=pv2;save();render();toast('Closing time updated')}}
   else if(id==='s_upi'){S.upi=t.value.trim();save();toast('Saved')}
   else if(id==='s_rev'){S.rev=t.value.trim();save();toast('Saved')}
   else if(id==='s_own'){S.owner=t.value.trim();save();toast('Saved')}

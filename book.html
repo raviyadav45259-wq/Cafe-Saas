@@ -138,10 +138,17 @@ function updateEstimator(){
   document.getElementById('estSub').textContent=(sel.pkg?'Package':'Base')+(cnt?' + '+cnt+' Add-on'+(cnt>1?'s':''):'')+' · '+fr(sel.start);
 }
 
+function getHours(){
+  var op=(typeof D.open_m==='number')?D.open_m:600;
+  var cl=(typeof D.close_m==='number')?D.close_m:1380;
+  if(cl<=op)cl+=1440;
+  return {op:op,cl:cl};
+}
 function renderSlots(){
   var el=document.getElementById('slotGrid');if(!el)return;
-  var H='';
-  for(var m=600;m<=1260;m+=60){
+  var hr=getHours(),H='';
+  if(sel.start<hr.op||sel.start+sel.dur>hr.cl)sel.start=hr.op;
+  for(var m=hr.op;m+sel.dur<=hr.cl;m+=60){
     var b=isBusy(sel.date,sel.room,m,sel.dur);
     H+='<button type="button" class="'+(b?'busy':sel.start===m?'on':'')+'" data-m="'+m+'"'+(b?' disabled':'')+'>'+fr(m)+'<br><small style="font-size:10px">'+(b?'Booked':'Free')+'</small></button>';
   }
@@ -152,7 +159,9 @@ function renderSlots(){
 function renderPage(){
   document.title=D.cafe+' — Book Party Room';
   document.getElementById('cName').textContent=D.cafe;
-  if(D.addr)document.getElementById('cAddr').textContent=D.addr;
+  var hr0=getHours();
+  var whStr=fr(hr0.op)+' – '+fr(hr0.cl);
+  document.getElementById('cAddr').textContent=(D.addr?D.addr+' · ':'')+whStr;
   if(D.logo)document.getElementById('hdBrand').innerHTML='<img src="'+D.logo+'" alt="Logo"><div><h1>'+esc(D.cafe)+'</h1><small>'+esc(D.addr||'Online Slot & Price Check')+'</small></div>';
   if(D.loc){var mp=document.getElementById('cMap');mp.href=D.loc;mp.style.display='inline-block'}
 
