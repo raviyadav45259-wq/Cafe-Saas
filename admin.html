@@ -115,8 +115,8 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
   <aside class="side">
     <div class="brand"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><b>Cafe Admin</b><br><small style="color:var(--mut)">Control Panel</small></div></div>
     <button class="snav on" data-f="all">All Cafes</button>
-    <button class="snav" data-f="live">Active &amp; Demo</button>
-    <button class="snav" data-f="soon">Expiring ≤ 7d</button>
+    <button class="snav" data-f="live">Active Cafes</button>
+    <button class="snav" data-f="soon">Inactive Cafes</button>
     <button class="snav" data-f="off">Blocked / Expired</button>
     <div class="side-foot">
       <button class="btn pri" id="bcSide">Broadcast Msg</button>
@@ -137,7 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
       <div class="mfl" id="mfl">
         <button data-f="all" class="on">All</button>
         <button data-f="live">Active</button>
-        <button data-f="soon">≤ 7d</button>
+        <button data-f="soon">Inactive</button>
         <button data-f="off">Expired</button>
       </div>
       <div class="tools">
@@ -190,19 +190,26 @@ function ask(o){
   });
 }
 function setFilter(f){F=f;document.querySelectorAll('[data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});draw()}
+function isActiveCafe(c){
+  var bc=+(c.booking_count||0);
+  if(bc>0)return true;
+  if(c.data&&Array.isArray(c.data.bookings)&&c.data.bookings.length>0)return true;
+  return false;
+}
 function stats(){
-  var a=DATA.map(info),live=a.filter(function(x){return x.live}).length,soon=a.filter(function(x){return x.k==='wn'}).length,off=a.length-live;
-  $('st').innerHTML='<div class="k hl"><span class="n">'+a.length+'</span><span>Total Cafes</span></div><div class="k"><span class="n">'+live+'</span><span>Active / Demo</span></div><div class="k wn"><span class="n">'+soon+'</span><span>Expiring ≤ 7d</span></div><div class="k bd"><span class="n">'+off+'</span><span>Blocked / Expired</span></div>';
-  $('sub').textContent=a.length+' cafes · '+live+' live';
+  var a=DATA.map(info),live=a.filter(function(x){return x.live}).length,actC=DATA.filter(isActiveCafe).length,inactC=DATA.length-actC;
+  $('st').innerHTML='<div class="k hl"><span class="n">'+DATA.length+'</span><span>Total Cafes</span></div><div class="k"><span class="n">'+actC+'</span><span>Active Usage</span></div><div class="k wn"><span class="n">'+inactC+'</span><span>Inactive (0 Bookings)</span></div><div class="k"><span class="n">'+live+'</span><span>Live Plan / Demo</span></div>';
+  $('sub').textContent=DATA.length+' cafes · '+actC+' active · '+inactC+' inactive';
 }
 function draw(){
   var q=$('q').value.trim().toLowerCase(),srt=$('srt').value;
-  var rows=DATA.filter(function(c){var x=info(c);if(F==='live'&&!x.live)return false;if(F==='soon'&&x.k!=='wn')return false;if(F==='off'&&x.live)return false;return !q||[c.name,c.email,c.phone].join(' ').toLowerCase().indexOf(q)>=0});
+  var rows=DATA.filter(function(c){var x=info(c),ac=isActiveCafe(c);if(F==='live'&&!ac)return false;if(F==='soon'&&ac)return false;if(F==='off'&&x.live)return false;return !q||[c.name,c.email,c.phone].join(' ').toLowerCase().indexOf(q)>=0});
   if(srt==='exp')rows.sort(function(a,b){return info(a).d-info(b).d});
   else if(srt==='az')rows.sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''))});
   if(!rows.length){$('L').innerHTML='<div class="em">'+(DATA.length?'No cafes match this filter.':'No cafes registered yet.')+'</div>';return}
   $('L').innerHTML=rows.map(function(c){
     var x=info(c),nm=c.name||'Cafe',pct=x.live?Math.min(100,x.d/30*100):0,w=wa(c.phone),
+    var acBadge=isActiveCafe(c)?'Active ('+(c.booking_count||(c.data&&c.data.bookings?c.data.bookings.length:0))+')':'Inactive';
     txt=!x.live?(c.status==='blocked'?'Blocked':'Expired ('+ed(c)+')'):x.d+' din baaki ('+ed(c)+' tak)',
     lbl=!x.live?'Off':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
     return '<article class="c '+x.k+'"><div class="hd"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+'</h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+

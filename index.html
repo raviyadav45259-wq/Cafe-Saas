@@ -2,252 +2,222 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#F2F2F7">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bookings">
-<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Party Room Diary — Simple Booking OS for Cafes</title>
-<meta name="description" content="Birthday aur party room wale cafe ke liye Apple-clean booking diary: auto slot suggest, Cash/UPI hisaab, live timer, staff mode aur WhatsApp Cake/Samaan list.">
+<title>Party Room Diary — Cafe Booking &amp; Management</title>
+<meta name="description" content="Party rooms, decoration packages, live slot timeline, WhatsApp billing aur online booking requests ek hi jagah.">
+<meta name="theme-color" content="#F2F2F7">
 <style>
 :root{
   --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--sep:rgba(60,60,67,.14);
-  --tx:#000000;--mut:#6E6E73;--blue:#007AFF;--green:#34C759;--orange:#FF9500;--red:#FF3B30;
-  --glass:rgba(255,255,255,.78);--sh:0 12px 36px rgba(0,0,0,.06);
+  --tx:#000000;--mut:#6E6E73;--blue:#007AFF;--indigo:#5856D6;
+  --green:#34C759;--orange:#FF9500;--red:#FF3B30;
+  --glass:rgba(255,255,255,.82);--sh:0 6px 24px rgba(0,0,0,.06);
+  --sp:cubic-bezier(.32,.72,0,1);
 }
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
+  :root{
     --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--sep:rgba(84,84,88,.45);
-    --tx:#FFFFFF;--mut:#98989D;--blue:#0A84FF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;
-    --glass:rgba(28,28,30,.78);--sh:0 20px 50px rgba(0,0,0,.5);
+    --tx:#FFFFFF;--mut:#98989D;--blue:#0A84FF;--indigo:#5E5CE6;
+    --green:#30D158;--orange:#FF9F0A;--red:#FF453A;
+    --glass:rgba(28,28,30,.84);--sh:0 10px 32px rgba(0,0,0,.45);
   }
 }
-:root[data-theme="dark"]{
-  --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--sep:rgba(84,84,88,.45);
-  --tx:#FFFFFF;--mut:#98989D;--blue:#0A84FF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;
-  --glass:rgba(28,28,30,.78);--sh:0 20px 50px rgba(0,0,0,.5);
-}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
-  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration:none}
-.w{max-width:1060px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform .15s var(--sp),opacity .15s}
+button:active{transform:scale(.96)}
 
-/* Frosted Glass Navbar */
-.nav-bar{
+.nav{
   position:sticky;top:0;z-index:40;background:var(--glass);
   backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--sep);
 }
-.nav{display:flex;align-items:center;gap:12px;padding:12px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em}
-.sp{flex:1}
-.nlinks{display:none;gap:22px;font-size:14.5px;font-weight:500;color:var(--mut)}
-.nlinks a:hover{color:var(--tx)}
+.nav-in{max-width:1040px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16.5px;letter-spacing:-.02em;margin-right:auto}
+.nlinks{display:none;gap:22px;font-size:14px;font-weight:500;color:var(--mut)}
 @media(min-width:760px){.nlinks{display:flex}}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:13px 24px;border-radius:99px;font-weight:600;font-size:15.5px;
-  background:var(--blue);color:#fff;border:0;cursor:pointer;
-  transition:transform .18s cubic-bezier(.32,.72,0,1),opacity .15s;
-}
-.btn:active{transform:scale(.96)}
-.btn.sm{padding:8px 16px;font-size:14px}
-.btn.sec{background:var(--sf);color:var(--tx);border:1px solid var(--sep)}
+.nlinks a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:8px 14px;font-weight:600;font-size:13.5px;background:var(--sf2)}
+.btn.pri{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,122,255,.28)}
 
-/* Hero */
-.hero{padding:52px 0 76px}
-.hg{display:grid;gap:48px;align-items:center}
-@media(min-width:860px){.hg{grid-template-columns:1.12fr .88fr}}
-.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--blue);margin-bottom:12px}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green)}
-h1{font-size:clamp(34px,5.8vw,56px);font-weight:700;letter-spacing:-.035em;line-height:1.06;margin:0}
-.lead{color:var(--mut);font-size:17.5px;max-width:480px;margin:16px 0 28px}
-.cta-row{display:flex;flex-wrap:wrap;gap:10px}
-.trust{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px;font-size:13px;color:var(--mut);font-weight:500}
+.hero{max-width:1040px;margin:0 auto;padding:52px 18px 34px;text-align:center}
+.pill{display:inline-block;padding:5px 13px;border-radius:99px;background:rgba(0,122,255,.12);color:var(--blue);font-size:12.5px;font-weight:600;margin-bottom:14px}
+.hero h1{font-size:clamp(34px,6.2vw,56px);line-height:1.06;letter-spacing:-.035em;margin:0 auto;max-width:760px;font-weight:800}
+.hero h1 span{background:linear-gradient(135deg,var(--blue),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--mut);max-width:580px;margin:16px auto 26px;font-size:16.5px}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero-cta .btn{padding:13px 22px;border-radius:14px;font-size:15px}
 
-/* iPhone Interactive Mockup */
-.phone{
-  max-width:330px;margin:0 auto;width:100%;
-  background:var(--bg);border-radius:42px;padding:14px;
-  border:7px solid var(--tx);box-shadow:var(--sh);
-}
-.p-hd{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 12px}
-.p-hd b{font-size:17px;letter-spacing:-.02em}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sf2);padding:3px;border-radius:11px;margin-bottom:12px}
-.seg button{border:0;background:none;padding:7px 4px;border-radius:8px;font:600 12px inherit;color:var(--mut);cursor:pointer;transition:.2s}
-.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.p-body{min-height:240px}
-.dc{background:var(--sf);border-radius:16px;padding:12px;margin-bottom:8px;border:1px solid var(--sep)}
-.dc h4{margin:0;font-size:14.5px;display:flex;justify-content:space-between}
-.dc p{margin:3px 0 0;font-size:12px;color:var(--mut)}
-.pill{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(52,199,89,.15);color:var(--green)}
-.pill.wn{background:rgba(255,149,0,.15);color:var(--orange)}
-.d-t{background:var(--sf);border:1px solid var(--sep);border-radius:18px;padding:20px 14px;text-align:center}
-.d-t b{display:block;font-size:40px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:6px 0}
-.d-w{background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:12px;font-size:12.5px;line-height:1.5}
+.sec{max-width:1040px;margin:0 auto;padding:28px 18px}
+.sec-hd{text-align:center;margin-bottom:22px}
+.sec-hd h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.025em;margin:0 0 6px}
+.sec-hd p{color:var(--mut);margin:0;font-size:14.5px}
 
-/* Sections */
-section{padding:72px 0}
-.rv{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s cubic-bezier(.32,.72,0,1)}
-.rv.show{opacity:1;transform:none}
-.shd{text-align:center;max-width:600px;margin:0 auto 40px}
-.shd h2{font-size:clamp(26px,4.5vw,38px);font-weight:700;letter-spacing:-.03em;margin:0}
-.shd p{color:var(--mut);margin:10px 0 0}
-.grid{display:grid;gap:14px}
-@media(min-width:740px){.grid{grid-template-columns:repeat(3,1fr)}}
-.card{background:var(--sf);border-radius:22px;padding:22px;border:1px solid var(--sep);box-shadow:var(--sh)}
-.ic{width:40px;height:40px;border-radius:12px;background:rgba(0,122,255,.12);color:var(--blue);display:grid;place-items:center;margin-bottom:14px}
-.card h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
-.card p{margin:0;color:var(--mut);font-size:14.5px}
+.bva{display:grid;gap:14px}
+@media(min-width:760px){.bva{grid-template-columns:1fr 1fr}}
+.bcard{background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.bcard.after{border-color:rgba(0,122,255,.35);background:linear-gradient(180deg,rgba(0,122,255,.04),var(--sf))}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:12px}
+.tag.old{background:rgba(255,59,48,.13);color:var(--red)}
+.tag.new{background:rgba(52,199,89,.15);color:var(--green)}
+.bcard h3{margin:0 0 12px;font-size:19px}
+.bcard ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:14.5px}
+.bcard li{display:flex;gap:8px;align-items:flex-start}
+.bcard.before li::before{content:"✕";color:var(--red);font-weight:700}
+.bcard.after li::before{content:"✓";color:var(--green);font-weight:700}
 
-/* FAQ */
-.faq{max-width:700px;margin:0 auto;background:var(--sf);border-radius:20px;border:1px solid var(--sep);overflow:hidden}
-.faq details{border-bottom:1px solid var(--sep);padding:16px 20px}
-.faq details:last-child{border:0}
-.faq summary{cursor:pointer;font-weight:600;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.faq summary::after{content:'+';font-size:20px;color:var(--blue);font-weight:400}
-.faq details[open] summary::after{content:'−'}
-.faq p{margin:8px 0 0;color:var(--mut);font-size:14.5px}
+.roi{background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:24px;box-shadow:var(--sh);max-width:760px;margin:0 auto}
+.sl-row{margin-bottom:18px}
+.sl-top{display:flex;justify-content:space-between;font-weight:600;font-size:14.5px;margin-bottom:8px}
+.sl-top span:last-child{color:var(--blue);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+.roi-out{display:grid;gap:10px;margin-top:16px}
+@media(min-width:640px){.roi-out{grid-template-columns:repeat(3,1fr)}}
+.rbox{background:var(--bg);border-radius:16px;padding:15px;text-align:center}
+.rbox small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.rbox b{display:block;font-size:24px;letter-spacing:-.02em;margin-top:4px;color:var(--green)}
+.rbox.hi{background:var(--blue);color:#fff}
+.rbox.hi small{color:rgba(255,255,255,.85)}
+.rbox.hi b{color:#fff}
 
-/* Auth */
-.auth-bg{background:var(--sf);border-top:1px solid var(--sep);border-bottom:1px solid var(--sep)}
-.ag{display:grid;gap:40px;align-items:center}
-@media(min-width:860px){.ag{grid-template-columns:1fr 1fr}}
-.abox{background:var(--bg);border:1px solid var(--sep);border-radius:26px;padding:24px}
-.fld{position:relative;margin:8px 0}
-.fld input{
-  width:100%;padding:13px 15px;border:1px solid var(--sep);border-radius:13px;
-  background:var(--sf);color:var(--tx);font:15px inherit;outline:none;
-}
-.fld input:focus{border-color:var(--blue)}
-.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
-.go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:13px;background:var(--blue);color:#fff;font:600 16px inherit;cursor:pointer}
-.go:disabled{opacity:.6}
-#msg{margin:10px 0 0;font-size:13.5px;font-weight:600;color:var(--red);min-height:18px}
-#open{display:none;margin-top:10px;padding:12px;border-radius:12px;background:rgba(52,199,89,.15);color:var(--green);font-weight:600;text-align:center}
-footer{padding:36px 20px;text-align:center;color:var(--mut);font-size:13.5px}
-.wa-fab{position:fixed;right:18px;bottom:18px;z-index:35;background:var(--green);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600;font-size:13.5px;box-shadow:0 8px 24px rgba(52,199,89,.35)}
+.fgrid{display:grid;gap:12px}
+@media(min-width:720px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.fcard{background:var(--sf);border:1px solid var(--sep);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.fcard h3{margin:0 0 6px;font-size:16.5px}
+.fcard p{margin:0;font-size:13.8px;color:var(--mut)}
+
+footer{border-top:1px solid var(--sep);padding:24px 18px;text-align:center;color:var(--mut);font-size:13px;margin-top:32px}
+footer a{margin:0 10px;color:var(--tx);font-weight:500}
+
 .auth-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
 .auth-ov.s{display:flex;animation:fadeIn .2s ease}
-.auth-ov .abox{width:100%;max-width:410px;box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;animation:popIn .26s cubic-bezier(.32,.72,0,1)}
-.close-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:var(--sf2);color:var(--tx);font-size:18px;cursor:pointer;display:grid;place-items:center}
-@keyframes fadeIn{from{opacity:0}}@keyframes popIn{from{transform:scale(.94) translateY(16px);opacity:0}}
+.abox{width:100%;max-width:410px;background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;animation:popIn .25s var(--sp)}
+.close-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:var(--sf2);font-size:18px;display:grid;place-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);padding:3px;border-radius:11px;margin-bottom:14px}
+.seg button{border:0;background:none;padding:8px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--mut)}
+.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.fld{position:relative;margin-bottom:10px}
+.fld input{width:100%;padding:12px 14px;border:1px solid var(--sep);border-radius:12px;background:var(--bg);outline:none}
+.fld input:focus{border-color:var(--blue)}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);font-size:12.5px;font-weight:600;padding:4px 6px}
+.go{width:100%;margin-top:6px;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+@keyframes fadeIn{from{opacity:0}}@keyframes popIn{from{transform:scale(.94) translateY(14px);opacity:0}}
 </style>
 </head>
 <body>
-<div class="nav-bar">
-  <div class="w">
-    <nav class="nav">
-      <a class="brand" href="#"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg>Party Room Diary</a>
-      <span class="sp"></span>
-      <div class="nlinks">
-        <a href="#features">Features</a>
-        <a href="#faq">FAQ</a>
-      </div>
-      <button type="button" class="btn sm sec" id="topLoginBtn">Login</button>
-      <button type="button" class="btn sm" id="topDemoBtn">Free Demo</button>
-    </nav>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><span>Party Room Diary</span></a>
+    <div class="nlinks">
+      <a href="#bva">Before vs After</a>
+      <a href="#roi">Munafa Calculator</a>
+      <a href="#feats">Features</a>
+    </div>
+    <button type="button" class="btn" id="topLoginBtn">Login</button>
+    <button type="button" class="btn pri" id="topStartBtn">Start Now</button>
   </div>
-</div>
+</nav>
 
 <header class="hero">
-  <div class="w">
-    <div class="hg">
-      <div>
-        <div class="eyebrow"><i></i>Built for Party Rooms &amp; Celebration Cafes</div>
-        <h1>Booking register chhodo, clean digital diary chalao.</h1>
-        <p class="lead">Voice se 15-second booking, automatic free slot suggestion, live party timer, Cash vs UPI hisaab aur 1-tap WhatsApp Cake &amp; Samaan list.</p>
-        <div class="cta-row">
-          <a class="btn" href="#join">10 Din Free Shuru Karo</a>
-          <a class="btn sec" href="#features">Features Dekho</a>
-        </div>
-        <div class="trust">
-          <span>No Credit Card</span><span>·</span><span>Cloud Synced</span><span>·</span><span>Mobile &amp; TV Ready</span>
-        </div>
-      </div>
-
-      <div class="phone">
-        <div class="p-hd"><b>Party Palace</b><span style="font-size:11px;font-weight:600;color:var(--blue)">LIVE PREVIEW</span></div>
-        <div class="seg" id="demoTabs">
-          <button class="on" data-d="slots">Slots</button>
-          <button data-d="timer">Timer</button>
-          <button data-d="samaan">Samaan</button>
-        </div>
-        <div class="p-body" id="demoBody"></div>
-      </div>
-    </div>
+  <div class="pill">Cafe &amp; Party Room Operating System</div>
+  <h1>Register Chhodo, <span>Party Bookings</span> Badhao.</h1>
+  <p>Private rooms, decoration packages, live slot timeline, UPI/Cash hisaab, WhatsApp billing aur online booking requests — sab ek hi clean iOS-style app me.</p>
+  <div class="hero-cta">
+    <button type="button" class="btn pri" id="heroStartBtn">Cafe Account Kholo</button>
+    <a class="btn" href="#roi">Munafa Calculate Karo</a>
   </div>
 </header>
 
-<section id="features">
-  <div class="w">
-    <div class="shd rv">
-      <h2>Har cheez jo ek party cafe ko roz chahiye.</h2>
-      <p>Clean Apple-style interface — zero clutter, super fast workflow.</p>
+<section class="sec" id="bva">
+  <div class="sec-hd">
+    <h2>Before vs. After</h2>
+    <p>Purani register diary aur smart Party Room Diary me farq dekhiye</p>
+  </div>
+  <div class="bva">
+    <div class="bcard before">
+      <span class="tag old">BEFORE · Register &amp; Calls</span>
+      <h3>Roz Ki Purani Dikkat</h3>
+      <ul>
+        <li>Same slot par double booking ya confusion ka dar</li>
+        <li>WhatsApp chats me advance, baaki paisa aur date kho jana</li>
+        <li>Har inquiry par baar-baar rate aur slot samjhana</li>
+        <li>Party khatam hone par billing aur baaki payment bhool jana</li>
+        <li>Mahine ke end me asli profit aur kharch ka hisaab na milna</li>
+      </ul>
     </div>
-    <div class="grid">
-      <div class="card rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Auto Clash &amp; Free Slot</h3><p>Safai gap ke saath double booking block hoti hai aur agla khali slot 1 tap me suggest hota hai.</p></div>
-      <div class="card rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/></svg></div><h3>Daily Cake &amp; Samaan List</h3><p>Aaj kitne cake laane hain, unpar kya naam likhwana hai — 1 tap me Owner ke WhatsApp par.</p></div>
-      <div class="card rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><h3>1-Tap Staff Mode</h3><p>Staff sirf bookings, leads aur timer chala payega. Munafa, kharche aur settings PIN se lock.</p></div>
-      <div class="card rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><h3>Cash vs UPI + Fix Kharche</h3><p>Cash galla aur UPI bank alag tally hota hai. Rent aur salary har mahine apne aap judte hain.</p></div>
-      <div class="card rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><h3>Receipt, Invite &amp; Catalogue</h3><p>Apne logo aur UPI QR ke saath PDF Receipt, 4-theme Invite Card aur Catalogue 1 tap me share karo.</p></div>
-      <div class="card rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><h3>VIP History &amp; Growth</h3><p>Repeat customers par VIP badge, saalgirah reminders, festival offers aur full Excel export.</p></div>
+    <div class="bcard after">
+      <span class="tag new">AFTER · Party Room Diary</span>
+      <h3>Smart &amp; Tension-Free System</h3>
+      <ul>
+        <li>Visual slot timeline se ek nazar me free aur booked slots</li>
+        <li>Advance, Cash/UPI aur Baaki payment ka crystal-clear hisaab</li>
+        <li>Public booking link par live slots, photos aur price estimator</li>
+        <li>1-tap WhatsApp confirm, reminder, review aur PDF receipt</li>
+        <li>Daily, monthly profit, expense aur top packages ki live report</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section id="faq" style="padding-top:10px">
-  <div class="w">
-    <div class="shd rv"><h2>Frequently Asked Questions</h2></div>
-    <div class="faq rv">
-      <details open><summary>Kya mera data safe rahega aur dusre cafe nahi dekh sakte?</summary><p>Haan, har cafe ka data Supabase cloud me alag database security (RLS) ke saath lock rehta hai. Phone badalne par bhi login karte hi sab wapas mil jata hai.</p></details>
-      <details><summary>Kya staff ko phone dene par wo mera munafa dekh lega?</summary><p>Nahi. 1-Tap Staff Mode ON karte hi Hisaab, Growth aur Settings PIN se lock ho jate hain.</p></details>
-      <details><summary>Kya WhatsApp msg bhejne ka alag charge lagta hai?</summary><p>Bilkul nahi. Saare messages seedha aapke apne WhatsApp se 100% free jate hain.</p></details>
-      <details><summary>10 din demo ke baad kya hoga?</summary><p>Demo khatam hone par bhi aapka data surakshit rehta hai. Aap WhatsApp par baat karke plan turant chalu karwa sakte hain.</p></details>
+<section class="sec" id="roi">
+  <div class="sec-hd">
+    <h2>ROI / Munafa Calculator</h2>
+    <p>Apne cafe ke hisaab se slider badal kar dekhein mahine me kitna extra munafa ban sakta hai</p>
+  </div>
+  <div class="roi">
+    <div class="sl-row">
+      <div class="sl-top"><span>Mahine me lagbhag parties</span><span id="vParties">35 parties</span></div>
+      <input type="range" id="sParties" min="10" max="150" step="5" value="35">
+    </div>
+    <div class="sl-row">
+      <div class="sl-top"><span>Average 1 party booking value</span><span id="vAvg">₹2,500</span></div>
+      <input type="range" id="sAvg" min="1000" max="10000" step="250" value="2500">
+    </div>
+    <div class="sl-row">
+      <div class="sl-top"><span>Missed / repeat recovery boost</span><span id="vBoost">15%</span></div>
+      <input type="range" id="sBoost" min="5" max="40" step="5" value="15">
+    </div>
+    <div class="roi-out">
+      <div class="rbox"><small>Current Monthly Revenue</small><b id="oCur" style="color:var(--tx)">₹87,500</b></div>
+      <div class="rbox"><small>Extra Monthly Gain</small><b id="oExtra">+₹13,125</b></div>
+      <div class="rbox hi"><small>Saal Ka Extra Munafa</small><b id="oYear">+₹1,57,500</b></div>
     </div>
   </div>
 </section>
 
-<section class="auth-bg" id="join">
-  <div class="w ag">
-    <div class="rv">
-      <h2 style="font-size:clamp(28px,4.5vw,40px);letter-spacing:-.03em;margin:0">2 minute me apna cafe online le aao.</h2>
-      <p style="color:var(--mut);margin:12px 0 0;max-width:420px">Naya account banao aur turant 10 din ka full-access demo chalao. Koi hidden charges nahi.</p>
-    </div>
-    <div class="abox rv">
-      <div class="seg" style="grid-template-columns:1fr 1fr">
-        <button id="t1" class="on">Naya Register</button>
-        <button id="t2">Login</button>
-      </div>
-      <div id="reg">
-        <div class="fld"><input id="cn" placeholder="Cafe ka naam (jaise: Party Palace)"></div>
-        <div class="fld"><input id="ph" type="tel" placeholder="WhatsApp number"></div>
-      </div>
-      <div class="fld"><input id="em" type="email" placeholder="Email address"></div>
-      <div class="fld">
-        <input id="pw" type="password" placeholder="Password (6+ characters)">
-        <button type="button" class="eye" id="eyeBtn">Show</button>
-      </div>
-      <button class="go" id="go">10 Din Free Shuru Karo</button>
-      <p id="msg" role="alert"></p>
-      <a id="open" href="app.html">Aap pehle se login hain — App Kholo →</a>
-      <small style="display:block;margin-top:12px;color:var(--mut);font-size:12px">Register karke aap <a href="privacy.html" style="color:var(--blue);font-weight:600">Privacy Policy</a> se sehmat hote hain.</small>
-    </div>
+<section class="sec" id="feats">
+  <div class="sec-hd">
+    <h2>Sab Zaroori Tools Ek Saath</h2>
+    <p>Counter, staff aur owner — teeno ke liye seamless workflow</p>
+  </div>
+  <div class="fgrid">
+    <div class="fcard"><h3>Live Slot &amp; Party Timer</h3><p>Har room ka timeline, safai gap warning aur room me chal rahi party ka live countdown timer.</p></div>
+    <div class="fcard"><h3>Public Booking Link</h3><p>Client khud package photo, details aur live price estimator dekh kar booking request bhej sakta hai.</p></div>
+    <div class="fcard"><h3>Instant Apple Alerts</h3><p>Naya online booking request aate hi app me top notification banner aur sound ke saath alert.</p></div>
+    <div class="fcard"><h3>UPI QR &amp; PDF Receipt</h3><p>Cafe logo, UPI QR code, advance aur balance ke saath clean PDF bill aur invite card.</p></div>
+    <div class="fcard"><h3>Cash vs. UPI Hisaab</h3><p>Roz ka cash/UPI collection, kharch aur recurring bills ka accurate breakdown.</p></div>
+    <div class="fcard"><h3>Owner vs. Staff Mode</h3><p>PIN se owner settings lock karein aur staff ko sirf daily counter operations dein.</p></div>
   </div>
 </section>
+
+<footer>
+  <div>Party Room Diary</div>
+  <div style="margin-top:8px"><a href="privacy.html">Privacy</a><a href="book.html">Public Slot View</a></div>
+</footer>
 
 <div class="auth-ov" id="authOv">
   <div class="abox">
     <button type="button" class="close-x" id="authClose" aria-label="Close">×</button>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><b style="font-size:17px">Party Room Diary</b><br><small style="color:var(--mut)">Instant Login / 10-Day Free Demo</small></div></div>
-    <div class="seg" style="grid-template-columns:1fr 1fr">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><b style="font-size:17px">Party Room Diary</b><br><small style="color:var(--mut)">Login ya Naya Cafe Account</small></div></div>
+    <div class="seg">
       <button id="mt2" class="on">Login</button>
       <button id="mt1">Naya Register</button>
     </div>
@@ -265,33 +235,30 @@ footer{padding:36px 20px;text-align:center;color:var(--mut);font-size:13.5px}
     <a id="mopen" href="app.html" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:rgba(52,199,89,.15);color:var(--green);font-weight:600;text-align:center">Aap pehle se login hain — App Kholo →</a>
   </div>
 </div>
-<footer>Party Room Diary · <a href="privacy.html" style="color:var(--blue)">Privacy Policy</a></footer>
-<a class="wa-fab" id="waHelp" href="#join" target="_blank" rel="noopener">WhatsApp Help</a>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-var DEMOS={
-  slots:'<div class="dc"><h4><span>Rohan Sharma</span><span style="color:var(--blue)">5:00 PM</span></h4><p>Room 1 · Birthday · ₹3,500</p><span class="pill">₹1,500 UPI Mila</span></div><div class="dc"><h4><span>Neha Verma</span><span style="color:var(--blue)">7:30 PM</span></h4><p>Room 2 · Anniversary · ₹4,500</p><span class="pill wn">Baaki ₹2,500</span></div><div style="font-size:12px;font-weight:600;color:var(--blue);padding:4px 2px">Next Free Slot: Room 1 · 7:30 PM</div>',
-  timer:'<div class="d-t"><small style="color:var(--mut);font-weight:600">ROOM 1 · LIVE PARTY</small><b id="dClk">01:42:18</b><small style="color:var(--mut)">Ends at 7:00 PM · TV Ready</small></div>',
-  samaan:'<div class="d-w"><b>Samaan &amp; Cake List — Aaj</b><br><br><b>1) 5:00 PM · Room 1 (Rohan)</b><br>Package: Balloon Theme<br>Note: 1kg Chocolate cake, "Happy Bday Riya"<br><br><b>2) 7:30 PM · Room 2 (Neha)</b><br>Note: Red Velvet 500g, extra candles</div>'
-};
-function setDemo(k){document.getElementById('demoBody').innerHTML=DEMOS[k];document.querySelectorAll('#demoTabs button').forEach(function(b){b.classList.toggle('on',b.dataset.d===k)})}
-document.getElementById('demoTabs').onclick=function(e){var b=e.target.closest('button');if(b)setDemo(b.dataset.d)};
-setDemo('slots');
-var sec=6138;setInterval(function(){var el=document.getElementById('dClk');if(!el)return;sec=Math.max(0,sec-1);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;el.textContent='0'+h+':'+('0'+m).slice(-2)+':'+('0'+s).slice(-2)},1000);
+var $=function(id){return document.getElementById(id)};
+function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function calcROI(){
+  var p=+$('sParties').value,a=+$('sAvg').value,b=+$('sBoost').value;
+  $('vParties').textContent=p+' parties';
+  $('vAvg').textContent=fmt(a);
+  $('vBoost').textContent=b+'%';
+  var cur=p*a,ex=cur*(b/100);
+  $('oCur').textContent=fmt(cur);
+  $('oExtra').textContent='+'+fmt(ex);
+  $('oYear').textContent='+'+fmt(ex*12);
+}
+$('sParties').oninput=calcROI;$('sAvg').oninput=calcROI;$('sBoost').oninput=calcROI;calcROI();
 
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('show')})},{threshold:.12});
-document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
-if(typeof CFG!=='undefined'&&CFG.wa)document.getElementById('waHelp').href='https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('Namaste! Party Room Diary ke baare me jaankari chahiye.');
-
-var sb=supabase.createClient(CFG.url,CFG.key),mode='r',$=function(i){return document.getElementById(i)};
-function setMode(m){mode=m;$('t1').className=m==='r'?'on':'';$('t2').className=m==='l'?'on':'';$('reg').style.display=m==='r'?'block':'none';$('go').textContent=m==='r'?'10 Din Free Shuru Karo':'Login Karo';$('msg').textContent=''}
-$('t1').onclick=function(){setMode('r')};$('t2').onclick=function(){setMode('l')};var mmode='l';
-function setMMode(m){mmode=m;$('mt1').className=m==='r'?'on':'';$('mt2').className=m==='l'?'on':'';$('mreg').style.display=m==='r'?'block':'none';$('mgo').textContent=m==='r'?'10 Din Free Shuru Karo':'Login Karo';$('mmsg').textContent=''}
+var sb=supabase.createClient(CFG.url,CFG.key),mmode='l';
+function setMMode(m){mmode=m;$('mt1').className=m==='r'?'on':'';$('mt2').className=m==='l'?'on':'';$('mreg').style.display=m==='r'?'block':'none';$('mgo').textContent=m==='r'?'Account Banao':'Login Karo';$('mmsg').textContent=''}
 function openAuth(m){setMMode(m);$('authOv').className='auth-ov s';setTimeout(function(){(m==='r'?$('mcn'):$('mem')).focus()},80)}
 $('topLoginBtn').onclick=function(){openAuth('l')};
-$('topDemoBtn').onclick=function(){openAuth('r')};
+$('topStartBtn').onclick=function(){openAuth('r')};
+$('heroStartBtn').onclick=function(){openAuth('r')};
 $('authClose').onclick=function(){$('authOv').className='auth-ov'};
 $('authOv').onclick=function(e){if(e.target.id==='authOv')$('authOv').className='auth-ov'};
 $('mt1').onclick=function(){setMMode('r')};$('mt2').onclick=function(){setMMode('l')};
@@ -314,27 +281,6 @@ $('mgo').onclick=async function(){
   }catch(err){m.textContent='Network error, dobara try karo';b.disabled=false;setMMode(mmode)}
 };
 $('mpw').onkeydown=function(e){if(e.key==='Enter')$('mgo').click()};
-$('eyeBtn').onclick=function(){var p=$('pw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};
-sb.auth.getSession().then(function(r){if(r.data.session)$('open').style.display='block'});
-$('go').onclick=async function(){
-  var e=$('em').value.trim(),p=$('pw').value,m=$('msg'),b=$('go');m.textContent='';
-  if(!e||p.length<6){m.textContent='Email aur 6+ akshar ka password likho';return}
-  b.disabled=true;b.textContent='Please wait…';
-  try{
-    var r;
-    if(mode==='r'){
-      if(!$('cn').value.trim()){m.textContent='Cafe ka naam likho';b.disabled=false;setMode('r');return}
-      r=await sb.auth.signUp({email:e,password:p,options:{data:{cafe_name:$('cn').value.trim(),phone:$('ph').value.trim()}}});
-      if(!r.error&&!r.data.session){m.style.color='var(--green)';m.textContent='Email par aaye link se verify karo, phir Login karo.';b.disabled=false;setMode('l');return}
-    }else r=await sb.auth.signInWithPassword({email:e,password:p});
-    if(r.error){m.style.color='var(--red)';m.textContent=r.error.message;b.disabled=false;setMode(mode);return}
-    var a=mode==='l'?await sb.rpc('admin_list'):{error:1};
-    location.href=a.error?'app.html':'admin.html';
-  }catch(err){m.textContent='Network error, dobara try karo';b.disabled=false;setMode(mode)}
-};
-$('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
-setMode('r');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
 </html>
