@@ -269,7 +269,7 @@ nav button.on{color:var(--blue)}
 <div id="wizOv"><div class="wiz-in" id="wizIn"></div></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div id="undo"><span>Hata diya</span><button id="undoBtn">Undo</button></div>
-<div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t" id="niX" title="Dismiss">✕</span></div>
+<div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t">now</span></div>
 <div id="toast"></div>
 
 <script src="config.js"></script>
@@ -356,6 +356,31 @@ function rcol(id){var idx=(S.rooms||[]).findIndex(function(r){return r.id===id})
 function pkg(id){return (S.packages||[]).find(function(p){return p.id===id})||null}
 function find(id){return (S.bookings||[]).find(function(b){return b.id===id})}
 function fin(b){return b.fin!==undefined?b.fin:(b.status==='done'?Math.max(0,b.total-(b.adv||0)):0)}
+
+function whOpen(){return (typeof S.openM==='number'&&!isNaN(S.openM))?S.openM:600}
+function whClose(){
+  var op=whOpen();
+  var cl=(typeof S.closeM==='number'&&!isNaN(S.closeM))?S.closeM:1380;
+  if(cl<=op)cl+=1440;
+  return cl;
+}
+function fmtClockVal(m){
+  m=((m%1440)+1440)%1440;
+  var h=Math.floor(m/60),mi=m%60;
+  return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;
+}
+function parseClockVal(v){
+  if(!v||v.indexOf(':')<0)return null;
+  var p=v.split(':'),h=+p[0],mi=+p[1];
+  if(isNaN(h)||isNaN(mi)||h<0||h>23||mi<0||mi>59)return null;
+  return h*60+mi;
+}
+function isWithinHours(st,du){
+  var op=whOpen(),cl=whClose();
+  var s=st<op&&st+1440<=cl?st+1440:st;
+  return s>=op&&(s+du)<=cl;
+}
+
 function gp(){return +S.gap||0}
 function rfp(){return S.refund===undefined?50:S.refund}
 function recd(b){return b.status==='cancelled'?Math.max(0,(b.adv||0)-(b.ref===undefined?Math.round((b.adv||0)*rfp()/100):b.ref)):(b.adv||0)+fin(b)}
@@ -716,10 +741,7 @@ function checkSlotUI(){
     box.innerHTML='<div class="stbox wn">Back-to-back ('+esc(gcl.name)+' '+fr(gcl.start)+'–'+fr(gcl.start+gcl.dur)+'): Safai gap kam hai, par aap save kar sakte ho.</div>';
     return;
   }
-  if(!isWithinHours(st,du)){
-    box.innerHTML='<div class="stbox wn">Outside working hours ('+fr(whOpen())+' – '+fr(whClose())+') — aap chahein to save kar sakte ho.</div>';
-    return;
-  }
+  if(!isWithinHours(st,du)){box.innerHTML='<div class="stbox wn">Outside working hours ('+fr(whOpen())+' – '+fr(whClose())+') — aap chahein to save kar sakte ho.</div>';return}
   box.innerHTML='<div class="stbox ok">'+fr(st)+' – '+fr(st+du)+' Available</div>';
 }
 function custHint(){
@@ -1279,66 +1301,44 @@ function renderWiz(){
 var savedTheme=localStorage.getItem('pr_theme');if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
 
 async function boot(){
-  var appEl=document.getElementById('app'),bootDone=false;
-  var wd=setTimeout(function(){
-    if(bootDone||!appEl)return;
-    appEl.innerHTML='<div class="card empty"><h2>Load Timeout</h2><p>Network ya Supabase response me der ho rahi hai.</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="if(window.sb)sb.auth.signOut().then(function(){location.href=\'index.html\'});else location.href=\'index.html\'">Logout</button></div>';
-  },8000);
-  try{
-    if(typeof CFG==='undefined'||typeof supabase==='undefined'){
-      document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
-      try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
-      if(!S||!S.rooms)S=emptyState('My Cafe');
-      bootDone=true;clearTimeout(wd);ensure();render();return;
-    }
-    sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
-    var sessRes=await sb.auth.getSession();
-    var s=sessRes&&sessRes.data&&sessRes.data.session;
-    if(!s){location.href='index.html';return}
-    UID=s.user.id;
-    var cRes=await sb.from('cafes').select('*').eq('id',UID).maybeSingle();
-    if(cRes.error){
-      appEl.innerHTML='<div class="card empty"><h2>Connection Issue</h2><p>Cafe profile load nahi ho paya: '+esc(cRes.error.message)+'</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="sb.auth.signOut().then(function(){location.href='index.html'})">Logout</button></div>';
-      return;
-    }
-    var c=cRes.data;
-    if(!c){
-      appEl.innerHTML='<div class="card empty"><h2>Profile Not Found</h2><p>Is account ke liye cafe record nahi mila.</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="sb.auth.signOut().then(function(){location.href='index.html'})">Logout</button></div>';
-      return;
-    }
-    var left=Math.ceil((new Date(c.paid_until||c.trial_ends)-new Date())/864e5);
-    document.getElementById('trial').innerHTML='<span>'+(c.status==='active'?'Plan Active: ':'Free Demo: ')+Math.max(left,0)+' days left</span><button data-a="logout">Logout</button>';
-    var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
-    if(!ok){
-      appEl.innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
-      document.getElementById('nav').style.display='none';return;
-    }
-    var dRes=await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle();
-    var d=dRes&&dRes.data;
-    if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
-    ensure();render();
-    if(!S.setupDone&&S.bookings.length===0)openWiz(1);
-    loadRequests(false);
-    try{
-      sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
-        var nr=payload.new;if(!nr||nr.status!=='pending')return;
-        if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
-        showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
-        if(tab==='today')render();
-      }).subscribe();
-    }catch(e){}
-    clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
-    sb.rpc('get_broadcast').then(function(r){
-      var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
-      if(!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
-      e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
-    }).catch(function(){});
-  }catch(err){
-    bootDone=true;clearTimeout(wd);
-    if(appEl){
-      appEl.innerHTML='<div class="card empty"><h2>Load Error</h2><p>'+esc(err&&err.message?err.message:'Data load karne me dikkat aayi.')+'</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="if(window.sb)sb.auth.signOut().then(function(){location.href='index.html'});else location.href='index.html'">Logout</button></div>';
-    }
+  if(typeof CFG==='undefined'||typeof supabase==='undefined'){
+    document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
+    try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
+    if(!S||!S.rooms)S=emptyState('My Cafe');
+    ensure();render();return;
   }
+  sb=supabase.createClient(CFG.url,CFG.key);
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){location.href='index.html';return}
+  UID=s.user.id;
+  var c=(await sb.from('cafes').select('*').eq('id',UID).single()).data;
+  if(!c){document.getElementById('app').innerHTML='<p class="empty">Account nahi mila. Dobara login karo.</p>';return}
+  var left=Math.ceil((new Date(c.paid_until||c.trial_ends)-new Date())/864e5);
+  document.getElementById('trial').innerHTML='<span>'+(c.status==='active'?'Plan Active: ':'Free Demo: ')+Math.max(left,0)+' days left</span><button data-a="logout">Logout</button>';
+  var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
+  if(!ok){
+    document.getElementById('app').innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
+    document.getElementById('nav').style.display='none';return;
+  }
+  var d=(await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle()).data;
+  if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
+  ensure();render();
+  if(!S.setupDone&&S.bookings.length===0)openWiz(1);
+  loadRequests(false);
+  try{
+    sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
+      var nr=payload.new;if(!nr||nr.status!=='pending')return;
+      if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
+      showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
+      if(tab==='today')render();
+    }).subscribe();
+  }catch(e){}
+  clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
+  sb.rpc('get_broadcast').then(function(r){
+    var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
+    if(!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
+    e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
+  }).catch(function(){});
 }
 boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
