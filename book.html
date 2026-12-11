@@ -126,6 +126,38 @@ function isBusy(d,rm,st,du){
   var gap=D.pub_gap?+(D.gap||0):0;
   return (D.busy||[]).some(function(b){return b.date===d&&b.room===rm&&st<b.start+b.dur+gap&&b.start<st+du+gap});
 }
+
+function detectPkgDur(p){
+  if(!p)return 0;
+  var txt=((p.desc||'')+' '+(p.name||'')).toLowerCase();
+  var mMin=txt.match(/(\d+)\s*(?:min|mins|minute|minutes)/);
+  if(mMin){var mv=+mMin[1];if(mv>=15&&mv<=480)return mv}
+  var mHr=txt.match(/(\d+(?:\.\d+)?)\s*(?:hr|hrs|hour|hours|h|ghanta|ghante)/);
+  if(mHr){var hv=parseFloat(mHr[1]);if(hv>=0.5&&hv<=8)return Math.round(hv*60)}
+  return 0;
+}
+function applyPkgDurationLock(){
+  var p=(D.packages||[]).find(function(x){return x.id===sel.pkg});
+  var fixed=detectPkgDur(p);
+  var durEl=document.getElementById('b_dur');
+  var hintEl=document.getElementById('durLockHint');
+  if(fixed>0){
+    sel.dur=fixed;
+    if(durEl){
+      if(!Array.prototype.some.call(durEl.options,function(o){return +o.value===fixed})){
+        var opt=document.createElement('option');opt.value=String(fixed);opt.textContent=(fixed/60)+' Hour'+(fixed===60?'':'s');
+        durEl.appendChild(opt);
+      }
+      durEl.value=String(fixed);
+      durEl.disabled=true;
+    }
+    if(hintEl)hintEl.textContent='Package fixed duration: '+(fixed/60)+' hr'+(fixed===60?'':'s');
+  }else{
+    if(durEl)durEl.disabled=false;
+    if(hintEl)hintEl.textContent='';
+  }
+}
+
 function calcTotal(){
   var p=(D.packages||[]).find(function(x){return x.id===sel.pkg}),tot=p?(+p.price||0):0;
   sel.addons.forEach(function(aid){var a=(D.addons||[]).find(function(x){return x.id===aid});if(a)tot+=(+a.price||0)});
@@ -173,7 +205,7 @@ function renderPage(){
     return '<div class="pkg'+(sel.pkg===p.id?' on':'')+'" data-p="'+p.id+'">'+(p.img?'<img src="'+p.img+'" alt="'+esc(p.name)+'">':'')+'<div class="pkg-b"><div class="pkg-top"><b>'+esc(p.name)+'</b><span>₹'+p.price+'</span></div>'+(p.desc?'<p class="pkg-d">'+esc(p.desc)+'</p>':'')+'</div></div>';
   }).join('')+'</div>'+(D.addons&&D.addons.length?'<label style="margin-top:14px">Add Extras (Optional)</label><div class="chips" id="addonList">'+D.addons.map(function(a){return '<button type="button" class="'+(sel.addons.indexOf(a.id)>=0?'on':'')+'" data-ad="'+a.id+'">+ '+esc(a.name)+' · ₹'+a.price+'</button>'}).join('')+'</div>':'')+'</div>':'';
 
-  var slotCard='<div class="card"><h2>2. Select Date, Room &amp; Time</h2><div class="g2"><div><label style="margin-top:0">Date</label><input id="b_date" type="date" min="'+sel.date+'" value="'+sel.date+'"></div><div><label style="margin-top:0">Duration</label><select id="b_dur"><option value="120" selected>2 Hours</option><option value="180">3 Hours</option><option value="240">4 Hours</option><option value="60">1 Hour</option></select></div></div>'+
+  var slotCard='<div class="card"><h2>2. Select Date, Room &amp; Time</h2><div class="g2"><div><label style="margin-top:0">Date</label><input id="b_date" type="date" min="'+sel.date+'" value="'+sel.date+'"></div><div><label style="margin-top:0">Duration</label><select id="b_dur"><option value="60">1 Hour</option><option value="120" selected>2 Hours</option><option value="180">3 Hours</option><option value="240">4 Hours</option></select><small id="durLockHint" style="display:block;color:var(--blue);font-weight:600;font-size:11.5px;margin-top:4px"></small></div></div>'+
     '<label>Room</label><div class="chips" id="roomList">'+(D.rooms||[]).map(function(r){return '<button type="button" class="'+(sel.room===r.id?'on':'')+'" data-r="'+r.id+'">'+esc(r.name)+'</button>'}).join('')+'</div>'+
     '<label>Available Slots</label><div class="slots" id="slotGrid"></div></div>';
 
@@ -183,10 +215,10 @@ function renderPage(){
 
   document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard;
   document.getElementById('estBar').style.display='block';
-  renderSlots();
+  applyPkgDurationLock();renderSlots();
 
   var pl=document.getElementById('pkgList');
-  if(pl)pl.onclick=function(e){var el=e.target.closest('[data-p]');if(!el)return;sel.pkg=el.dataset.p;pl.querySelectorAll('.pkg').forEach(function(x){x.classList.toggle('on',x.dataset.p===sel.pkg)});updateEstimator()};
+  if(pl)pl.onclick=function(e){var el=e.target.closest('[data-p]');if(!el)return;sel.pkg=el.dataset.p;pl.querySelectorAll('.pkg').forEach(function(x){x.classList.toggle('on',x.dataset.p===sel.pkg)});applyPkgDurationLock();renderSlots()};
   var al=document.getElementById('addonList');
   if(al)al.onclick=function(e){var el=e.target.closest('[data-ad]');if(!el)return;var id=el.dataset.ad,idx=sel.addons.indexOf(id);if(idx>=0)sel.addons.splice(idx,1);else sel.addons.push(id);el.classList.toggle('on',idx<0);updateEstimator()};
   document.getElementById('roomList').onclick=function(e){var el=e.target.closest('[data-r]');if(!el)return;sel.room=el.dataset.r;document.querySelectorAll('#roomList button').forEach(function(x){x.classList.toggle('on',x.dataset.r===sel.room)});renderSlots()};
@@ -198,6 +230,8 @@ function renderPage(){
 document.getElementById('subBtn').onclick=async function(){
   var nm=document.getElementById('b_name').value.trim(),ph=document.getElementById('b_phone').value.trim();
   if(!nm||ph.replace(/\D/g,'').length<10){toast('Apna naam aur 10-digit WhatsApp number likho');return}
+  var pCheck=(D.packages||[]).find(function(x){return x.id===sel.pkg}),fxDur=detectPkgDur(pCheck);
+  if(fxDur>0)sel.dur=fxDur;
   if(isBusy(sel.date,sel.room,sel.start,sel.dur)){toast('Ye slot booked hai, dusra time chuno');return}
   var btn=this;btn.disabled=true;btn.textContent='Sending…';
   var occ=document.getElementById('b_occ').value,gst=document.getElementById('b_guests').value.trim(),note=document.getElementById('b_note').value.trim();
