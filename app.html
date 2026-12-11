@@ -269,7 +269,7 @@ nav button.on{color:var(--blue)}
 <div id="wizOv"><div class="wiz-in" id="wizIn"></div></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div id="undo"><span>Hata diya</span><button id="undoBtn">Undo</button></div>
-<div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t">now</span></div>
+<div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t" id="niX" title="Dismiss">✕</span></div>
 <div id="toast"></div>
 
 <script src="config.js"></script>
@@ -644,8 +644,7 @@ function vSet(){
   var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button></div>';
   var R=S.rcp,C=S.cat;
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
-  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><div class="g2"><div><label style="margin-top:0">Opening Time</label><input id="s_open" type="time" value="'+fmtClockVal(whOpen())+'"></div><div><label style="margin-top:0">Closing Time</label><input id="s_close" type="time" value="'+fmtClockVal(whClose())+'"></div></div>
-<label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div></div>'+
+  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><div class="g2"><div><label style="margin-top:0">Opening Time</label><input id="s_open" type="time" value="'+fmtClockVal(whOpen())+'"></div><div><label style="margin-top:0">Closing Time</label><input id="s_close" type="time" value="'+fmtClockVal(whClose())+'"></div></div><label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div></div>'+
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
     '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
     '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
@@ -1280,44 +1279,66 @@ function renderWiz(){
 var savedTheme=localStorage.getItem('pr_theme');if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
 
 async function boot(){
-  if(typeof CFG==='undefined'||typeof supabase==='undefined'){
-    document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
-    try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
-    if(!S||!S.rooms)S=emptyState('My Cafe');
-    ensure();render();return;
-  }
-  sb=supabase.createClient(CFG.url,CFG.key);
-  var s=(await sb.auth.getSession()).data.session;
-  if(!s){location.href='index.html';return}
-  UID=s.user.id;
-  var c=(await sb.from('cafes').select('*').eq('id',UID).single()).data;
-  if(!c){document.getElementById('app').innerHTML='<p class="empty">Account nahi mila. Dobara login karo.</p>';return}
-  var left=Math.ceil((new Date(c.paid_until||c.trial_ends)-new Date())/864e5);
-  document.getElementById('trial').innerHTML='<span>'+(c.status==='active'?'Plan Active: ':'Free Demo: ')+Math.max(left,0)+' days left</span><button data-a="logout">Logout</button>';
-  var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
-  if(!ok){
-    document.getElementById('app').innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
-    document.getElementById('nav').style.display='none';return;
-  }
-  var d=(await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle()).data;
-  if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
-  ensure();render();
-  if(!S.setupDone&&S.bookings.length===0)openWiz(1);
-  loadRequests(false);
+  var appEl=document.getElementById('app'),bootDone=false;
+  var wd=setTimeout(function(){
+    if(bootDone||!appEl)return;
+    appEl.innerHTML='<div class="card empty"><h2>Load Timeout</h2><p>Network ya Supabase response me der ho rahi hai.</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="if(window.sb)sb.auth.signOut().then(function(){location.href=\'index.html\'});else location.href=\'index.html\'">Logout</button></div>';
+  },8000);
   try{
-    sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
-      var nr=payload.new;if(!nr||nr.status!=='pending')return;
-      if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
-      showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
-      if(tab==='today')render();
-    }).subscribe();
-  }catch(e){}
-  clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
-  sb.rpc('get_broadcast').then(function(r){
-    var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
-    if(!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
-    e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
-  }).catch(function(){});
+    if(typeof CFG==='undefined'||typeof supabase==='undefined'){
+      document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
+      try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
+      if(!S||!S.rooms)S=emptyState('My Cafe');
+      bootDone=true;clearTimeout(wd);ensure();render();return;
+    }
+    sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
+    var sessRes=await sb.auth.getSession();
+    var s=sessRes&&sessRes.data&&sessRes.data.session;
+    if(!s){location.href='index.html';return}
+    UID=s.user.id;
+    var cRes=await sb.from('cafes').select('*').eq('id',UID).maybeSingle();
+    if(cRes.error){
+      appEl.innerHTML='<div class="card empty"><h2>Connection Issue</h2><p>Cafe profile load nahi ho paya: '+esc(cRes.error.message)+'</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="sb.auth.signOut().then(function(){location.href='index.html'})">Logout</button></div>';
+      return;
+    }
+    var c=cRes.data;
+    if(!c){
+      appEl.innerHTML='<div class="card empty"><h2>Profile Not Found</h2><p>Is account ke liye cafe record nahi mila.</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="sb.auth.signOut().then(function(){location.href='index.html'})">Logout</button></div>';
+      return;
+    }
+    var left=Math.ceil((new Date(c.paid_until||c.trial_ends)-new Date())/864e5);
+    document.getElementById('trial').innerHTML='<span>'+(c.status==='active'?'Plan Active: ':'Free Demo: ')+Math.max(left,0)+' days left</span><button data-a="logout">Logout</button>';
+    var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
+    if(!ok){
+      appEl.innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
+      document.getElementById('nav').style.display='none';return;
+    }
+    var dRes=await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle();
+    var d=dRes&&dRes.data;
+    if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
+    ensure();render();
+    if(!S.setupDone&&S.bookings.length===0)openWiz(1);
+    loadRequests(false);
+    try{
+      sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
+        var nr=payload.new;if(!nr||nr.status!=='pending')return;
+        if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
+        showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
+        if(tab==='today')render();
+      }).subscribe();
+    }catch(e){}
+    clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
+    sb.rpc('get_broadcast').then(function(r){
+      var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
+      if(!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
+      e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
+    }).catch(function(){});
+  }catch(err){
+    bootDone=true;clearTimeout(wd);
+    if(appEl){
+      appEl.innerHTML='<div class="card empty"><h2>Load Error</h2><p>'+esc(err&&err.message?err.message:'Data load karne me dikkat aayi.')+'</p><button class="pri" onclick="location.reload()">Retry</button> <button onclick="if(window.sb)sb.auth.signOut().then(function(){location.href='index.html'});else location.href='index.html'">Logout</button></div>';
+    }
+  }
 }
 boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
