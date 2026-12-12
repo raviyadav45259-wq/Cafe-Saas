@@ -303,6 +303,14 @@ body.search-focus-mode .biz-sec{
 .mini-body{padding:14px;flex:1;display:flex;flex-direction:column}
 .mini-body h3{margin:0 0 4px;font-size:17.5px;font-weight:800}
 
+
+.area-fallback-note{
+  background:var(--wnbg);color:var(--wn);border:1px solid rgba(217,119,6,.32);
+  border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:700;
+  display:none;
+}
+.area-fallback-note.show{display:block}
+
 </style>
 </head>
 <body>
@@ -470,6 +478,7 @@ body.search-focus-mode .biz-sec{
       </div>
     </div>
 
+    <div class="area-fallback-note" id="areaFallbackNote"></div>
     <div class="deck-cmp-bar" id="deckCmpBar">
       <span id="deckCmpTxt" style="font-size:13px;font-weight:700">2–4 cafes par Cmp tick karke compare karein</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -963,13 +972,18 @@ body.search-focus-mode .biz-sec{
 
     if(!activeArea){
       DECK=sortList(base.slice()).map(function(c){return {cafe:c,isNearby:false}});
+      var nf=document.getElementById('areaFallbackNote');if(nf){nf.classList.remove('show');nf.textContent='';}
       document.getElementById('deckHeading').textContent='All Venues · '+fmtDateLabel(selDate);
       document.getElementById('deckSub').textContent='Swipe right/left ya Next/Prev se dekhein';
     }else{
-      var exact=[],nearby=[];
+      var exact=[],nearby=[],other=[];
+      var lowAct=String(activeArea).toLowerCase();
       base.forEach(function(c){
+        var ca=String(c.area||'').toLowerCase();
         var rk=getAreaRank(c.area,activeArea);
-        if(rk===0)exact.push(c);else if(rk<=4)nearby.push({cafe:c,rank:rk});
+        if(ca===lowAct||rk===0)exact.push(c);
+        else if(rk<=4)nearby.push({cafe:c,rank:rk});
+        else other.push(c);
       });
       sortList(exact);
       nearby.sort(function(a,b){
@@ -977,10 +991,24 @@ body.search-focus-mode .biz-sec{
         if(srt==='high')return (+b.cafe.min_price||0)-(+a.cafe.min_price||0);
         return a.rank-b.rank;
       });
+      sortList(other);
       var nearAreas=(NEARBY_SURAT[activeArea]||[]).slice(0,4);
-      DECK=exact.map(function(c){return {cafe:c,isNearby:false}}).concat(nearby.map(function(x){return {cafe:x.cafe,isNearby:true}}));
-      document.getElementById('deckHeading').textContent=activeArea+' + Nearby ('+nearAreas.slice(0,4).join(', ')+')';
-      document.getElementById('deckSub').textContent='Pehle '+activeArea+', phir nazdeeki areas ke suggestions';
+      var combined=exact.map(function(c){return {cafe:c,isNearby:false}})
+        .concat(nearby.map(function(x){return {cafe:x.cafe,isNearby:true}}))
+        .concat(other.map(function(c){return {cafe:c,isNearby:true}}));
+      DECK=combined;
+      var noteEl=document.getElementById('areaFallbackNote');
+      if(exact.length===0&&combined.length>0){
+        noteEl.classList.add('show');
+        noteEl.textContent=activeArea+' me abhi koi cafe listed nahi hai — doosre area ke available cafes neeche dikhaye ja rahe hain:';
+        document.getElementById('deckHeading').textContent=activeArea+' me koi nahi · Other Areas Available';
+        document.getElementById('deckSub').textContent='Aap doosre area ke cafes swipe/scroll karke dekh sakte hain';
+      }else{
+        noteEl.classList.remove('show');
+        noteEl.textContent='';
+        document.getElementById('deckHeading').textContent=activeArea+(nearAreas.length?' + Nearby ('+nearAreas.join(', ')+')':'');
+        document.getElementById('deckSub').textContent='Pehle '+activeArea+', phir nazdeeki areas ke suggestions';
+      }
     }
     deckIdx=0;
     if(deckVisible)renderDeckCard();
