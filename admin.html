@@ -200,21 +200,31 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
 </dialog>
 <dialog id="bnDlg">
   <h2 id="bnDlgTitle" style="font-size:19px;margin:0 0 8px">Add / Edit Banner</h2>
-  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Badge (e.g. Joining Offer, Sponsored)</label>
-  <input id="bn_badge" type="text" placeholder="Joining Offer">
-  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Banner Title *</label>
-  <input id="bn_title" type="text" placeholder="e.g. Zero Joining Fee on First 10 Cafes!">
-  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Subtitle / Ad Details</label>
-  <input id="bn_sub" type="text" placeholder="e.g. Surat cafes ke liye special onboarding offer & top highlight">
-  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Banner Image (Optional — chhod dein to compact text banner dikhega)</label>
+  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Banner Image (Sirf image chalani ho to yahan image daalein aur baaki sab khali chhod dein)</label>
   <input id="bn_file" type="file" accept="image/*" style="padding:8px">
   <input id="bn_img_url" type="text" placeholder="Ya image URL / base64 (optional)">
+  <label style="display:block;font-size:12px;color:var(--mut);margin-top:10px">Banner Title (Optional — khali rakhenge to image ke upar kuch nahi likha aayega)</label>
+  <input id="bn_title" type="text" placeholder="Optional">
+  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Subtitle (Optional)</label>
+  <input id="bn_sub" type="text" placeholder="Optional">
+  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Badge (Optional)</label>
+  <input id="bn_badge" type="text" placeholder="Optional (e.g. Offer)">
   <div style="display:flex;gap:8px;margin-top:8px">
-    <div style="flex:1"><label style="display:block;font-size:12px;color:var(--mut)">Button Text</label><input id="bn_cta" type="text" placeholder="Register Now"></div>
+    <div style="flex:1"><label style="display:block;font-size:12px;color:var(--mut)">Button Text (Optional)</label><input id="bn_cta" type="text" placeholder="Optional"></div>
     <div style="flex:1"><label style="display:block;font-size:12px;color:var(--mut)">Order</label><input id="bn_ord" type="number" value="0"></div>
   </div>
-  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Button Link (optional, e.g. #register or book.html?c=...)</label>
-  <input id="bn_link" type="text" placeholder="#register">
+  <label style="display:block;font-size:12px;color:var(--mut);margin-top:8px">Click Link / Keyword (Optional)</label>
+  <input id="bn_link" type="text" placeholder="e.g. #register, #login, #admin, #deck, #steps, #about">
+  <div style="font-size:11.5px;color:var(--mut);background:var(--bg);border:1px solid var(--sep);border-radius:10px;padding:8px 10px;margin-top:6px;line-height:1.5">
+    <b>Supported Keywords &amp; Links:</b><br>
+    • <code>#register</code> → Register New Cafe popup<br>
+    • <code>#login</code> → Cafe Client Login popup<br>
+    • <code>#admin</code> → Admin Console Login popup<br>
+    • <code>#deck</code> → Swipe Cards Deck par jump<br>
+    • <code>#steps</code> → Step-by-Step Questions par jump<br>
+    • <code>#about</code> → Business Details section par scroll<br>
+    • Ya koi bhi direct URL (e.g. <code>book.html?c=...</code> या <code>https://...</code>)
+  </div>
   <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600;cursor:pointer">
     <input id="bn_act" type="checkbox" checked style="width:auto;margin:0"> Active (Show on Landing Page)
   </label>
@@ -358,14 +368,14 @@ async function loadBanners(){
 function openBnDialog(item){
   editingBnId=item?item.id:null;
   $('bnDlgTitle').textContent=item?'Edit Banner':'Add Promo Banner';
-  $('bn_badge').value=item?(item.badge||'Offer'):'Joining Offer';
+  $('bn_badge').value=item?(item.badge||''):'';
   $('bn_title').value=item?(item.title||''):'';
   $('bn_sub').value=item?(item.subtitle||''):'';
   $('bn_img_url').value=item?(item.image_url||''):'';
   $('bn_file').value='';
-  $('bn_cta').value=item?(item.cta_text||'Explore'):'Explore';
+  $('bn_cta').value=item?(item.cta_text||''):'';
   $('bn_ord').value=item?(item.sort_order||0):0;
-  $('bn_link').value=item?(item.cta_link||''):'#register';
+  $('bn_link').value=item?(item.cta_link||''):'';
   $('bn_act').checked=item?!!item.active:true;
   $('bnDlg').showModal();
 }
@@ -388,15 +398,18 @@ $('bn_file').onchange=function(e){
 };
 $('bnSave').onclick=async function(){
   var ttl=$('bn_title').value.trim();
-  if(!ttl){toast('Banner title zaroori hai');return}
+  var imgU=$('bn_img_url').value.trim();
+  var subT=$('bn_sub').value.trim();
+  if(!ttl&&!imgU&&!subT){toast('Kam se kam banner image ya koi text daalein');return}
+  var safeTitle=ttl||(imgU?'Image Banner':'Banner');
   var r=await sb.rpc('admin_save_banner',{
     p_id:editingBnId,
-    p_title:ttl,
-    p_subtitle:$('bn_sub').value.trim(),
-    p_badge:$('bn_badge').value.trim()||'Offer',
-    p_cta_text:$('bn_cta').value.trim()||'Explore',
+    p_title:safeTitle,
+    p_subtitle:subT,
+    p_badge:$('bn_badge').value.trim(),
+    p_cta_text:$('bn_cta').value.trim(),
     p_cta_link:$('bn_link').value.trim(),
-    p_image_url:$('bn_img_url').value.trim(),
+    p_image_url:imgU,
     p_active:$('bn_act').checked,
     p_sort_order:parseInt($('bn_ord').value,10)||0
   });

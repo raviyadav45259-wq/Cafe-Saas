@@ -261,6 +261,19 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
 .biz-foot p{margin:0;font-size:13px;opacity:.9}
 .biz-foot-btn{background:#fff;color:var(--cb2);padding:10px 18px;border-radius:11px;font-size:13px;font-weight:800}
 
+
+.role-split{
+  display:grid;gap:10px;margin-bottom:16px;
+}
+@media(min-width:680px){.role-split{grid-template-columns:1fr 1fr}}
+.role-box{
+  background:var(--sf);border:1px solid var(--sep);border-radius:18px;
+  padding:14px 16px;box-shadow:var(--sh);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+}
+.role-box b{display:block;font-size:15px;font-weight:800}
+.role-box small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -288,6 +301,28 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   </section>
 
   <!-- One-by-One Flipping Questions -->
+  
+  <!-- Clear Customer vs Cafe Owner Path Split -->
+  <div class="role-split" aria-label="Customer and Cafe Owner Paths">
+    <div class="role-box">
+      <div>
+        <b>Customer — Party Room Book Karna Hai?</b>
+        <small>Neeche step-by-step area &amp; date chunein aur rooms swipe karein.</small>
+      </div>
+      <button type="button" class="btn-cb" id="goCustomerStepsBtn" style="flex:none">Start Search</button>
+    </div>
+    <div class="role-box">
+      <div>
+        <b>Cafe / Room Owner — Apna Cafe Chalana Hai?</b>
+        <small>Naya cafe register karein ya apne client panel me login karein.</small>
+      </div>
+      <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap">
+        <button type="button" class="btn-s" id="roleCafeLoginBtn">Cafe Login</button>
+        <button type="button" class="btn-s" id="roleRegCafeBtn" style="background:var(--sf2);color:var(--cb2)">Register</button>
+      </div>
+    </div>
+  </div>
+
   <div class="persp">
     <div class="step-card" id="stepCard">
       <div class="step-top">
@@ -558,7 +593,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   };
 
   var SURAT_AREAS=[
-    'All Areas','Vesu','Adajan','Piplod','Pal','Citylight','Ghod Dod Road',
+    '','Vesu','Adajan','Piplod','Pal','Citylight','Ghod Dod Road',
     'Althan','VIP Road','Bharthana','Katargam','Varachha','Udhna','Pandesara',
     'Majura Gate','Ring Road','Athwa','Nanpura','Rander','Jahangirpura','Amroli',
     'Punagam','Parvat Patiya','Dindoli','Sachin','Hazira'
@@ -591,7 +626,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     'Hazira':['Pal','Adajan','Piplod','Vesu']
   };
 
-  var selArea='All Areas',CAFES=[],DECK=[],deckIdx=0,PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1;
+  var selArea='',CAFES=[],DECK=[],deckIdx=0,PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1;
   var sb=(typeof CFG!=='undefined'&&typeof supabase!=='undefined')?supabase.createClient(CFG.url,CFG.key):null;
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -643,7 +678,39 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     buildDeck();
   }
 
-  /* Banners (Auto-adjusts with or without image) */
+  /* Banners (Auto-adjusts with or without image + supports action keywords) */
+  function handleBannerHref(rawHref){
+    var h=String(rawHref||'').trim();
+    if(!h)return;
+    var low=h.toLowerCase();
+    if(low==='#register'||low==='register'){openModalById('registerCafeModal');return;}
+    if(low==='#login'||low==='login'){openModalById('cafeLoginModal');return;}
+    if(low==='#admin'||low==='admin'){openModalById('adminLoginModal');return;}
+    if(low==='#steps'||low==='steps'){
+      document.getElementById('deckSection').classList.remove('show');
+      document.querySelector('.persp').style.display='block';
+      setStep(1);
+      document.getElementById('stepCard').scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    if(low==='#deck'||low==='deck'){
+      openSwipeDeck();
+      document.getElementById('deckSection').scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    if(low==='#about'||low==='about'){
+      var ab=document.getElementById('aboutBusiness');
+      if(ab)ab.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    if(h.charAt(0)==='#'){
+      var targetEl=document.querySelector(h);
+      if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    }
+    if(h.indexOf('http')===0){window.open(h,'_blank','noopener');return;}
+    location.href=h;
+  }
+
   function renderBanners(){
     var sec=document.getElementById('cbBannerSec'),st=document.getElementById('cbStage'),dt=document.getElementById('cbDots');
     if(!sec||!st||!dt)return;
@@ -660,14 +727,13 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       var ttlTxt=String(b.title||'').trim();
       var subTxt=String(b.subtitle||'').trim();
       var badTxt=String(b.badge||'').trim();
+      var linkAttr=href?' data-bnhref="'+esc(href)+'" style="cursor:pointer"':'';
       if(hasImg){
-        var imgTag='<img src="'+esc(b.image_url)+'" alt="'+esc(ttlTxt||'Banner')+'">';
-        var wrappedImg=href?'<a href="'+esc(href)+'"'+(href.indexOf('http')===0?' target="_blank" rel="noopener"':'')+' style="display:block">'+imgTag+'</a>':imgTag;
-        return '<div class="cb-slide with-img'+(i===bmsIdx?' active':'')+'">'+wrappedImg+'</div>';
+        return '<div class="cb-slide with-img'+(i===bmsIdx?' active':'')+'"'+linkAttr+'><img src="'+esc(b.image_url)+'" alt="'+esc(ttlTxt||'Banner')+'"></div>';
       }
-      var ctaBtn=(href&&ctaTxt)?'<a class="cb-cta" href="'+esc(href)+'"'+(href.indexOf('http')===0?' target="_blank" rel="noopener"':'')+'>'+esc(ctaTxt)+'</a>':'';
+      var ctaBtn=(href&&ctaTxt)?'<button type="button" class="cb-cta" data-bnhref="'+esc(href)+'">'+esc(ctaTxt)+'</button>':'';
       var copy='<div class="cb-txt">'+(badTxt?'<span class="cb-tag">'+esc(badTxt)+'</span>':'')+(ttlTxt&&ttlTxt!=='Banner'?'<h2>'+esc(ttlTxt)+'</h2>':'')+(subTxt?'<p>'+esc(subTxt)+'</p>':'')+'</div>'+ctaBtn;
-      return '<div class="cb-slide'+(i===bmsIdx?' active':'')+'">'+copy+'</div>';
+      return '<div class="cb-slide'+(i===bmsIdx?' active':'')+'"'+linkAttr+'>'+copy+'</div>';
     }).join('');
     dt.innerHTML=list.length>1?list.map(function(_,i){
       return '<button type="button" class="'+(i===bmsIdx?'on':'')+'" data-bdot="'+i+'" aria-label="Slide '+(i+1)+'"></button>';
@@ -675,6 +741,10 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     clearInterval(bmsTimer);
     if(list.length>1)bmsTimer=setInterval(function(){bmsIdx=(bmsIdx+1)%list.length;renderBanners()},4500);
   }
+  document.getElementById('cbStage').onclick=function(e){
+    var hit=e.target.closest('[data-bnhref]');
+    if(hit&&hit.dataset.bnhref)handleBannerHref(hit.dataset.bnhref);
+  };
   document.getElementById('cbDots').onclick=function(e){
     var b=e.target.closest('button[data-bdot]');if(!b)return;
     bmsIdx=+b.dataset.bdot||0;renderBanners();
@@ -688,6 +758,15 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     renderBanners();
   }
 
+  document.getElementById('goCustomerStepsBtn').onclick=function(){
+    document.getElementById('deckSection').classList.remove('show');
+    document.querySelector('.persp').style.display='block';
+    setStep(1);
+    document.getElementById('stepCard').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  document.getElementById('roleCafeLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
+  document.getElementById('roleRegCafeBtn').onclick=function(){openModalById('registerCafeModal')};
+
   /* Date Picker (Max 2 Months Ahead) */
   function pad2(n){return (n<10?'0':'')+n}
   function toYmd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
@@ -695,7 +774,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   var nowD=new Date(),minDateObj=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()),maxDateObj=new Date(nowD.getFullYear(),nowD.getMonth()+2,nowD.getDate());
   var minYmd=toYmd(minDateObj),maxYmd=toYmd(maxDateObj),selDate=minYmd,viewYM={y:minDateObj.getFullYear(),m:minDateObj.getMonth()};
 
-  function fmtDateLabel(ys){return fromYmd(ys).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+  function fmtDateLabel(ys){if(!ys)return '-- Select Date (Max 2 Months) --';return fromYmd(ys).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
   function updDateBtn(){document.getElementById('dateBtnText').textContent=fmtDateLabel(selDate)}
   updDateBtn();
 
@@ -718,7 +797,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   document.getElementById('datePickerBtn').onclick=function(){
     var pop=document.getElementById('calPop'),willOpen=!pop.classList.contains('open');
     pop.classList.toggle('open',willOpen);
-    if(willOpen){var sd=fromYmd(selDate);viewYM={y:sd.getFullYear(),m:sd.getMonth()};renderCalendar()}
+    if(willOpen){var sd=fromYmd(selDate||minYmd);viewYM={y:sd.getFullYear(),m:sd.getMonth()};renderCalendar()}
   };
   document.getElementById('calPrevBtn').onclick=function(){viewYM.m--;if(viewYM.m<0){viewYM.m=11;viewYM.y--}renderCalendar()};
   document.getElementById('calNextBtn').onclick=function(){viewYM.m++;if(viewYM.m>11){viewYM.m=0;viewYM.y++}renderCalendar()};
@@ -736,7 +815,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   var areaSelEl=document.getElementById('areaSel'),areaTypeEl=document.getElementById('areaTypeInput');
   function populateAreaOptions(list){
     var cur=selArea;
-    areaSelEl.innerHTML=list.map(function(a){return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+esc(a)+'</option>'}).join('');
+    areaSelEl.innerHTML=list.map(function(a){return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+(a?esc(a):'-- Select Area --')+'</option>'}).join('');
   }
   populateAreaOptions(SURAT_AREAS);
 
@@ -747,10 +826,10 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   };
   areaTypeEl.oninput=function(){
     var typed=this.value.trim();
-    if(!typed){populateAreaOptions(SURAT_AREAS);selArea='All Areas';areaSelEl.value='All Areas';buildDeck();return}
+    if(!typed){populateAreaOptions(SURAT_AREAS);selArea='All Areas';areaSelEl.value='';buildDeck();return}
     var low=typed.toLowerCase(),matches=SURAT_AREAS.filter(function(a){return a==='All Areas'||a.toLowerCase().indexOf(low)>=0});
-    populateAreaOptions(matches.length?matches:['All Areas']);
-    var exactMatch=SURAT_AREAS.find(function(a){return a!=='All Areas'&&a.toLowerCase()===low});
+    populateAreaOptions(matches.length?([''].concat(matches)):['']);
+    var exactMatch=SURAT_AREAS.find(function(a){return a!==''&&a.toLowerCase()===low});
     if(exactMatch){selArea=exactMatch;areaSelEl.value=exactMatch}
     else if(matches.length>1){selArea=matches[1];areaSelEl.value=matches[1]}
     buildDeck();
@@ -808,7 +887,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       var hay=[c.cafe,c.area,c.city,c.addr,(c.rooms||[]).map(function(r){return r.name}).join(' '),(c.packages||[]).map(function(p){return p.name}).join(' ')].join(' ').toLowerCase();
       return hay.indexOf(q)>=0;
     });
-    if(typedArea&&selArea==='All Areas'){
+    if(typedArea&&!selArea){
       base=base.filter(function(c){return String(c.area||'').toLowerCase().indexOf(typedArea)>=0});
     }
 
@@ -823,7 +902,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       return arr;
     }
 
-    if(selArea==='All Areas'){
+    if(!selArea){
       DECK=sortList(base.slice()).map(function(c){return {cafe:c,isNearby:false}});
       document.getElementById('deckHeading').textContent='All Venues · '+fmtDateLabel(selDate);
       document.getElementById('deckSub').textContent='Swipe right/left ya Next/Prev se dekhein';
