@@ -579,6 +579,30 @@ body.search-focus-mode .site-foot{
   </div>
 </div>
 
+
+<div class="modal-bg" id="eventClientModal">
+  <div class="modal-box" style="max-width:480px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div><b style="font-size:17px">Event Decor Details</b><div id="evCafeLbl" style="font-size:12px;color:var(--mut)">Koi bhi field compulsory nahi hai</div></div>
+      <button type="button" class="btn-s" data-close="eventClientModal">Close</button>
+    </div>
+    <div style="display:grid;gap:8px">
+      <div><label class="lbl" for="ev_c_name">Client Name</label><input id="ev_c_name" type="text" placeholder="Naam (optional)"></div>
+      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Number (optional)"></div>
+      <div><label class="lbl" for="ev_c_addr">Event Address / Venue</label><input id="ev_c_addr" type="text" placeholder="Jahan decoration karna hai (optional)"></div>
+      <div><label class="lbl" for="ev_c_date">Event Date</label><input id="ev_c_date" type="date"></div>
+      <div><label class="lbl" for="ev_c_decor">Decoration Summary</label><input id="ev_c_decor" type="text" placeholder="Theme, stage, backdrop, lights…"></div>
+      <div><label class="lbl" for="ev_c_balloon">Balloon Decoration Details</label><input id="ev_c_balloon" type="text" placeholder="Arch, garland, helium, colors…"></div>
+      <div class="area-pair">
+        <div><label class="lbl" for="ev_c_budget">Budget / Quote (₹)</label><input id="ev_c_budget" type="number" placeholder="0"></div>
+        <div><label class="lbl" for="ev_c_paid">Advance / Paid (₹)</label><input id="ev_c_paid" type="number" placeholder="0"></div>
+      </div>
+    </div>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:12px" id="evSendBtn">Send Event Details</button>
+    <div id="evSendOut" style="margin-top:10px"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="adminLoginModal">
   <div class="modal-box" style="max-width:380px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1443,6 +1467,48 @@ body.search-focus-mode .site-foot{
   };
   var heroTrackBtn=document.getElementById('heroTrackBtn');
   if(heroTrackBtn)heroTrackBtn.onclick=openTrackModal;
+
+
+  (function(){
+    var qp=new URLSearchParams(location.search);
+    var evCid=qp.get('c')||'';
+    if(qp.get('event')==='1'&&evCid){
+      document.getElementById('evSendOut').innerHTML='';
+      openModalById('eventClientModal');
+    }
+    var evBtn=document.getElementById('evSendBtn');
+    if(evBtn)evBtn.onclick=async function(){
+      var out=document.getElementById('evSendOut');
+      var payload={
+        p_cafe:evCid,
+        p_client_name:(document.getElementById('ev_c_name').value||'').trim(),
+        p_client_phone:(document.getElementById('ev_c_phone').value||'').trim(),
+        p_client_addr:(document.getElementById('ev_c_addr').value||'').trim(),
+        p_event_date:(document.getElementById('ev_c_date').value||'').trim(),
+        p_decor_summary:(document.getElementById('ev_c_decor').value||'').trim(),
+        p_balloon_note:(document.getElementById('ev_c_balloon').value||'').trim(),
+        p_budget:+(document.getElementById('ev_c_budget').value||0)||0,
+        p_costing:0,
+        p_paid:+(document.getElementById('ev_c_paid').value||0)||0
+      };
+      if(!sb||!evCid){
+        out.innerHTML='<div class="okmsg">Details note kar li gayi hain (preview mode).</div>';
+        return;
+      }
+      evBtn.disabled=true;evBtn.textContent='Sending…';
+      try{
+        var r=await sb.rpc('public_submit_event_lead',payload);
+        if(r.error||!r.data||!r.data.ok){
+          out.innerHTML='<div class="err">'+(r.error?esc(r.error.message):'Submit nahi ho paya')+'</div>';
+        }else{
+          out.innerHTML='<div class="okmsg">✓ Details cafe dashboard ke Event Mode me pahunch gayi hain!</div>';
+        }
+      }catch(e){
+        out.innerHTML='<div class="err">Network error — dobara try karein.</div>';
+      }
+      evBtn.disabled=false;evBtn.textContent='Send Event Details';
+    };
+  })();
 
   loadBanners();
   loadCafes();

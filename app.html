@@ -256,7 +256,16 @@ nav button.on{color:var(--blue)}
   </div>
 </header>
 
-<main id="app"><p class="empty">Live data load ho raha hai…</p></main>
+<main id="app">
+<div id="modeSwitchBar" style="display:none;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:8px;margin-bottom:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <div style="display:flex;gap:6px;flex:1;min-width:220px">
+    <button type="button" id="modeCafeBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--blue);color:#fff;cursor:pointer">Cafe Mode</button>
+    <button type="button" id="modeEventBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--bg);color:var(--tx);cursor:pointer">Event Mode</button>
+  </div>
+  <button type="button" id="quickGuideBtn" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer">Quick Guide</button>
+</div>
+<div id="eventModeWrap" style="display:none"></div>
+<p class="empty">Live data load ho raha hai…</p></main>
 
 <nav id="nav">
   <button data-t="today" class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Aaj</button>
@@ -321,13 +330,14 @@ function emptyState(name){
 function ensure(){
   if(!S)S=emptyState();
   var def=emptyState(S.cafe);
-  ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons','gallery'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=def[k]});
+  ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons','gallery','events'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=Array.isArray(def[k])?def[k]:[]});
   if(!S.recDone)S.recDone={};if(!S.sent)S.sent={};
   if(!S.tpl)S.tpl=Object.assign({},DT);for(var k in DT)if(!S.tpl[k])S.tpl[k]=DT[k];
   if(!Array.isArray(S.qr)||!S.qr.length)S.qr=DQR.map(function(x){return Object.assign({},x)});
   if(!S.rcp)S.rcp=def.rcp;if(!S.rcp.show)S.rcp.show=def.rcp.show;
   if(!S.cat)S.cat=def.cat;if(!Array.isArray(S.cat.items))S.cat.items=[];
 }
+var dashMode='cafe',evMonth=(new Date().toISOString().slice(0,7));
 function save(){
   if(typeof TEL!=='undefined'){
     TEL.lastSeenAt=Date.now();
@@ -897,9 +907,172 @@ function exportExcel(){
 }
 
 /* ==================== RENDER & EVENTS ==================== */
+
+function calcEvMetrics(ev){
+  var b=+(ev.budget||0)||0, c=+(ev.costing||0)||0, p=+(ev.paid||0)||0;
+  return {budget:b,costing:c,paid:p,due:Math.max(0,b-p),profit:b-c};
+}
+function renderEventMode(){
+  var wrap=document.getElementById('eventModeWrap');
+  if(!wrap)return;
+  var allEvs=Array.isArray(S.events)?S.events:[];
+  var mEvs=allEvs.filter(function(x){
+    var ed=String(x.eventDate||'');
+    return !evMonth || ed.indexOf(evMonth)===0;
+  }).slice().sort(function(a,b){return String(a.eventDate||'').localeCompare(String(b.eventDate||''))});
+
+  var totB=0,totC=0,totP=0,totD=0;
+  mEvs.forEach(function(x){var m=calcEvMetrics(x);totB+=m.budget;totC+=m.costing;totP+=m.paid;totD+=m.due;});
+  var maxVal=Math.max(totB,totC,totP,1);
+  var bPct=Math.min(100,Math.round((totB/maxVal)*100));
+  var cPct=Math.min(100,Math.round((totC/maxVal)*100));
+  var pPct=Math.min(100,Math.round((totP/maxVal)*100));
+
+  var shareEvUrl=location.href.replace(/app\.html.*$/,'')+'index.html?event=1&c='+encodeURIComponent(UID||'');
+
+  var dayBarsHtml=mEvs.length
+    ?mEvs.map(function(ev){
+      var m=calcEvMetrics(ev);
+      var w=Math.max(12,Math.min(100,Math.round(((m.budget||m.costing||1)/maxVal)*100)));
+      var dayTag=ev.eventDate?ev.eventDate.slice(8,10):'--';
+      return '<div style="margin-bottom:8px">'+
+        '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px">'+
+          '<span>'+esc(dayTag)+' · '+esc(ev.clientName||'Client')+' <span style="color:var(--mut);font-weight:500">('+(ev.decorSummary?esc(ev.decorSummary.slice(0,28)):'Decor')+')</span></span>'+
+          '<span>₹'+m.budget.toLocaleString('en-IN')+'</span>'+
+        '</div>'+
+        '<div style="height:8px;border-radius:99px;background:var(--bg);overflow:hidden">'+
+          '<div style="height:100%;width:'+w+'%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--purple))"></div>'+
+        '</div>'+
+      '</div>';
+    }).join('')
+    :'<div style="font-size:12.5px;color:var(--mut);padding:6px 0">Is month ke liye koi event chart data nahi hai.</div>';
+
+  wrap.innerHTML=
+    '<div class="card">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
+        '<div><h2 style="margin:0">Monthly Event Dashboard</h2><small style="color:var(--mut)">Sirf outside decoration events · Koi field compulsory nahi</small></div>'+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
+          '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:7px 10px;font-size:12.5px">'+
+          '<button type="button" class="pri" style="margin:0;padding:8px 12px;font-size:12px" id="copyEvLinkBtn">Client Form Link</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="g2" style="margin-top:10px">'+
+        '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Month Budget</small><div style="font-size:17px;font-weight:800">₹'+totB.toLocaleString('en-IN')+'</div></div>'+
+        '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Month Costing</small><div style="font-size:17px;font-weight:800;color:var(--amber)">₹'+totC.toLocaleString('en-IN')+'</div></div>'+
+        '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Received</small><div style="font-size:17px;font-weight:800;color:var(--green)">₹'+totP.toLocaleString('en-IN')+'</div></div>'+
+        '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Balance Due</small><div style="font-size:17px;font-weight:800;color:var(--red)">₹'+totD.toLocaleString('en-IN')+'</div></div>'+
+      '</div>'+
+      '<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:12px">'+
+        '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Visual Overview ('+esc(evMonth||'All')+')</div>'+
+        '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Budget</span><b>₹'+totB.toLocaleString('en-IN')+'</b></div>'+
+        '<div style="height:7px;border-radius:99px;background:var(--sf);margin-bottom:8px"><div style="height:100%;width:'+bPct+'%;border-radius:99px;background:var(--blue)"></div></div>'+
+        '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Costing</span><b>₹'+totC.toLocaleString('en-IN')+'</b></div>'+
+        '<div style="height:7px;border-radius:99px;background:var(--sf);margin-bottom:8px"><div style="height:100%;width:'+cPct+'%;border-radius:99px;background:var(--amber)"></div></div>'+
+        '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Received</span><b>₹'+totP.toLocaleString('en-IN')+'</b></div>'+
+        '<div style="height:7px;border-radius:99px;background:var(--sf);margin-bottom:12px"><div style="height:100%;width:'+pPct+'%;border-radius:99px;background:var(--green)"></div></div>'+
+        '<div style="border-top:1px dashed var(--sep);padding-top:10px">'+dayBarsHtml+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<h2>Quick Event Entry (Optional Fields)</h2>'+
+      '<div class="g2">'+
+        '<div><label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional"></div>'+
+        '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
+      '</div>'+
+      '<div class="g2">'+
+        '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
+        '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':date)+'"></div>'+
+      '</div>'+
+      '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
+      '<label>Balloon Decoration</label><input id="ev_bal" placeholder="Arch, garland, helium, colors…">'+
+      '<div class="g2">'+
+        '<div><label>Budget Given (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
+        '<div><label>Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
+      '</div>'+
+      '<label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0">'+
+      '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
+    '</div>'+
+    '<div class="card">'+
+      '<h2>Date-Wise Events ('+mEvs.length+')</h2>'+
+      (mEvs.length?mEvs.map(function(ev){
+        var m=calcEvMetrics(ev);
+        return '<div style="border-top:1px dashed var(--sep);padding:10px 0;font-size:13px">'+
+          '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(ev.eventDate||'No Date')+' · '+esc(ev.clientName||'Client')+'</b><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
+          (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+'</div>':'')+
+          (ev.decorSummary?'<div style="margin-top:3px">Decor: '+esc(ev.decorSummary)+'</div>':'')+
+          (ev.balloonNote?'<div style="color:var(--mut);font-size:12px">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
+          '<div style="margin-top:4px;font-size:12px">Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></div>'+
+          '<div style="display:flex;gap:8px;margin-top:8px">'+
+            '<button type="button" data-evpaid="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">+ Add Paid</button>'+
+            '<button type="button" data-evdel="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;color:var(--red)">Delete</button>'+
+          '</div>'+
+        '</div>';
+      }).join(''):'<p class="empty">Is month me koi event record nahi hai.</p>')+
+    '</div>';
+
+  var mp=document.getElementById('evMonthPick');
+  if(mp)mp.onchange=function(){evMonth=this.value;renderEventMode()};
+  document.getElementById('copyEvLinkBtn').onclick=function(){
+    if(navigator.clipboard)navigator.clipboard.writeText(shareEvUrl).catch(function(){});
+    toast('Shareable Client Event Link copied!');
+  };
+  document.getElementById('evSaveBtn').onclick=function(){
+    var item={
+      id:uid(),
+      clientName:(document.getElementById('ev_n').value||'').trim()||'Event Client',
+      clientPhone:(document.getElementById('ev_p').value||'').trim(),
+      clientAddr:(document.getElementById('ev_a').value||'').trim(),
+      eventDate:(document.getElementById('ev_d').value||'').trim(),
+      decorSummary:(document.getElementById('ev_dec').value||'').trim(),
+      balloonNote:(document.getElementById('ev_bal').value||'').trim(),
+      budget:+(document.getElementById('ev_bud').value||0)||0,
+      costing:+(document.getElementById('ev_cst').value||0)||0,
+      paid:+(document.getElementById('ev_pd').value||0)||0
+    };
+    S.events.unshift(item);save();renderEventMode();toast('Event saved');
+  };
+  wrap.onclick=async function(e){
+    var dp=e.target.closest('[data-evpaid]');
+    if(dp){
+      var v=await ask({t:'Add Received Amount',p:'Kitna paisa aur mila? (₹)',f:'number',v:'500',ok:'Add'});
+      if(v===null)return;
+      var target=S.events.find(function(x){return x.id===dp.dataset.evpaid});
+      if(target){target.paid=(+(target.paid||0)||0)+(+v||0);save();renderEventMode();toast('Payment updated');}
+      return;
+    }
+    var dd=e.target.closest('[data-evdel]');
+    if(dd){
+      S.events=S.events.filter(function(x){return x.id!==dd.dataset.evdel});
+      save();renderEventMode();toast('Event removed');
+    }
+  };
+}
+function applyDashMode(){
+  var bar=document.getElementById('modeSwitchBar');
+  var evWrap=document.getElementById('eventModeWrap');
+  var cBtn=document.getElementById('modeCafeBtn'),eBtn=document.getElementById('modeEventBtn');
+  if(!bar||!evWrap||!cBtn||!eBtn)return;
+  bar.style.display='flex';
+  var isEv=(dashMode==='event');
+  cBtn.style.background=isEv?'var(--bg)':'var(--blue)';
+  cBtn.style.color=isEv?'var(--tx)':'#fff';
+  eBtn.style.background=isEv?'var(--blue)':'var(--bg)';
+  eBtn.style.color=isEv?'#fff':'var(--tx)';
+  evWrap.style.display=isEv?'block':'none';
+  Array.prototype.forEach.call(document.getElementById('app').children,function(ch){
+    if(ch.id==='modeSwitchBar'||ch.id==='eventModeWrap')return;
+    ch.style.display=isEv?'none':'';
+  });
+  if(isEv)renderEventMode();
+}
+
 function render(){
   ensure();applyRec();
   document.getElementById('ttl').textContent=S.cafe;
+  var mc=document.getElementById('modeCafeBtn'),me=document.getElementById('modeEventBtn'),qg=document.getElementById('quickGuideBtn');
+  if(mc)mc.onclick=function(){dashMode='cafe';applyDashMode()};
+  if(me)me.onclick=function(){dashMode='event';applyDashMode()};
+  if(qg)qg.onclick=function(){openSh('<h2>Easy Guide</h2><p class="hint"><b>Cafe Mode:</b> Room slots, packages aur bookings chalayein.<br><b>Event Mode:</b> Monthly chart, date-wise events, budget, costing, advance/due aur shareable client link.<br><b>Approve Request:</b> Approve karte hi 4-digit OTP aur tracking link WhatsApp ke liye taiyar hota hai.</p>')};
   var hl=document.getElementById('hLogo');
   if(hl&&S.rcp&&S.rcp.logo){hl.innerHTML='<img src="'+S.rcp.logo+'" style="width:32px;height:32px;border-radius:9px;object-fit:cover;display:block">'}
   document.getElementById('sub').textContent=staffMode?'Staff Mode Active':dlabel(date);
