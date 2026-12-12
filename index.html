@@ -1,394 +1,383 @@
 <!DOCTYPE html>
-<html lang="hi" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cobalt Party Rooms — Guided Step &amp; Swipe Deck</title>
-<meta name="description" content="Ek-ek karke step flip aur swipe card deck ke saath party rooms search, compare aur book karein.">
-<meta name="theme-color" content="#2563EB">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#007AFF">
+<title>Party Rooms — Book &amp; Track</title>
 <style>
+
 :root{
-  --bg:#EFF4FF;--sf:#FFFFFF;--sf2:#E2EAFF;--sep:rgba(37,99,235,.16);
-  --tx:#0F172A;--mut:#52607A;--cb:#2563EB;--cb2:#1D4ED8;
-  --ok:#059669;--okbg:rgba(5,150,105,.12);--wn:#D97706;--wnbg:rgba(217,119,6,.14);
-  --glass:rgba(255,255,255,.88);--sh:0 12px 34px rgba(37,99,235,.11);
-  --sp:cubic-bezier(.22,1,.36,1);
+  --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--tx:#000000;--mut:#6E6E73;
+  --sep:rgba(60,60,67,.14);--cb:#007AFF;--cb2:#0A84FF;--cy:#5856D6;
+  --ok:#34C759;--okbg:rgba(52,199,89,.14);--wn:#FF9500;--wnbg:rgba(255,149,0,.14);
+  --sh:0 4px 18px rgba(0,0,0,.05);--sh2:0 12px 30px rgba(0,122,255,.12);
 }
-:root[data-theme="dark"]{
-  --bg:#070B14;--sf:#0E1525;--sf2:#162038;--sep:rgba(96,165,250,.22);
-  --tx:#F1F5F9;--mut:#94A3B8;--cb:#3B82F6;--cb2:#2563EB;
-  --ok:#34D399;--okbg:rgba(52,211,153,.14);--wn:#FBBF24;--wnbg:rgba(251,191,36,.15);
-  --glass:rgba(14,21,37,.88);--sh:0 16px 40px rgba(0,0,0,.55);
+[data-theme="dark"]{
+  --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--tx:#FFFFFF;--mut:#98989D;
+  --sep:rgba(84,84,88,.36);--cb:#0A84FF;--cb2:#409CFF;--cy:#5E5CE6;
+  --ok:#30D158;--okbg:rgba(48,209,88,.16);--wn:#FF9F0A;--wnbg:rgba(255,159,10,.16);
+  --sh:0 8px 24px rgba(0,0,0,.45);--sh2:0 16px 36px rgba(10,132,255,.22);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--tx);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
-  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
-  overflow-x:hidden;transition:background .22s ease,color .22s ease;
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--tx);line-height:1.45;-webkit-font-smoothing:antialiased;
 }
-a{color:inherit;text-decoration:none}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;transition:transform .16s var(--sp),background .2s,border-color .2s;touch-action:manipulation}
-button:active{transform:scale(.96)}
-input,select{width:100%;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);font-size:15px;outline:none}
-input:focus,select:focus{border-color:var(--cb)}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
 
 header{
-  position:sticky;top:0;z-index:40;background:var(--glass);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid var(--sep);
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--sf) 84%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep);
 }
-.nav{max-width:1120px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em}
-.cb-badge{background:linear-gradient(135deg,var(--cb),#06B6D4);color:#fff;padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:800}
-.loc-chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--sf2);color:var(--cb2)}
-:root[data-theme="dark"] .loc-chip{color:#93C5FD}
-.nav-acts{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.btn-s{background:var(--sf2);padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:700}
-.btn-cb{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;padding:8px 15px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px rgba(37,99,235,.28)}
+.nav{
+  max-width:920px;margin:0 auto;padding:11px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{
+  display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--tx);
+  font-weight:700;font-size:17px;letter-spacing:-.02em;
+}
+.cb-badge{
+  background:linear-gradient(135deg,var(--cb),var(--cy));color:#fff;
+  font-size:10px;font-weight:800;letter-spacing:.07em;padding:3px 7px;border-radius:8px;
+}
+.loc-chip{
+  font-size:11.5px;font-weight:600;color:var(--cb);background:var(--sf2);
+  padding:3px 9px;border-radius:99px;
+}
+.nav-acts{display:flex;align-items:center;gap:6px;position:relative}
+.corner-menu{
+  position:absolute;right:0;top:calc(100% + 6px);min-width:176px;
+  background:var(--sf);border:1px solid var(--sep);border-radius:14px;
+  box-shadow:var(--sh2);padding:6px;display:none;flex-direction:column;gap:2px;z-index:45;
+}
+.corner-menu.open{display:flex}
+.corner-item{
+  width:100%;text-align:left;background:none;border:0;color:var(--tx);
+  padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:600;
+}
+.corner-item:hover{background:var(--sf2)}
 
-main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
+.btn-s{
+  background:var(--sf2);color:var(--tx);border:0;
+  padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
+  text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+}
+.btn-cb{
+  background:var(--cb);color:#fff;border:0;
+  padding:9px 16px;border-radius:12px;font-size:13px;font-weight:700;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
 
-/* Banner Section (Auto-adjusts with or without image) */
+main{max-width:920px;margin:0 auto;padding:20px 16px 40px}
+
 .cb-banner-sec{margin-bottom:16px;display:none}
 .cb-banner-sec.show{display:block}
-.cb-stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--sep);box-shadow:var(--sh);background:var(--sf)}
-.cb-slide{display:none;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;background:linear-gradient(120deg,var(--cb) 0%,#1E40AF 60%,#0284C7 100%);color:#fff}
+.cb-stage{
+  position:relative;border-radius:18px;overflow:hidden;
+  background:linear-gradient(135deg,#007AFF,#5856D6);color:#fff;box-shadow:var(--sh);
+}
+.cb-slide{display:none;padding:16px 20px;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .cb-slide.active{display:flex}
-.cb-slide.with-img{padding:0;display:none;position:relative}
+.cb-slide.with-img{padding:0;display:none}
 .cb-slide.with-img.active{display:block}
-.cb-slide.with-img img{width:100%;height:190px;object-fit:cover;display:block}
-.cb-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,20,.86) 0%,rgba(7,11,20,.46) 56%,rgba(7,11,20,.12) 100%);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;color:#fff}
-.cb-txt{max-width:560px}
-.cb-tag{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:10.5px;font-weight:800;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:5px}
-.cb-txt h2{margin:0 0 3px;font-size:clamp(18px,2.8vw,24px);font-weight:800}
-.cb-txt p{margin:0;font-size:13px;opacity:.9}
-.cb-cta{flex:none;background:#fff;color:var(--cb2);padding:9px 15px;border-radius:10px;font-size:12.5px;font-weight:800}
-.cb-dots{position:absolute;bottom:8px;right:14px;display:flex;gap:5px;z-index:3}
-.cb-dots button{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);padding:0}
-.cb-dots button.on{width:18px;background:#fff}
+.cb-slide.with-img img{width:100%;height:auto;max-height:230px;object-fit:cover;display:block}
+.cb-txt h2{margin:4px 0 2px;font-size:18px;font-weight:700}
+.cb-txt p{margin:0;font-size:12.5px;opacity:.9}
+.cb-tag{font-size:10.5px;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:99px}
+.cb-cta{background:#fff;color:#000;border:0;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700}
+.cb-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.cb-dots button{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:var(--sf2)}
+.cb-dots button.on{width:20px;background:var(--cb)}
 
-/* One-by-One Flipping Question Stage */
-.persp{perspective:1400px;margin-bottom:18px}
+.cust-hero{
+  background:var(--sf);border-radius:22px;
+  padding:22px 18px;box-shadow:var(--sh);margin-bottom:16px;text-align:center;
+}
+.cust-hero h1{margin:0 0 5px;font-size:25px;font-weight:700;letter-spacing:-.02em}
+.cust-hero p{margin:0 auto 18px;max-width:440px;font-size:13.5px;color:var(--mut)}
+.two-opts{display:grid;gap:12px;text-align:left}
+@media(min-width:640px){.two-opts{grid-template-columns:1fr 1fr}}
+.opt-tile{
+  background:var(--bg);border-radius:16px;
+  padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.opt-badge{
+  display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--cb);background:var(--sf2);padding:3px 8px;border-radius:99px;
+}
+.opt-tile h2{margin:7px 0 3px;font-size:18px;font-weight:700}
+.opt-tile small{display:block;font-size:12.5px;color:var(--mut)}
+
+.persp{perspective:1200px}
 .step-card{
-  background:var(--sf);border:1px solid var(--sep);border-radius:24px;
-  padding:22px;box-shadow:var(--sh);
-  transform-style:preserve-3d;
-  transition:transform .52s var(--sp),opacity .35s ease;
+  background:var(--sf);border-radius:22px;
+  padding:20px;box-shadow:var(--sh);transition:transform .26s ease,opacity .26s ease;
 }
-.step-card.flipping{
-  transform:rotateY(90deg) scale(.97);
-  opacity:.35;
+.step-card.flipping{transform:rotateY(7deg);opacity:.82}
+.step-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-wrap:wrap;margin-bottom:14px;
 }
-.step-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.step-pills{display:flex;gap:6px;align-items:center}
+.step-pills{display:flex;gap:5px;flex-wrap:wrap}
 .sp-dot{
-  padding:5px 11px;border-radius:99px;background:var(--sf2);color:var(--mut);
-  font-size:12px;font-weight:700;
+  border:0;background:var(--sf2);color:var(--mut);
+  padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:600;
 }
 .sp-dot.on{background:var(--cb);color:#fff}
 .sp-dot.done{background:var(--okbg);color:var(--ok)}
+.q-title{margin:0 0 4px;font-size:20px;font-weight:700;letter-spacing:-.015em}
+.q-sub{margin:0 0 14px;font-size:13px;color:var(--mut)}
+.area-pair{display:grid;gap:12px}
+@media(min-width:640px){.area-pair{grid-template-columns:1fr 1fr}}
+.lbl{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
+input,select{
+  width:100%;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:14px;
+}
+input:focus,select:focus{outline:2px solid var(--cb);border-color:transparent}
 
-.q-title{margin:0 0 6px;font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.15}
-.q-sub{margin:0 0 16px;color:var(--mut);font-size:14px}
-.lbl{display:block;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.area-pair{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:560px){.area-pair{grid-template-columns:1fr 1fr}}
-
-/* Date Picker + Max 2 Months */
 .dt-trig{
-  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);
-  font-size:14.5px;font-weight:700;text-align:left;
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-radius:12px;border:1px solid var(--sep);
+  background:var(--bg);color:var(--tx);font-size:14px;font-weight:600;
 }
-.dt-trig small{color:var(--cb);font-size:12px;font-weight:800}
-.cal-box{background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:14px;margin-top:12px;display:none}
+.cal-box{
+  display:none;margin-top:10px;background:var(--sf2);border-radius:16px;padding:12px;
+}
 .cal-box.open{display:block}
-.cal-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.cal-hd b{font-size:15px}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cal-ctl{display:flex;gap:6px}
-.cal-ctl button{background:var(--sf);border:1px solid var(--sep);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700}
-.cal-ctl button:disabled{opacity:.35;cursor:not-allowed}
-.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
-.cal-w{font-size:11px;font-weight:700;color:var(--mut);padding:4px 0}
-.cal-b{padding:8px 0;border-radius:9px;background:var(--sf);border:1px solid transparent;font-size:13px;font-weight:700}
-.cal-b.sel{background:var(--cb);color:#fff}
-.cal-b.td{border-color:var(--cb)}
-.cal-b:disabled{opacity:.28;cursor:not-allowed}
-.cal-ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--sep);font-size:12px;color:var(--mut)}
+.cal-ctl button{border:0;background:var(--sf);color:var(--tx);border-radius:8px;padding:4px 9px;font-weight:700}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-d{
+  padding:7px 0;border-radius:9px;border:0;background:var(--sf);
+  color:var(--tx);font-size:12.5px;font-weight:600;
+}
+.cal-d.sel{background:var(--cb);color:#fff}
+.cal-d:disabled{opacity:.32;cursor:not-allowed}
+.cal-ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--mut)}
 
-.step-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
-.btn-back{background:var(--sf2);padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:700}
-.btn-next{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:800;box-shadow:0 6px 18px rgba(37,99,235,.28)}
+.step-nav{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--sep);
+}
+.btn-back{
+  background:var(--sf2);color:var(--tx);border:0;
+  padding:9px 14px;border-radius:11px;font-size:13px;font-weight:600;
+}
+.btn-next{
+  background:var(--cb);color:#fff;border:0;
+  padding:9px 18px;border-radius:11px;font-size:13px;font-weight:700;
+}
 
-/* Swipeable Card Deck Stage */
 .deck-section{display:none}
-.deck-section.show{display:block;animation:fadeUp .35s var(--sp)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-
+.deck-section.show{display:block}
 .deck-toolbar{
-  background:var(--sf);border:1px solid var(--sep);border-radius:18px;
-  padding:12px 15px;margin-bottom:14px;display:flex;justify-content:space-between;
-  align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--sh);
+  background:var(--sf);border-radius:18px;
+  padding:13px 15px;margin-bottom:12px;box-shadow:var(--sh);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
 }
-.deck-meta b{display:block;font-size:15px}
-.deck-meta small{color:var(--mut);font-size:12px;font-weight:600}
-
-.swipe-arena{
-  position:relative;min-height:430px;display:flex;align-items:center;justify-content:center;
-  touch-action:pan-y;user-select:none;margin-bottom:14px;
-}
-.swipe-card{
-  width:100%;max-width:460px;background:var(--sf);border:1px solid var(--sep);
-  border-radius:24px;overflow:hidden;box-shadow:var(--sh);
-  transition:transform .34s var(--sp),opacity .28s ease,border-color .2s;
-}
-.swipe-card.feat{border-color:var(--cb)}
-.swipe-card.near{border-color:rgba(217,119,6,.5)}
-.swipe-card.anim-left{transform:translateX(-115%) rotate(-8deg);opacity:0}
-.swipe-card.anim-right{transform:translateX(115%) rotate(8deg);opacity:0}
-
-.s-media{height:190px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1D4ED8,#06B6D4);display:grid;place-items:center}
-.s-media img{width:100%;height:100%;object-fit:cover}
-.s-mono{text-align:center;color:#fff;padding:14px}
-.s-mono b{display:block;font-size:38px;font-weight:800}
-.s-mono small{font-size:12px;opacity:.9;font-weight:600}
-
-.s-area{position:absolute;top:12px;left:12px;background:rgba(15,23,42,.78);color:#fff;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:700}
-.s-feat{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,var(--cb),#06B6D4);color:#fff;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800}
-.s-price{position:absolute;bottom:12px;right:12px;background:var(--sf);color:var(--tx);padding:5px 11px;border-radius:9px;font-size:12.5px;font-weight:800;border:1px solid var(--sep)}
-
-.s-body{padding:16px 18px 18px}
-.s-body h3{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.02em}
-.s-addr{font-size:12.5px;color:var(--mut);margin-bottom:10px}
-.s-rooms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.s-rm{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--sep)}
-.s-pkgs{background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:12px}
-.s-prow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--sep)}
-.s-prow:last-child{border:0}
-.s-prow span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.s-prow b{white-space:nowrap}
-
-.s-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.s-tg{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--sf2);color:var(--mut)}
-.s-tg.ok{background:var(--okbg);color:var(--ok)}
-.s-tg.wn{background:var(--wnbg);color:var(--wn)}
-
-.s-actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
-.btn-det{background:var(--sf2);padding:10px;border-radius:11px;font-size:12.5px;font-weight:700;text-align:center}
-.btn-bk{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;padding:10px;border-radius:11px;font-size:12.5px;font-weight:800;text-align:center}
-
-.swipe-ctl{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
-.sw-btn{background:var(--sf);border:1px solid var(--sep);padding:10px 18px;border-radius:12px;font-size:13.5px;font-weight:800;box-shadow:var(--sh)}
-.sw-btn.pri{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;border:0}
-
-/* Modals */
-.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(7,11,20,.55);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
-.modal-bg.open{display:flex}
-.modal-box{width:100%;max-width:740px;max-height:88vh;overflow:auto;background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
-.cmp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-.cmp-table th,.cmp-table td{padding:10px;border-bottom:1px solid var(--sep);text-align:left;vertical-align:top}
-.cmp-table th{color:var(--mut);font-size:11.5px;text-transform:uppercase}
-.err{color:#DC2626;font-size:12.5px;min-height:18px;margin:6px 0}
-.okmsg{color:var(--ok);font-size:12.5px;min-height:18px;margin:6px 0}
-.empty{width:100%;max-width:460px;text-align:center;padding:42px 20px;background:var(--sf);border:1px solid var(--sep);border-radius:20px;color:var(--mut)}
-
-/* Business Identity, What We Do & What We Provide (Scroll Reveal + Animated Accents) */
-.biz-sec{margin-top:34px;display:grid;gap:18px}
-.biz-hero-band{
-  background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:22px;
-  box-shadow:var(--sh);position:relative;overflow:hidden;
-  opacity:0;transform:translateY(22px);transition:opacity .65s var(--sp),transform .65s var(--sp);
-}
-.biz-hero-band.vis{opacity:1;transform:translateY(0)}
-.biz-hero-band::after{
-  content:'';position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;
-  background:radial-gradient(circle,rgba(37,99,235,.16),transparent 70%);
-  animation:pulseGlow 4.5s ease-in-out infinite alternate;pointer-events:none;
-}
-@keyframes pulseGlow{0%{transform:scale(.95)}100%{transform:scale(1.12)}}
-.biz-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--cb);background:var(--sf2);padding:4px 11px;border-radius:99px;margin-bottom:8px}
-.biz-hero-band h2{margin:0 0 8px;font-size:clamp(21px,3.4vw,28px);font-weight:800;letter-spacing:-.02em}
-.biz-hero-band p{margin:0;color:var(--mut);font-size:14.5px;max-width:740px}
-
-.biz-grid{display:grid;gap:14px}
-@media(min-width:720px){.biz-grid{grid-template-columns:repeat(3,1fr)}}
-.biz-card{
-  background:var(--sf);border:1px solid var(--sep);border-radius:20px;padding:18px;
-  box-shadow:var(--sh);position:relative;overflow:hidden;
-  opacity:0;transform:translateY(24px);
-  transition:opacity .6s var(--sp),transform .6s var(--sp),border-color .22s;
-}
-.biz-card.vis{opacity:1;transform:translateY(0)}
-.biz-card:hover{transform:translateY(-3px);border-color:var(--cb)}
-.biz-ic{
-  width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--cb),#06B6D4);
-  color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:10px;
-  box-shadow:0 6px 16px rgba(37,99,235,.22);
-}
-.biz-card h3{margin:0 0 6px;font-size:17px;font-weight:800}
-.biz-card p{margin:0;font-size:13.5px;color:var(--mut)}
-
-.provide-band{
-  background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:20px;
-  box-shadow:var(--sh);opacity:0;transform:translateY(22px);
-  transition:opacity .65s var(--sp),transform .65s var(--sp);
-}
-.provide-band.vis{opacity:1;transform:translateY(0)}
-.provide-list{display:grid;gap:10px;margin-top:12px}
-@media(min-width:680px){.provide-list{grid-template-columns:1fr 1fr}}
-.prov-item{
-  background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:12px 14px;
-  display:flex;gap:10px;align-items:flex-start;transition:transform .2s var(--sp),border-color .2s;
-}
-.prov-item:hover{transform:translateX(3px);border-color:var(--cb)}
-.prov-dot{
-  width:22px;height:22px;border-radius:50%;background:var(--okbg);color:var(--ok);
-  display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;margin-top:1px;
-}
-.prov-item b{display:block;font-size:14px;margin-bottom:2px}
-.prov-item small{display:block;font-size:12.5px;color:var(--mut)}
-
-.biz-foot{
-  margin-top:6px;background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;
-  border-radius:22px;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;
-  gap:14px;flex-wrap:wrap;box-shadow:0 12px 30px rgba(37,99,235,.28);
-  opacity:0;transform:translateY(20px);transition:opacity .65s var(--sp),transform .65s var(--sp);
-}
-.biz-foot.vis{opacity:1;transform:translateY(0)}
-.biz-foot h3{margin:0 0 3px;font-size:19px;font-weight:800}
-.biz-foot p{margin:0;font-size:13px;opacity:.9}
-.biz-foot-btn{background:#fff;color:var(--cb2);padding:10px 18px;border-radius:11px;font-size:13px;font-weight:800}
-
-
-.role-split{
-  display:grid;gap:10px;margin-bottom:16px;
-}
-@media(min-width:680px){.role-split{grid-template-columns:1fr 1fr}}
-.role-box{
-  background:var(--sf);border:1px solid var(--sep);border-radius:18px;
-  padding:14px 16px;box-shadow:var(--sh);display:flex;align-items:center;
-  justify-content:space-between;gap:12px;
-}
-.role-box b{display:block;font-size:15px;font-weight:800}
-.role-box small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
-
-
-body.search-focus-mode header .nav-acts #openCafeLoginBtn,
-body.search-focus-mode header .nav-acts #openAdminLoginBtn,
-body.search-focus-mode header .nav-acts #openRegisterBtn,
-body.search-focus-mode .cb-banner-sec,
-body.search-focus-mode .role-split,
-body.search-focus-mode .biz-sec{
-  display:none !important;
-}
-.deck-cmp-bar{
-  background:var(--sf);border:1px solid var(--sep);border-left:4px solid var(--cb);
-  border-radius:16px;padding:10px 14px;margin-bottom:14px;
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--sh);
-}
-.scroll-grid{
-  display:grid;gap:15px;margin-bottom:16px;
-}
-@media(min-width:680px){.scroll-grid{grid-template-columns:repeat(2,1fr)}}
-.mini-vcard{
-  background:var(--sf);border:1px solid var(--sep);border-radius:20px;overflow:hidden;
-  box-shadow:var(--sh);display:flex;flex-direction:column;
-}
-.mini-vcard.feat{border-color:var(--cb)}
-.mini-vcard.near{border-color:rgba(217,119,6,.45)}
-.mini-media{height:150px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1D4ED8,#06B6D4);display:grid;place-items:center}
-.mini-media img{width:100%;height:100%;object-fit:cover}
-.mini-body{padding:14px;flex:1;display:flex;flex-direction:column}
-.mini-body h3{margin:0 0 4px;font-size:17.5px;font-weight:800}
-
-
+.deck-meta b{display:block;font-size:15.5px;font-weight:700}
+.deck-meta small{color:var(--mut);font-size:12px}
 .area-fallback-note{
-  background:var(--wnbg);color:var(--wn);border:1px solid rgba(217,119,6,.32);
-  border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:700;
-  display:none;
+  background:var(--wnbg);color:var(--wn);
+  border-radius:12px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;font-weight:600;display:none;
 }
 .area-fallback-note.show{display:block}
+.deck-cmp-bar{
+  background:var(--sf);border-left:4px solid var(--cb);
+  border-radius:14px;padding:10px 14px;margin-bottom:14px;box-shadow:var(--sh);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.swipe-arena{display:flex;justify-content:center;margin-bottom:14px}
+.swipe-card{
+  width:100%;max-width:460px;background:var(--sf);
+  border-radius:22px;overflow:hidden;box-shadow:var(--sh2);
+}
+.s-media{
+  height:185px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#007AFF,#5856D6);display:grid;place-items:center;color:#fff;
+}
+.s-media img{width:100%;height:100%;object-fit:cover}
+.s-mono{text-align:center}
+.s-mono b{display:block;font-size:36px}
+.s-mono small{font-size:12px;opacity:.9}
+.s-area{
+  position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;
+  padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;
+}
+.s-feat{
+  position:absolute;left:10px;top:10px;background:#FF9500;color:#000;
+  padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;
+}
+.s-price{
+  position:absolute;right:10px;bottom:10px;background:var(--sf);color:var(--tx);
+  padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;
+}
+.s-body{padding:15px}
+.s-body h3{margin:0 0 4px;font-size:19px;font-weight:700}
+.s-addr{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.s-rooms{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.s-rm{font-size:11.5px;font-weight:600;background:var(--sf2);padding:3px 8px;border-radius:8px}
+.s-pkgs{background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.s-prow{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
+.s-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.s-tg{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sf2)}
+.s-tg.ok{background:var(--okbg);color:var(--ok)}
+.s-tg.wn{background:var(--wnbg);color:var(--wn)}
+.s-actions{display:grid;gap:7px}
+.btn-det{
+  background:var(--sf2);color:var(--tx);border:0;
+  padding:9px 10px;border-radius:11px;font-size:12.5px;font-weight:600;
+}
+.btn-bk{
+  background:var(--cb);color:#fff;text-decoration:none;
+  padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:700;text-align:center;
+}
+.scroll-grid{display:grid;gap:14px;margin-bottom:16px}
+@media(min-width:680px){.scroll-grid{grid-template-columns:repeat(2,1fr)}}
+.mini-vcard{
+  background:var(--sf);border-radius:20px;
+  overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;
+}
+.mini-media{
+  height:145px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#007AFF,#5856D6);display:grid;place-items:center;color:#fff;
+}
+.mini-media img{width:100%;height:100%;object-fit:cover}
+.mini-body{padding:14px;flex:1;display:flex;flex-direction:column}
+.mini-body h3{margin:0 0 4px;font-size:17px;font-weight:700}
+.swipe-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw-btn{
+  background:var(--sf);color:var(--tx);border:0;box-shadow:var(--sh);
+  padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;
+}
+.sw-btn.pri{background:var(--cb);color:#fff}
+.empty{
+  background:var(--sf);border-radius:18px;
+  padding:28px 18px;text-align:center;color:var(--mut);width:100%;box-shadow:var(--sh);
+}
+
+/* Website Strip & Footer */
+.web-strip{display:grid;gap:10px;margin-top:18px}
+@media(min-width:680px){.web-strip{grid-template-columns:repeat(3,1fr)}}
+.ws-card{
+  background:var(--sf);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);
+}
+.ws-card b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
+.ws-card small{display:block;font-size:12px;color:var(--mut)}
+.site-foot{
+  margin-top:20px;padding-top:14px;border-top:1px solid var(--sep);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  font-size:12px;color:var(--mut);
+}
+
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:60;
+}
+.modal-bg.open{display:flex}
+.modal-box{
+  width:100%;max-width:540px;max-height:88vh;overflow:auto;
+  background:var(--sf);color:var(--tx);
+  border-radius:20px;padding:18px;box-shadow:var(--sh2);
+}
+.err{color:#FF3B30;font-size:12.5px;font-weight:600;margin-top:8px}
+.okmsg{color:var(--ok);font-size:12.5px;font-weight:600;margin-top:8px}
+
+body.search-focus-mode header .nav-acts #cornerMenuBtn,
+body.search-focus-mode .cb-banner-sec,
+body.search-focus-mode .cust-hero,
+body.search-focus-mode .web-strip,
+body.search-focus-mode .site-foot{
+  display:none !important;
+}
 
 </style>
 </head>
 <body>
+
 <header>
   <div class="nav">
     <a class="brand" href="#">
-      <span class="cb-badge">COBALT</span>
+      <span class="cb-badge">iOS</span>
       <span>Party Rooms</span>
       <span class="loc-chip" id="hdrCity">Gujarat · Surat</span>
     </a>
     <div class="nav-acts">
       <button type="button" class="btn-s" id="themeBtn" aria-label="Theme">🌓</button>
-      <button type="button" class="btn-s" id="openTrackModalBtn">Track Booking</button>
-      <button type="button" class="btn-cb" id="openCafeLoginBtn">Partner Login</button>
+      <button type="button" class="btn-s" id="cornerMenuBtn">Sign In / Partner ▾</button>
+      <div class="corner-menu" id="cornerMenu">
+        <button type="button" class="corner-item" id="roleCafeLoginBtn">Cafe Login</button>
+        <button type="button" class="corner-item" id="roleRegCafeBtn">List Your Cafe</button>
+        <button type="button" class="corner-item" id="openAdminLoginBtn">Admin Login</button>
+      </div>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- Promo Banner Carousel (Auto-adjusts with or without image) -->
-  <section class="cb-banner-sec" id="cbBannerSec" aria-label="Promotions & Ads">
+  <section class="cb-banner-sec" id="cbBannerSec" aria-label="Promotions">
     <div class="cb-stage" id="cbStage"></div>
     <div class="cb-dots" id="cbDots"></div>
   </section>
 
-  <!-- One-by-One Flipping Questions -->
-  
-  <!-- Organized Customer vs Partner Hub -->
-  <div class="role-split" aria-label="Customer and Partner Paths">
-    <div class="role-box">
-      <div>
-        <b>Customer — Room Dhundein Ya Booking Track Karein</b>
-        <small>Area &amp; date se naya room khojein ya apni booking ka status, bill aur invite dekhein.</small>
+  <!-- Customer Landing: Two Clear Options -->
+  <section class="cust-hero">
+    <h1>Party Room Book Karna Hai?</h1>
+    <p>Apne area ka room khojein ya OTP se booking status, bill aur invite dekhein.</p>
+    <div class="two-opts">
+      <div class="opt-tile">
+        <div>
+          <span class="opt-badge">01 · Discovery</span>
+          <h2>Find &amp; Book Room</h2>
+          <small>Area &amp; date chunein, swipe/scroll karein aur compare karein.</small>
+        </div>
+        <button type="button" class="btn-cb" id="heroFindRoomBtn" style="width:100%">Find Room →</button>
       </div>
-      <div style="display:flex;gap:7px;flex:none;flex-wrap:wrap">
-        <button type="button" class="btn-cb" id="goCustomerStepsBtn">Find Room</button>
-        <button type="button" class="btn-s" id="roleTrackBtn">Track Status</button>
-      </div>
-    </div>
-    <div class="role-box">
-      <div>
-        <b>Cafe Partner &amp; Admin Console</b>
-        <small>Apne cafe ki bookings chalayein, naya cafe register karein ya admin panel kholein.</small>
-      </div>
-      <div style="display:flex;gap:7px;flex:none;flex-wrap:wrap">
-        <button type="button" class="btn-s" id="roleCafeLoginBtn">Cafe Login</button>
-        <button type="button" class="btn-s" id="roleRegCafeBtn" style="background:var(--sf2);color:var(--cb2)">Register</button>
-        <button type="button" class="btn-s" id="openAdminLoginBtn">Admin</button>
-      </div>
-    </div>
-  </div>
 
+      <div class="opt-tile">
+        <div>
+          <span class="opt-badge">02 · My Booking</span>
+          <h2>Track Booking</h2>
+          <small>Mobile, date aur 4-digit OTP se bill aur invitation card kholein.</small>
+        </div>
+        <button type="button" class="btn-s" id="heroTrackBtn" style="width:100%;justify-content:center;padding:10px 14px">Track Status &amp; Bill</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Step Flip Filter Card -->
   <div class="persp">
     <div class="step-card" id="stepCard">
       <div class="step-top">
         <div class="step-pills" id="stepPills">
-          <button type="button" class="sp-dot on" data-go="1">1. Location</button>
+          <button type="button" class="sp-dot on" data-go="1">1. City</button>
           <button type="button" class="sp-dot" data-go="2">2. Area</button>
           <button type="button" class="sp-dot" data-go="3">3. Date</button>
           <button type="button" class="sp-dot" data-go="4">4. Search</button>
         </div>
-        <button type="button" class="btn-s" id="jumpDeckBtn" style="padding:6px 12px;font-size:12px">See Cards →</button>
+        <button type="button" class="btn-s" id="jumpDeckBtn">See Cards →</button>
       </div>
 
-      <!-- Q1: State & City -->
       <div id="qStep1">
-        <h1 class="q-title">Kaunse State aur City me room chahiye?</h1>
-        <p class="q-sub">Pehle State aur City chunein, phir next step flip hoga.</p>
+        <h2 class="q-title">State aur City chunein</h2>
+        <p class="q-sub">Location select karein.</p>
         <div class="area-pair">
           <div>
-            <label class="lbl" for="stateSel">Select State</label>
+            <label class="lbl" for="stateSel">State</label>
             <select id="stateSel">
               <option value="Gujarat" selected>Gujarat</option>
               <option value="All">All States</option>
             </select>
           </div>
           <div>
-            <label class="lbl" for="citySel">Select City</label>
+            <label class="lbl" for="citySel">City</label>
             <select id="citySel">
               <option value="Surat" selected>Surat</option>
               <option value="Ahmedabad">Ahmedabad</option>
@@ -400,57 +389,54 @@ body.search-focus-mode .biz-sec{
         </div>
       </div>
 
-      <!-- Q2: Area (Select + Type) -->
       <div id="qStep2" style="display:none">
-        <h2 class="q-title">Kaunsa Area pasand hai?</h2>
-        <p class="q-sub">Area dropdown se chunein ya type karein — pehle aapka area, phir 3–4 nazdeeki areas swipe me aayenge.</p>
+        <h2 class="q-title">Kaunsa Area chahiye?</h2>
+        <p class="q-sub">Chunein ya type karein; na mile to doosre area ke cards dikhenge.</p>
         <div class="area-pair">
           <div>
-            <label class="lbl" for="areaSel">Select Area</label>
+            <label class="lbl" for="areaSel">Area List</label>
             <select id="areaSel"></select>
           </div>
           <div>
-            <label class="lbl" for="areaTypeInput">Ya Area Type Karein</label>
+            <label class="lbl" for="areaTypeInput">Area Type</label>
             <input id="areaTypeInput" type="search" placeholder="e.g. Vesu, Adajan, Piplod">
           </div>
         </div>
       </div>
 
-      <!-- Q3: Date (Max 2 Months Ahead) -->
       <div id="qStep3" style="display:none">
-        <h2 class="q-title">Kis Date ke liye booking chahiye?</h2>
-        <p class="q-sub">Aaj se maximum 2 mahine aage tak ki date select kar sakte hain.</p>
+        <h2 class="q-title">Booking Date chunein</h2>
+        <p class="q-sub">Aaj se 2 mahine aage tak.</p>
         <button type="button" class="dt-trig" id="datePickerBtn">
-          <span id="dateBtnText">Select Date</span>
-          <small>Choose Date ▾</small>
+          <span id="dateBtnText">-- Select Date --</span>
+          <small>Calendar ▾</small>
         </button>
         <div class="cal-box" id="calPop">
           <div class="cal-hd">
             <b id="calMonthLbl">Month Year</b>
             <div class="cal-ctl">
-              <button type="button" id="calPrevBtn">‹ Prev</button>
-              <button type="button" id="calNextBtn">Next ›</button>
+              <button type="button" id="calPrevBtn">‹</button>
+              <button type="button" id="calNextBtn">›</button>
             </div>
           </div>
           <div class="cal-days" id="calGrid"></div>
           <div class="cal-ft">
-            <span>Max 2 months ahead booking</span>
-            <button type="button" class="btn-s" id="calTodayBtn" style="padding:5px 10px;font-size:11.5px">Today</button>
+            <span>Max 2 months ahead</span>
+            <button type="button" class="btn-s" id="calTodayBtn">Today</button>
           </div>
         </div>
       </div>
 
-      <!-- Q4: Optional Keyword & Sort -> Reveal Swipe Deck -->
       <div id="qStep4" style="display:none">
-        <h2 class="q-title">Koi khaas naam ya package search karna hai?</h2>
-        <p class="q-sub">Optional hai — ab swipe deck me ek-ek karke poori details aayengi.</p>
+        <h2 class="q-title">Naam / Package &amp; Sort</h2>
+        <p class="q-sub">Optional filter — phir cards dekhein.</p>
         <div class="area-pair">
           <div>
-            <label class="lbl" for="qInput">Search Keyword (Optional)</label>
-            <input id="qInput" type="search" placeholder="Cafe naam ya package (custom note booking me)">
+            <label class="lbl" for="qInput">Keyword</label>
+            <input id="qInput" type="search" placeholder="Cafe naam ya package">
           </div>
           <div>
-            <label class="lbl" for="sortSel">Sort By</label>
+            <label class="lbl" for="sortSel">Sort</label>
             <select id="sortSel">
               <option value="pop">Featured &amp; Recommended</option>
               <option value="low">Price: Low to High</option>
@@ -461,7 +447,7 @@ body.search-focus-mode .biz-sec{
       </div>
 
       <div class="step-nav">
-        <button type="button" class="btn-back" id="stepPrevBtn" style="visibility:hidden">← Previous</button>
+        <button type="button" class="btn-back" id="stepPrevBtn" style="visibility:hidden">← Back</button>
         <div style="display:flex;gap:8px;align-items:center">
           <button type="button" class="btn-back" id="resetAllBtn">Reset</button>
           <button type="button" class="btn-next" id="stepNextBtn">Next →</button>
@@ -470,12 +456,12 @@ body.search-focus-mode .biz-sec{
     </div>
   </div>
 
-  <!-- Clean Customer Search Deck (Swipe + Scroll + Multi-Select Compare) -->
+  <!-- Customer Discovery Deck -->
   <section class="deck-section" id="deckSection">
     <div class="deck-toolbar">
       <div class="deck-meta">
         <b id="deckHeading">Suggestions</b>
-        <small id="deckSub">Swipe left / right, scroll karein, ya cafes tick karke compare karein</small>
+        <small id="deckSub">Swipe, scroll ya compare karein</small>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
         <button type="button" class="btn-s" id="chipAllBtn" style="background:var(--cb);color:#fff">All</button>
@@ -489,8 +475,8 @@ body.search-focus-mode .biz-sec{
 
     <div class="area-fallback-note" id="areaFallbackNote"></div>
     <div class="deck-cmp-bar" id="deckCmpBar">
-      <span id="deckCmpTxt" style="font-size:13px;font-weight:700">2–4 cafes par Cmp tick karke compare karein</span>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span id="deckCmpTxt" style="font-size:12.5px;font-weight:700">2–4 cafes par Cmp tick karein</span>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
         <button type="button" class="btn-s" id="deckClearCmpBtn" style="display:none">Clear</button>
         <button type="button" class="btn-s" id="previewCmpBtn">Sample Compare</button>
         <button type="button" class="btn-cb" id="deckOpenCmpBtn" style="display:none">Compare Selected</button>
@@ -500,160 +486,113 @@ body.search-focus-mode .biz-sec{
     <div class="swipe-arena" id="swipeArena">
       <div class="empty">Loading venues…</div>
     </div>
-
     <div class="scroll-grid" id="scrollGrid" style="display:none"></div>
-
     <div class="swipe-ctl" id="swipeCtlRow">
-      <button type="button" class="sw-btn" id="swipePrevBtn">← Prev (Back)</button>
-      <span id="deckCounter" style="font-size:13px;font-weight:800;color:var(--mut)">0 / 0</span>
-      <button type="button" class="sw-btn pri" id="swipeNextBtn">Next (Swipe) →</button>
+      <button type="button" class="sw-btn" id="swipePrevBtn">← Prev</button>
+      <span id="deckCounter" style="font-size:12.5px;font-weight:700;color:var(--mut)">0 / 0</span>
+      <button type="button" class="sw-btn pri" id="swipeNextBtn">Next →</button>
     </div>
   </section>
 
-  <!-- Business Identity, What We Do & What We Provide -->
-  <section class="biz-sec" id="aboutBusiness" aria-label="About Our Business">
-    <div class="biz-hero-band anim-rev">
-      <div class="biz-kicker">✦ Hum Kaun Hain &amp; Kya Karte Hain</div>
-      <h2>Party Rooms &amp; Cafe Discovery + Smart Booking Ecosystem</h2>
-      <p>Hum ek hyperlocal party room &amp; celebration space platform hain — shuruat <strong>Surat, Gujarat</strong> se karte hue. Ek taraf hum customers ko area-wise rooms aur packages compare karke seedha slot book karne ki suvidha dete hain, aur doosri taraf cafe/party room owners ko unka apna direct booking link, live slot diary, WhatsApp billing aur hisaab-kitaab ka complete system provide karte hain.</p>
+  <!-- Minimal Website Strip -->
+  <section class="web-strip" aria-label="Highlights">
+    <div class="ws-card">
+      <b>Area + 2-Month Slots</b>
+      <small>Rooms, packages aur pricing ek jagah.</small>
     </div>
-
-    <div class="biz-grid">
-      <div class="biz-card anim-rev">
-        <div class="biz-ic">01</div>
-        <h3>Hum Kya Hain</h3>
-        <p>Ek dedicated Party Room &amp; Celebration Venue network — jahan verified party rooms, lounges aur cafes ek hi jagah discover aur manage hote hain.</p>
-      </div>
-      <div class="biz-card anim-rev">
-        <div class="biz-ic">02</div>
-        <h3>Hum Kya Karte Hain</h3>
-        <p>Customers ke liye area aur date ke hisaab se rooms/packages compare karna aasaan banate hain, aur cafes ko double-booking se bacha kar smart diary dete hain.</p>
-      </div>
-      <div class="biz-card anim-rev">
-        <div class="biz-ic">03</div>
-        <h3>Dual Booking Mode</h3>
-        <p>Marketplace se naye customers laate hain aur har cafe ko uska apna direct booking link bhi dete hain taaki unke apne customers unhi ke paas book karein.</p>
-      </div>
+    <div class="ws-card">
+      <b>OTP Status &amp; Bill</b>
+      <small>WhatsApp OTP + link se bill aur invite.</small>
     </div>
-
-    <div class="provide-band anim-rev">
-      <div class="biz-kicker">✦ Hum Kya-Kya Provide Karte Hain</div>
-      <h2 style="margin:0 0 4px;font-size:21px;font-weight:800">Customers aur Cafe Owners — Dono Ke Liye</h2>
-      <div class="provide-list">
-        <div class="prov-item">
-          <span class="prov-dot">✓</span>
-          <div><b>Area + Nearby Room Discovery</b><small>Apne area ke saath 3–4 nazdeeki areas ke options, timings aur starting prices ek saath dekhein.</small></div>
-        </div>
-        <div class="prov-item">
-          <span class="prov-dot">✓</span>
-          <div><b>Side-by-Side Comparison</b><small>Rooms, fixed-hour packages, timings aur prices compare karke best room chunein.</small></div>
-        </div>
-        <div class="prov-item">
-          <span class="prov-dot">✓</span>
-          <div><b>Direct Cafe Booking Link &amp; QR</b><small>Har cafe ka apna clean booking page aur QR standee — bina kisi distraction ke.</small></div>
-        </div>
-        <div class="prov-item">
-          <span class="prov-dot">✓</span>
-          <div><b>Live Slots, Add-ons &amp; WhatsApp Billing</b><small>Slot clash check, custom notes, add-on charges, advance/balance hisaab aur instant WhatsApp updates.</small></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="biz-foot anim-rev">
-      <div>
-        <h3>Apna Party Room / Cafe List Karna Hai?</h3>
-        <p>2-month booking calendar, direct booking link aur smart management dashboard ke saath onboard karein.</p>
-      </div>
-      <button type="button" class="biz-foot-btn" id="footRegBtn">Register Your Cafe →</button>
+    <div class="ws-card">
+      <b>Direct Cafe Diary</b>
+      <small>Cafe partners ke liye live slot &amp; add-on diary.</small>
     </div>
   </section>
 
+  <footer class="site-foot">
+    <span>Party Rooms · Surat, Gujarat</span>
+    <span>Customer Discovery &amp; Partner Booking Suite</span>
+  </footer>
 </main>
 
-<!-- Details / Comparison Modal -->
 <div class="modal-bg" id="cmpModal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 id="cmpTitle" style="margin:0;font-size:19px">Venue Details</h2>
+      <h2 id="cmpTitle" style="margin:0;font-size:18px">Venue Details</h2>
       <button type="button" class="btn-s" id="closeCmpBtn">Close</button>
     </div>
     <div id="cmpBody"></div>
   </div>
 </div>
 
-<!-- 1. Separate Cafe Client Login Modal -->
 <div class="modal-bg" id="cafeLoginModal">
   <div class="modal-box" style="max-width:390px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div><b style="font-size:17px">Cafe Client Login</b><div style="font-size:12px;color:var(--mut)">Apne cafe bookings aur dashboard ke liye</div></div>
+      <div><b style="font-size:17px">Cafe Login</b><div style="font-size:12px;color:var(--mut)">Partner dashboard</div></div>
       <button type="button" class="btn-s" data-close="cafeLoginModal">Close</button>
     </div>
-    <div style="margin-bottom:10px"><input id="li_em" type="email" placeholder="Cafe Owner Email" autocomplete="email"></div>
+    <div style="margin-bottom:10px"><input id="li_em" type="email" placeholder="Email" autocomplete="email"></div>
     <div style="margin-bottom:10px"><input id="li_pw" type="password" placeholder="Password" autocomplete="current-password"></div>
-    <button type="button" class="btn-cb" style="width:100%;padding:12px;border-radius:11px" id="doLogin">Sign In to Cafe Panel</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px" id="doLogin">Sign In</button>
     <div class="err" id="li_err"></div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)">
-      <span>Naya cafe add karna hai?</span>
-      <button type="button" id="switchToRegBtn" style="background:none;color:var(--cb);font-weight:700;padding:0">Register Cafe →</button>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
+      <span>Naya cafe?</span>
+      <button type="button" id="switchToRegBtn" style="background:none;border:0;color:var(--cb);font-weight:700;padding:0">List Cafe →</button>
     </div>
   </div>
 </div>
 
-<!-- 2. Separate Register New Cafe Modal -->
 <div class="modal-bg" id="registerCafeModal">
   <div class="modal-box" style="max-width:410px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div><b style="font-size:17px">Register New Cafe</b><div style="font-size:12px;color:var(--mut)">Apna party room / cafe list karein</div></div>
+      <div><b style="font-size:17px">List New Cafe</b><div style="font-size:12px;color:var(--mut)">Apna party room register karein</div></div>
       <button type="button" class="btn-s" data-close="registerCafeModal">Close</button>
     </div>
-    <div style="margin-bottom:10px"><input id="su_nm" type="text" placeholder="Cafe / Party Room Name *"></div>
-    <div style="margin-bottom:10px"><input id="su_ph" type="tel" placeholder="WhatsApp Number (10 digits) *"></div>
-    <div style="margin-bottom:10px"><label class="lbl">Select Area *</label><select id="su_area"><option value="Vesu">Vesu</option><option value="Adajan">Adajan</option><option value="Piplod">Piplod</option><option value="Pal">Pal</option><option value="Citylight">Citylight</option><option value="Ghod Dod Road">Ghod Dod Road</option><option value="Althan">Althan</option><option value="VIP Road">VIP Road</option><option value="Bharthana">Bharthana</option><option value="Katargam">Katargam</option><option value="Varachha">Varachha</option><option value="Udhna">Udhna</option><option value="Pandesara">Pandesara</option><option value="Majura Gate">Majura Gate</option><option value="Ring Road">Ring Road</option><option value="Athwa">Athwa</option><option value="Nanpura">Nanpura</option><option value="Rander">Rander</option><option value="Jahangirpura">Jahangirpura</option><option value="Amroli">Amroli</option><option value="Punagam">Punagam</option><option value="Parvat Patiya">Parvat Patiya</option><option value="Dindoli">Dindoli</option><option value="Sachin">Sachin</option><option value="Hazira">Hazira</option></select></div>
-    <div style="margin-bottom:10px"><input id="su_em" type="email" placeholder="Email address *"></div>
-    <div style="margin-bottom:10px"><input id="su_pw" type="password" placeholder="Create password (8+ chars) *"></div>
-    <button type="button" class="btn-cb" style="width:100%;padding:12px;border-radius:11px" id="doSignup">Create Cafe Account</button>
+    <div style="margin-bottom:9px"><input id="su_nm" type="text" placeholder="Cafe / Party Room Name *"></div>
+    <div style="margin-bottom:9px"><input id="su_ph" type="tel" placeholder="WhatsApp Number (10 digits) *"></div>
+    <div style="margin-bottom:9px"><label class="lbl">Area *</label><select id="su_area"><option value="Vesu">Vesu</option><option value="Adajan">Adajan</option><option value="Piplod">Piplod</option><option value="Pal">Pal</option><option value="Citylight">Citylight</option><option value="Ghod Dod Road">Ghod Dod Road</option><option value="Althan">Althan</option><option value="VIP Road">VIP Road</option><option value="Bharthana">Bharthana</option><option value="Katargam">Katargam</option><option value="Varachha">Varachha</option><option value="Udhna">Udhna</option><option value="Pandesara">Pandesara</option><option value="Majura Gate">Majura Gate</option><option value="Ring Road">Ring Road</option><option value="Athwa">Athwa</option><option value="Nanpura">Nanpura</option><option value="Rander">Rander</option><option value="Jahangirpura">Jahangirpura</option><option value="Amroli">Amroli</option><option value="Punagam">Punagam</option><option value="Parvat Patiya">Parvat Patiya</option><option value="Dindoli">Dindoli</option><option value="Sachin">Sachin</option><option value="Hazira">Hazira</option></select></div>
+    <div style="margin-bottom:9px"><input id="su_em" type="email" placeholder="Email *"></div>
+    <div style="margin-bottom:9px"><input id="su_pw" type="password" placeholder="Password (8+ chars) *"></div>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px" id="doSignup">Create Account</button>
     <div class="err" id="su_err"></div>
     <div class="okmsg" id="su_ok"></div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)">
-      <span>Pehle se account hai?</span>
-      <button type="button" id="switchToLoginBtn" style="background:none;color:var(--cb);font-weight:700;padding:0">Cafe Login →</button>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
+      <span>Account hai?</span>
+      <button type="button" id="switchToLoginBtn" style="background:none;border:0;color:var(--cb);font-weight:700;padding:0">Cafe Login →</button>
     </div>
   </div>
 </div>
 
-
-<!-- 4. Customer Booking Status, Bill & Invitation Card Modal (Mobile + Date Privacy) -->
 <div class="modal-bg" id="trackBookingModal">
   <div class="modal-box" style="max-width:460px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div><b style="font-size:17.5px">Track My Booking</b><div style="font-size:12px;color:var(--mut)">Status · Bill · Invitation Card (Mobile + Date)</div></div>
+      <div><b style="font-size:17px">Track Booking</b><div style="font-size:12px;color:var(--mut)">Status · Bill · Invitation Card</div></div>
       <button type="button" class="btn-s" data-close="trackBookingModal">Close</button>
     </div>
-    <p style="font-size:12.5px;color:var(--mut);margin:0 0 10px">Privacy ke liye apna <b>10-digit mobile number</b> aur <b>booking date</b> daalein.</p>
     <div style="display:grid;gap:9px">
-      <div><label class="lbl" for="idx_tr_phone">Mobile Number *</label><input id="idx_tr_phone" type="tel" placeholder="10-digit mobile number"></div>
+      <div><label class="lbl" for="idx_tr_phone">Mobile Number *</label><input id="idx_tr_phone" type="tel" placeholder="10-digit mobile"></div>
       <div><label class="lbl" for="idx_tr_date">Booking Date *</label><input id="idx_tr_date" type="date"></div>
-      <div><label class="lbl" for="idx_tr_otp">Tracking OTP (4-digit — WhatsApp confirmation se) *</label><input id="idx_tr_otp" type="tel" maxlength="6" placeholder="e.g. 4829"></div>
-      <div><label class="lbl" for="idx_tr_time">Slot Time (Optional — ek hi din me 2 booking ho to)</label><input id="idx_tr_time" type="time"></div>
+      <div><label class="lbl" for="idx_tr_otp">4-Digit OTP *</label><input id="idx_tr_otp" type="tel" maxlength="6" placeholder="WhatsApp confirmation OTP"></div>
+      <div><label class="lbl" for="idx_tr_time">Slot Time (Optional)</label><input id="idx_tr_time" type="time"></div>
     </div>
-    <button type="button" class="btn-cb" style="width:100%;padding:11px;border-radius:11px;margin-top:12px" id="idxDoTrackBtn">Check Status, Bill &amp; Invite</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:12px" id="idxDoTrackBtn">Check Status, Bill &amp; Invite</button>
     <div id="idxTrackOut" style="margin-top:12px"></div>
   </div>
 </div>
 
-<!-- 3. Separate Admin Panel Login Modal -->
 <div class="modal-bg" id="adminLoginModal">
-  <div class="modal-box" style="max-width:380px;border-color:var(--cb)">
+  <div class="modal-box" style="max-width:380px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div><b style="font-size:17px">Admin Console Login</b><div style="font-size:12px;color:var(--mut)">Platform Admin Control Panel</div></div>
+      <div><b style="font-size:17px">Admin Login</b><div style="font-size:12px;color:var(--mut)">Admin console</div></div>
       <button type="button" class="btn-s" data-close="adminLoginModal">Close</button>
     </div>
     <div style="margin-bottom:10px"><input id="ad_em" type="email" placeholder="Admin Email" autocomplete="username"></div>
     <div style="margin-bottom:10px"><input id="ad_pw" type="password" placeholder="Admin Password" autocomplete="current-password"></div>
-    <button type="button" class="btn-cb" style="width:100%;padding:12px;border-radius:11px" id="doAdminLogin">Open Admin Panel</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px" id="doAdminLogin">Open Admin</button>
     <div class="err" id="ad_err"></div>
     <div style="margin-top:8px;text-align:right">
-      <a href="admin.html" style="font-size:12px;color:var(--mut)">Direct admin.html page →</a>
+      <a href="admin.html" style="font-size:12px;color:var(--mut)">Direct admin.html →</a>
     </div>
   </div>
 </div>
@@ -661,6 +600,9 @@ body.search-focus-mode .biz-sec{
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+
+
+
 (function(){
   var savedTh=localStorage.getItem('pr_theme');
   if(savedTh)document.documentElement.setAttribute('data-theme',savedTh);
@@ -795,7 +737,7 @@ body.search-focus-mode .biz-sec{
       return;
     }
     if(low==='#about'||low==='about'){
-      var ab=document.getElementById('aboutBusiness');
+      var ab=document.getElementById('stepCard');
       if(ab)ab.scrollIntoView({behavior:'smooth',block:'start'});
       return;
     }
@@ -854,12 +796,7 @@ body.search-focus-mode .biz-sec{
     renderBanners();
   }
 
-  document.getElementById('goCustomerStepsBtn').onclick=function(){
-    document.getElementById('deckSection').classList.remove('show');
-    document.querySelector('.persp').style.display='block';
-    setStep(1);
-    document.getElementById('stepCard').scrollIntoView({behavior:'smooth',block:'start'});
-  };
+  
   document.getElementById('roleCafeLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
   document.getElementById('roleRegCafeBtn').onclick=function(){openModalById('registerCafeModal')};
 
@@ -1349,9 +1286,8 @@ body.search-focus-mode .biz-sec{
       var el=document.getElementById(m);if(el)el.classList.toggle('open',m===id);
     });
   }
-  document.getElementById('openCafeLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
   document.getElementById('openAdminLoginBtn').onclick=function(){openModalById('adminLoginModal')};
-  document.getElementById('openRegisterBtn').onclick=function(){openModalById('registerCafeModal')};
+  
   document.getElementById('switchToRegBtn').onclick=function(){openModalById('registerCafeModal')};
   document.getElementById('switchToLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
   document.querySelectorAll('[data-close]').forEach(function(b){
@@ -1398,7 +1334,7 @@ body.search-focus-mode .biz-sec{
   };
 
 
-  document.getElementById('footRegBtn').onclick=function(){openModalById('registerCafeModal')};
+  
   var bizObs=new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       if(en.isIntersecting){en.target.classList.add('vis');bizObs.unobserve(en.target)}
@@ -1413,8 +1349,6 @@ body.search-focus-mode .biz-sec{
     document.getElementById('idxTrackOut').innerHTML='';
     openModalById('trackBookingModal');
   }
-  document.getElementById('openTrackModalBtn').onclick=openTrackModal;
-  document.getElementById('roleTrackBtn').onclick=openTrackModal;
 
   async function executeTrackQuery(){
     var phRaw=document.getElementById('idx_tr_phone').value.trim();
@@ -1488,9 +1422,46 @@ body.search-focus-mode .biz-sec{
     }
   })();
 
+
+  var cMenuBtn=document.getElementById('cornerMenuBtn'),cMenu=document.getElementById('cornerMenu');
+  if(cMenuBtn&&cMenu){
+    cMenuBtn.onclick=function(e){e.stopPropagation();cMenu.classList.toggle('open')};
+    document.addEventListener('click',function(){cMenu.classList.remove('open')});
+    cMenu.onclick=function(e){e.stopPropagation()};
+  }
+  var heroFindBtn=document.getElementById('heroFindRoomBtn');
+  if(heroFindBtn)heroFindBtn.onclick=function(){
+    document.getElementById('deckSection').classList.remove('show');
+    document.querySelector('.persp').style.display='block';
+    setStep(1);
+    document.getElementById('stepCard').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  var heroTrackBtn=document.getElementById('heroTrackBtn');
+  if(heroTrackBtn)heroTrackBtn.onclick=openTrackModal;
+
+
+  var cMenuBtn=document.getElementById('cornerMenuBtn'),cMenu=document.getElementById('cornerMenu');
+  if(cMenuBtn&&cMenu){
+    cMenuBtn.onclick=function(e){e.stopPropagation();cMenu.classList.toggle('open')};
+    document.addEventListener('click',function(){cMenu.classList.remove('open')});
+    cMenu.onclick=function(e){e.stopPropagation()};
+  }
+  var heroFindBtn=document.getElementById('heroFindRoomBtn');
+  if(heroFindBtn)heroFindBtn.onclick=function(){
+    document.getElementById('deckSection').classList.remove('show');
+    document.querySelector('.persp').style.display='block';
+    setStep(1);
+    document.getElementById('stepCard').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  var heroTrackBtn=document.getElementById('heroTrackBtn');
+  if(heroTrackBtn)heroTrackBtn.onclick=openTrackModal;
+
   loadBanners();
   loadCafes();
 })();
+
+
+
 </script>
 </body>
 </html>
