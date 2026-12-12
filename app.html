@@ -1848,50 +1848,78 @@ window.addEventListener('pagehide',function(){
   persistTel(true);
 });
 
+function withTimeout(prom, ms, fallbackVal){
+  return Promise.race([
+    Promise.resolve(prom).catch(function(){return fallbackVal}),
+    new Promise(function(resolve){setTimeout(function(){resolve(fallbackVal)}, ms)})
+  ]);
+}
 async function boot(){
+  var wOv=document.getElementById('wizOv');
+  if(wOv)wOv.className='';
   if(typeof CFG==='undefined'||typeof supabase==='undefined'){
     document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
     try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
     if(!S||!S.rooms)S=emptyState('My Cafe');
     ensure();loadTel();render();return;
   }
-  sb=supabase.createClient(CFG.url,CFG.key);
-  var s=(await sb.auth.getSession()).data.session;
-  if(!s){location.href='index.html';return}
-  UID=s.user.id;
-  var admChk=await sb.from('admins').select('user_id').eq('user_id',UID).maybeSingle();
-  if(admChk&&admChk.data&&admChk.data.user_id){
-    location.href='admin.html';
-    return;
-  }
-  var c=(await sb.from('cafes').select('*').eq('id',UID).single()).data;
-  if(!c){document.getElementById('app').innerHTML='<p class="empty">Account nahi mila. Dobara login karo.</p>';return}
-  var left=Math.ceil((new Date(c.paid_until||c.trial_ends)-new Date())/864e5);
-  document.getElementById('trial').innerHTML='<span>'+(c.status==='active'?'Plan Active: ':'Free Demo: ')+Math.max(left,0)+' days left</span><button data-a="logout">Logout</button>';
-  var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
-  if(!ok){
-    document.getElementById('app').innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
-    document.getElementById('nav').style.display='none';return;
-  }
-  var d=(await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle()).data;
-  if(d&&d.data&&d.data.rooms){S=d.data}else{S=emptyState(c.name);save()}
-  ensure();render();
-  if(!S.setupDone&&S.bookings.length===0)openWiz(1);
-  loadRequests(false);
   try{
-    sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
-      var nr=payload.new;if(!nr||nr.status!=='pending')return;
-      if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
-      showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
-      if(tab==='today')render();
-    }).subscribe();
-  }catch(e){}
-  clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
-  sb.rpc('get_broadcast').then(function(r){
-    var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
-    if(!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
-    e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
-  }).catch(function(){});
+    sb=supabase.createClient(CFG.url,CFG.key);
+    var sRes=await withTimeout(sb.auth.getSession(), 8000, {data:{session:null}});
+    var s=sRes&&sRes.data?sRes.data.session:null;
+    if(!s){location.href='index.html';return}
+    UID=s.user.id;
+    try{S=JSON.parse(localStorage.getItem(K+UID))}catch(e){}
+
+    var admChk=await withTimeout(sb.from('admins').select('user_id').eq('user_id',UID).maybeSingle(), 4000, {data:null});
+    if(admChk&&admChk.data&&admChk.data.user_id){
+      location.href='admin.html';
+      return;
+    }
+
+    var cRes=await withTimeout(sb.from('cafes').select('*').eq('id',UID).maybeSingle(), 6000, {data:null});
+    var c=cRes&&cRes.data?cRes.data:null;
+    if(c){
+      var expDt=new Date(c.paid_until||c.trial_ends);
+      var left=Math.ceil((expDt-new Date())/864e5);
+      if(isNaN(left))left=30;
+      var trEl=document.getElementById('trial');
+      if(trEl)trEl.innerHTML='<span>'+(c.status==='active'?'Plan Active: ':'Free Demo: ')+Math.max(left,0)+' days left</span><button data-a="logout">Logout</button>';
+      var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
+      if(!ok){
+        document.getElementById('app').innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
+        document.getElementById('nav').style.display='none';return;
+      }
+    }else{
+      var trEl2=document.getElementById('trial');
+      if(trEl2)trEl2.innerHTML='<span>Cafe Session Active</span><button data-a="logout">Logout</button>';
+    }
+
+    var dRes=await withTimeout(sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle(), 6000, {data:null});
+    var d=dRes&&dRes.data?dRes.data:null;
+    if(d&&d.data&&typeof d.data==='object'){S=d.data}
+    else if(!S||!Array.isArray(S.rooms)){S=emptyState((c&&c.name)||'My Cafe');save()}
+    ensure();render();
+    loadRequests(false);
+    try{
+      sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
+        var nr=payload.new;if(!nr||nr.status!=='pending')return;
+        if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
+        showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
+        if(tab==='today')render();
+      }).subscribe();
+    }catch(e){}
+    clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
+    withTimeout(sb.rpc('get_broadcast'), 5000, {data:[]}).then(function(r){
+      var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
+      if(!e||!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
+      e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
+    }).catch(function(){});
+  }catch(err){
+    try{S=JSON.parse(localStorage.getItem(K+(UID||'local')))}catch(e){}
+    if(!S||!Array.isArray(S.rooms))S=emptyState('My Cafe');
+    ensure();render();toast('Loaded from local cache');
+  }
 }
 boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
