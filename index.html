@@ -3,317 +3,484 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Surat Party Rooms — Search, Compare &amp; Book</title>
-<meta name="description" content="Surat ke party rooms aur cafes ko state, city, area, occasion aur date ke hisaab se search, compare aur direct book karein.">
-<meta name="theme-color" content="#F2F2F7">
+<title>Cobalt Party Rooms — Guided Step &amp; Swipe Deck</title>
+<meta name="description" content="Ek-ek karke step flip aur swipe card deck ke saath party rooms search, compare aur book karein.">
+<meta name="theme-color" content="#2563EB">
 <style>
 :root{
-  --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--sep:rgba(60,60,67,.16);
-  --tx:#000000;--mut:#6E6E73;--ac:#007AFF;--ac2:#5856D6;--pk:#FF2D55;
-  --ok:#248A3D;--okbg:rgba(52,199,89,.14);--wn:#C93400;--wnbg:rgba(255,149,0,.15);
-  --glass:rgba(255,255,255,.84);--sh:0 8px 28px rgba(0,0,0,.07);
+  --bg:#EFF4FF;--sf:#FFFFFF;--sf2:#E2EAFF;--sep:rgba(37,99,235,.16);
+  --tx:#0F172A;--mut:#52607A;--cb:#2563EB;--cb2:#1D4ED8;
+  --ok:#059669;--okbg:rgba(5,150,105,.12);--wn:#D97706;--wnbg:rgba(217,119,6,.14);
+  --glass:rgba(255,255,255,.88);--sh:0 12px 34px rgba(37,99,235,.11);
   --sp:cubic-bezier(.22,1,.36,1);
 }
 :root[data-theme="dark"]{
-  --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--sep:rgba(84,84,88,.45);
-  --tx:#FFFFFF;--mut:#98989D;--ac:#0A84FF;--ac2:#5E5CE6;--pk:#FF375F;
-  --ok:#30D158;--okbg:rgba(48,209,88,.16);--wn:#FF9F0A;--wnbg:rgba(255,159,10,.16);
-  --glass:rgba(28,28,30,.84);--sh:0 12px 34px rgba(0,0,0,.5);
+  --bg:#070B14;--sf:#0E1525;--sf2:#162038;--sep:rgba(96,165,250,.22);
+  --tx:#F1F5F9;--mut:#94A3B8;--cb:#3B82F6;--cb2:#2563EB;
+  --ok:#34D399;--okbg:rgba(52,211,153,.14);--wn:#FBBF24;--wnbg:rgba(251,191,36,.15);
+  --glass:rgba(14,21,37,.88);--sh:0 16px 40px rgba(0,0,0,.55);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
   font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
-  transition:background .25s ease,color .2s ease;
+  overflow-x:hidden;transition:background .22s ease,color .22s ease;
 }
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;transition:transform .16s var(--sp),background .2s,border-color .2s,box-shadow .2s;touch-action:manipulation}
+button{cursor:pointer;border:0;transition:transform .16s var(--sp),background .2s,border-color .2s;touch-action:manipulation}
 button:active{transform:scale(.96)}
-input,select{width:100%;padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);font-size:15px;outline:none}
-input:focus,select:focus{border-color:var(--ac)}
+input,select{width:100%;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--cb)}
 
-/* Header */
 header{
   position:sticky;top:0;z-index:40;background:var(--glass);
-  backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--sep);
 }
-.nav{max-width:1140px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em}
-.city-pill{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--okbg);color:var(--ok)}
-.nav-acts{display:flex;gap:7px;align-items:center}
-.btn-s{background:var(--sf2);padding:8px 13px;border-radius:99px;font-size:12.5px;font-weight:600}
-.btn-p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;padding:8px 15px;border-radius:99px;font-size:12.5px;font-weight:700;box-shadow:0 4px 16px rgba(0,122,255,.3)}
+.nav{max-width:1120px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.cb-badge{background:linear-gradient(135deg,var(--cb),#06B6D4);color:#fff;padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:800}
+.loc-chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--sf2);color:var(--cb2)}
+:root[data-theme="dark"] .loc-chip{color:#93C5FD}
+.nav-acts{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn-s{background:var(--sf2);padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:700}
+.btn-cb{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;padding:8px 15px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px rgba(37,99,235,.28)}
 
-main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
+main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
 
-/* Lively Hero Showcase */
-.hero{
-  background:var(--sf);border:1px solid var(--sep);border-radius:26px;padding:22px;
-  box-shadow:var(--sh);margin-bottom:14px;display:grid;gap:18px;
-  position:relative;overflow:hidden;
-}
-.hero::before{
-  content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;
-  background:radial-gradient(circle,rgba(0,122,255,.18),transparent 70%);pointer-events:none;
-}
-@media(min-width:860px){.hero{grid-template-columns:1.25fr .75fr;align-items:center;padding:26px}}
-.hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ac);background:rgba(0,122,255,.12);padding:4px 11px;border-radius:99px;margin-bottom:8px}
-.hero h1{margin:0 0 8px;font-size:clamp(26px,4.4vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:700}
-.hero p{margin:0;color:var(--mut);font-size:14.5px;max-width:580px}
+/* Banner Section (Auto-adjusts with or without image) */
+.cb-banner-sec{margin-bottom:16px;display:none}
+.cb-banner-sec.show{display:block}
+.cb-stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--sep);box-shadow:var(--sh);background:var(--sf)}
+.cb-slide{display:none;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;background:linear-gradient(120deg,var(--cb) 0%,#1E40AF 60%,#0284C7 100%);color:#fff}
+.cb-slide.active{display:flex}
+.cb-slide.with-img{padding:0;display:none;position:relative}
+.cb-slide.with-img.active{display:block}
+.cb-slide.with-img img{width:100%;height:190px;object-fit:cover;display:block}
+.cb-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,20,.86) 0%,rgba(7,11,20,.46) 56%,rgba(7,11,20,.12) 100%);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;color:#fff}
+.cb-txt{max-width:560px}
+.cb-tag{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:10.5px;font-weight:800;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:5px}
+.cb-txt h2{margin:0 0 3px;font-size:clamp(18px,2.8vw,24px);font-weight:800}
+.cb-txt p{margin:0;font-size:13px;opacity:.9}
+.cb-cta{flex:none;background:#fff;color:var(--cb2);padding:9px 15px;border-radius:10px;font-size:12.5px;font-weight:800}
+.cb-dots{position:absolute;bottom:8px;right:14px;display:flex;gap:5px;z-index:3}
+.cb-dots button{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);padding:0}
+.cb-dots button.on{width:18px;background:#fff}
 
-.vibe-box{
-  background:var(--bg);border:1px solid var(--sep);border-radius:20px;padding:14px;
-  display:grid;gap:10px;position:relative;z-index:1;
+/* One-by-One Flipping Question Stage */
+.persp{perspective:1400px;margin-bottom:18px}
+.step-card{
+  background:var(--sf);border:1px solid var(--sep);border-radius:24px;
+  padding:22px;box-shadow:var(--sh);
+  transform-style:preserve-3d;
+  transition:transform .52s var(--sp),opacity .35s ease;
 }
-.vibe-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--mut)}
-.vibe-pills{display:flex;flex-wrap:wrap;gap:6px}
-.vpill{background:var(--sf);border:1px solid var(--sep);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:600}
-.vpill.on{background:var(--pk);border-color:var(--pk);color:#fff}
-.vibe-tip{font-size:12.5px;color:var(--tx);font-weight:600;background:var(--sf);padding:9px 12px;border-radius:12px;border:1px solid var(--sep)}
+.step-card.flipping{
+  transform:rotateY(90deg) scale(.97);
+  opacity:.35;
+}
+.step-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.step-pills{display:flex;gap:6px;align-items:center}
+.sp-dot{
+  padding:5px 11px;border-radius:99px;background:var(--sf2);color:var(--mut);
+  font-size:12px;font-weight:700;
+}
+.sp-dot.on{background:var(--cb);color:#fff}
+.sp-dot.done{background:var(--okbg);color:var(--ok)}
 
-/* Filter & Search Bar */
-.filter-panel{
-  background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:15px;
-  box-shadow:var(--sh);margin-bottom:14px;display:grid;gap:12px;
-}
-.f-row{display:grid;gap:10px}
-@media(min-width:820px){
-  .f-row.loc-f{grid-template-columns:150px 150px 1.25fr 1fr}
-  .f-row.mid-f{grid-template-columns:1fr 175px auto auto}
-}
-.fld-lbl{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:5px;letter-spacing:.02em}
-.area-combo{display:grid;grid-template-columns:1fr;gap:8px}
-@media(min-width:520px){.area-combo{grid-template-columns:1fr 1fr}}
+.q-title{margin:0 0 6px;font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.q-sub{margin:0 0 16px;color:var(--mut);font-size:14px}
+.lbl{display:block;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.area-pair{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.area-pair{grid-template-columns:1fr 1fr}}
 
-/* Date Picker + 2-Month Limit */
-.date-btn{
+/* Date Picker + Max 2 Months */
+.dt-trig{
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);
-  font-size:14.5px;font-weight:600;text-align:left;
+  padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);
+  font-size:14.5px;font-weight:700;text-align:left;
 }
-.date-btn:hover{border-color:var(--ac)}
-.date-btn small{color:var(--ac);font-size:11.5px;font-weight:700}
+.dt-trig small{color:var(--cb);font-size:12px;font-weight:800}
+.cal-box{background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:14px;margin-top:12px;display:none}
+.cal-box.open{display:block}
+.cal-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.cal-hd b{font-size:15px}
+.cal-ctl{display:flex;gap:6px}
+.cal-ctl button{background:var(--sf);border:1px solid var(--sep);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700}
+.cal-ctl button:disabled{opacity:.35;cursor:not-allowed}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal-w{font-size:11px;font-weight:700;color:var(--mut);padding:4px 0}
+.cal-b{padding:8px 0;border-radius:9px;background:var(--sf);border:1px solid transparent;font-size:13px;font-weight:700}
+.cal-b.sel{background:var(--cb);color:#fff}
+.cal-b.td{border-color:var(--cb)}
+.cal-b:disabled{opacity:.28;cursor:not-allowed}
+.cal-ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--sep);font-size:12px;color:var(--mut)}
 
-.cal-pop{background:var(--bg);border:1px solid var(--sep);border-radius:18px;padding:14px;display:none}
-.cal-pop.open{display:block;animation:fadeIn .2s var(--sp)}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.cal-top b{font-size:15px}
-.cal-nav{display:flex;gap:6px}
-.cal-nav button{background:var(--sf);border:1px solid var(--sep);padding:6px 12px;border-radius:10px;font-size:12.5px;font-weight:700}
-.cal-nav button:disabled{opacity:.35;cursor:not-allowed}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
-.cal-wd{font-size:11px;font-weight:700;color:var(--mut);padding:4px 0}
-.cal-d{padding:8px 0;border-radius:10px;background:var(--sf);border:1px solid transparent;font-size:13.5px;font-weight:600}
-.cal-d.sel{background:var(--ac);color:#fff}
-.cal-d.td{border-color:var(--ac)}
-.cal-d:disabled{opacity:.28;cursor:not-allowed}
-.cal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--sep);font-size:12px;color:var(--mut)}
+.step-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn-back{background:var(--sf2);padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:700}
+.btn-next{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:800;box-shadow:0 6px 18px rgba(37,99,235,.28)}
 
-.act-btns{display:flex;gap:8px;align-items:flex-end}
-.btn-search{background:var(--ac);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,122,255,.25)}
-.btn-reset{background:var(--sf2);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:600}
+/* Swipeable Card Deck Stage */
+.deck-section{display:none}
+.deck-section.show{display:block;animation:fadeUp .35s var(--sp)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* Compare Strip */
-.cmp-strip{
-  background:rgba(0,122,255,.1);border:1px solid rgba(0,122,255,.32);
-  border-radius:16px;padding:10px 14px;margin-bottom:14px;display:none;
-  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+.deck-toolbar{
+  background:var(--sf);border:1px solid var(--sep);border-radius:18px;
+  padding:12px 15px;margin-bottom:14px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--sh);
 }
-.cmp-strip.show{display:flex}
+.deck-meta b{display:block;font-size:15px}
+.deck-meta small{color:var(--mut);font-size:12px;font-weight:600}
 
-.sec-hdr{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:4px 2px;margin-top:4px}
-.sec-hdr h2{margin:0;font-size:17.5px;letter-spacing:-.015em}
-.sec-hdr small{color:var(--mut);font-size:12.5px;font-weight:600}
-
-/* Cafe Grid & Rich Cards */
-.grid{display:grid;gap:15px}
-@media(min-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}}
-
-.card{
-  background:var(--sf);border:1px solid var(--sep);border-radius:24px;overflow:hidden;
-  box-shadow:var(--sh);display:flex;flex-direction:column;
-  transition:transform .22s var(--sp),border-color .22s,box-shadow .22s;
+.swipe-arena{
+  position:relative;min-height:430px;display:flex;align-items:center;justify-content:center;
+  touch-action:pan-y;user-select:none;margin-bottom:14px;
 }
-.card:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 14px 36px rgba(0,122,255,.12)}
-.card.feat{border-color:var(--ac)}
-.card.near{border-color:rgba(255,149,0,.45)}
+.swipe-card{
+  width:100%;max-width:460px;background:var(--sf);border:1px solid var(--sep);
+  border-radius:24px;overflow:hidden;box-shadow:var(--sh);
+  transition:transform .34s var(--sp),opacity .28s ease,border-color .2s;
+}
+.swipe-card.feat{border-color:var(--cb)}
+.swipe-card.near{border-color:rgba(217,119,6,.5)}
+.swipe-card.anim-left{transform:translateX(-115%) rotate(-8deg);opacity:0}
+.swipe-card.anim-right{transform:translateX(115%) rotate(8deg);opacity:0}
 
-.cover{height:164px;background:linear-gradient(135deg,#007AFF22,#5856D622);position:relative;overflow:hidden;display:grid;place-items:center}
-.cover img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--sp)}
-.card:hover .cover img{transform:scale(1.04)}
-.cover-art{text-align:center;padding:12px}
-.cover-art b{display:block;font-size:34px;letter-spacing:-.03em;color:var(--ac)}
-.cover-art small{font-size:11.5px;font-weight:700;color:var(--mut)}
+.s-media{height:190px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1D4ED8,#06B6D4);display:grid;place-items:center}
+.s-media img{width:100%;height:100%;object-fit:cover}
+.s-mono{text-align:center;color:#fff;padding:14px}
+.s-mono b{display:block;font-size:38px;font-weight:800}
+.s-mono small{font-size:12px;opacity:.9;font-weight:600}
 
-.b-area{position:absolute;top:10px;left:10px;background:var(--glass);backdrop-filter:blur(10px);padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid var(--sep)}
-.b-feat{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;box-shadow:0 4px 12px rgba(0,122,255,.35)}
-.b-price{position:absolute;bottom:10px;right:10px;background:var(--sf);padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ok);border:1px solid var(--sep)}
+.s-area{position:absolute;top:12px;left:12px;background:rgba(15,23,42,.78);color:#fff;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:700}
+.s-feat{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,var(--cb),#06B6D4);color:#fff;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800}
+.s-price{position:absolute;bottom:12px;right:12px;background:var(--sf);color:var(--tx);padding:5px 11px;border-radius:9px;font-size:12.5px;font-weight:800;border:1px solid var(--sep)}
 
-.cbody{padding:15px;flex:1;display:flex;flex-direction:column}
-.cbody h3{margin:0 0 4px;font-size:18.5px;letter-spacing:-.015em}
-.meta{font-size:12.5px;color:var(--mut);margin-bottom:9px}
+.s-body{padding:16px 18px 18px}
+.s-body h3{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.s-addr{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.s-rooms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.s-rm{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--sep)}
+.s-pkgs{background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.s-prow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--sep)}
+.s-prow:last-child{border:0}
+.s-prow span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-prow b{white-space:nowrap}
 
-.room-strip{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
-.rchip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--sep)}
+.s-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.s-tg{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--sf2);color:var(--mut)}
+.s-tg.ok{background:var(--okbg);color:var(--ok)}
+.s-tg.wn{background:var(--wnbg);color:var(--wn)}
 
-.pkg-mini{background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:9px 11px;font-size:12.5px;margin-bottom:10px}
-.pkg-mini div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--sep)}
-.pkg-mini div:last-child{border:0}
-.pkg-mini span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pkg-mini b{color:var(--tx);white-space:nowrap}
+.s-actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.btn-det{background:var(--sf2);padding:10px;border-radius:11px;font-size:12.5px;font-weight:700;text-align:center}
+.btn-bk{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;padding:10px;border-radius:11px;font-size:12.5px;font-weight:800;text-align:center}
 
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
-.tg{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--sf2);color:var(--mut)}
-.tg.ok{background:var(--okbg);color:var(--ok)}
-.tg.wn{background:var(--wnbg);color:var(--wn)}
+.swipe-ctl{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.sw-btn{background:var(--sf);border:1px solid var(--sep);padding:10px 18px;border-radius:12px;font-size:13.5px;font-weight:800;box-shadow:var(--sh)}
+.sw-btn.pri{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;border:0}
 
-.cfoot{margin-top:auto;display:grid;grid-template-columns:auto 1fr 1fr;gap:7px;align-items:center}
-.chk{display:inline-flex;align-items:center;gap:4px;background:var(--sf2);padding:9px 10px;border-radius:11px;font-size:12px;font-weight:600}
-.btn-sec{background:var(--sf2);padding:10px;border-radius:11px;font-size:12.5px;font-weight:600;text-align:center}
-.btn-book{background:var(--ac);color:#fff;padding:10px;border-radius:11px;font-size:12.5px;font-weight:700;text-align:center}
-
-/* Modal */
-.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+/* Modals */
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(7,11,20,.55);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
 .modal-bg.open{display:flex}
-.modal-box{width:100%;max-width:720px;max-height:88vh;overflow:auto;background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.modal-box{width:100%;max-width:740px;max-height:88vh;overflow:auto;background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .cmp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
 .cmp-table th,.cmp-table td{padding:10px;border-bottom:1px solid var(--sep);text-align:left;vertical-align:top}
 .cmp-table th{color:var(--mut);font-size:11.5px;text-transform:uppercase}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);padding:3px;border-radius:11px;margin-bottom:12px}
-.tabs button{background:none;padding:8px;border-radius:8.5px;font-size:13px;font-weight:600;color:var(--mut)}
-.tabs button.on{background:var(--sf);color:var(--tx)}
-.err{color:#FF3B30;font-size:12.5px;min-height:18px;margin:6px 0}
+.err{color:#DC2626;font-size:12.5px;min-height:18px;margin:6px 0}
 .okmsg{color:var(--ok);font-size:12.5px;min-height:18px;margin:6px 0}
-.empty{grid-column:1/-1;text-align:center;padding:40px 18px;background:var(--sf);border:1px solid var(--sep);border-radius:22px;color:var(--mut)}
+.empty{width:100%;max-width:460px;text-align:center;padding:42px 20px;background:var(--sf);border:1px solid var(--sep);border-radius:20px;color:var(--mut)}
+
+/* Business Identity, What We Do & What We Provide (Scroll Reveal + Animated Accents) */
+.biz-sec{margin-top:34px;display:grid;gap:18px}
+.biz-hero-band{
+  background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:22px;
+  box-shadow:var(--sh);position:relative;overflow:hidden;
+  opacity:0;transform:translateY(22px);transition:opacity .65s var(--sp),transform .65s var(--sp);
+}
+.biz-hero-band.vis{opacity:1;transform:translateY(0)}
+.biz-hero-band::after{
+  content:'';position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,.16),transparent 70%);
+  animation:pulseGlow 4.5s ease-in-out infinite alternate;pointer-events:none;
+}
+@keyframes pulseGlow{0%{transform:scale(.95)}100%{transform:scale(1.12)}}
+.biz-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--cb);background:var(--sf2);padding:4px 11px;border-radius:99px;margin-bottom:8px}
+.biz-hero-band h2{margin:0 0 8px;font-size:clamp(21px,3.4vw,28px);font-weight:800;letter-spacing:-.02em}
+.biz-hero-band p{margin:0;color:var(--mut);font-size:14.5px;max-width:740px}
+
+.biz-grid{display:grid;gap:14px}
+@media(min-width:720px){.biz-grid{grid-template-columns:repeat(3,1fr)}}
+.biz-card{
+  background:var(--sf);border:1px solid var(--sep);border-radius:20px;padding:18px;
+  box-shadow:var(--sh);position:relative;overflow:hidden;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .6s var(--sp),transform .6s var(--sp),border-color .22s;
+}
+.biz-card.vis{opacity:1;transform:translateY(0)}
+.biz-card:hover{transform:translateY(-3px);border-color:var(--cb)}
+.biz-ic{
+  width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--cb),#06B6D4);
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:10px;
+  box-shadow:0 6px 16px rgba(37,99,235,.22);
+}
+.biz-card h3{margin:0 0 6px;font-size:17px;font-weight:800}
+.biz-card p{margin:0;font-size:13.5px;color:var(--mut)}
+
+.provide-band{
+  background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:20px;
+  box-shadow:var(--sh);opacity:0;transform:translateY(22px);
+  transition:opacity .65s var(--sp),transform .65s var(--sp);
+}
+.provide-band.vis{opacity:1;transform:translateY(0)}
+.provide-list{display:grid;gap:10px;margin-top:12px}
+@media(min-width:680px){.provide-list{grid-template-columns:1fr 1fr}}
+.prov-item{
+  background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:12px 14px;
+  display:flex;gap:10px;align-items:flex-start;transition:transform .2s var(--sp),border-color .2s;
+}
+.prov-item:hover{transform:translateX(3px);border-color:var(--cb)}
+.prov-dot{
+  width:22px;height:22px;border-radius:50%;background:var(--okbg);color:var(--ok);
+  display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;margin-top:1px;
+}
+.prov-item b{display:block;font-size:14px;margin-bottom:2px}
+.prov-item small{display:block;font-size:12.5px;color:var(--mut)}
+
+.biz-foot{
+  margin-top:6px;background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;
+  border-radius:22px;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;
+  gap:14px;flex-wrap:wrap;box-shadow:0 12px 30px rgba(37,99,235,.28);
+  opacity:0;transform:translateY(20px);transition:opacity .65s var(--sp),transform .65s var(--sp);
+}
+.biz-foot.vis{opacity:1;transform:translateY(0)}
+.biz-foot h3{margin:0 0 3px;font-size:19px;font-weight:800}
+.biz-foot p{margin:0;font-size:13px;opacity:.9}
+.biz-foot-btn{background:#fff;color:var(--cb2);padding:10px 18px;border-radius:11px;font-size:13px;font-weight:800}
+
 </style>
 </head>
 <body>
 <header>
   <div class="nav">
     <a class="brand" href="#">
-      <svg viewBox="0 0 36 36" fill="none" width="30" height="30"><rect width="36" height="36" rx="10" fill="url(#mg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><defs><linearGradient id="mg" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg>
-      <span>Surat Party Rooms</span>
-      <span class="city-pill" id="hdrCity">Gujarat · Surat</span>
+      <span class="cb-badge">COBALT</span>
+      <span>Party Rooms</span>
+      <span class="loc-chip" id="hdrCity">Gujarat · Surat</span>
     </a>
     <div class="nav-acts">
       <button type="button" class="btn-s" id="themeBtn" aria-label="Theme">🌓</button>
       <button type="button" class="btn-s" id="openCafeLoginBtn">Cafe Login</button>
-      <button type="button" class="btn-s" id="openAdminLoginBtn" style="border:1px solid var(--sep)">Admin Login</button>
-      <button type="button" class="btn-p" id="openRegisterBtn">Register Cafe</button>
+      <button type="button" class="btn-s" id="openAdminLoginBtn">Admin Login</button>
+      <button type="button" class="btn-cb" id="openRegisterBtn">Register Cafe</button>
     </div>
   </div>
 </header>
 
 <main>
-  <section class="hero">
-    <div>
-      <div class="hero-tag">✦ Hyperlocal Celebration Discovery</div>
-      <h1>Party rooms &amp; cafes —<br>area, vibe aur date ke hisaab se book karein.</h1>
-      <p>State aur city chunein, area dropdown se ya type karke search karein (pehle usi area ke cafes, phir 3–4 nazdeeki areas ke options), packages compare karein aur direct slot book karein.</p>
-    </div>
-    <div class="vibe-box">
-      <div class="vibe-hd"><span>Quick Celebration Vibe</span><span>Tap to filter</span></div>
-      <div class="vibe-pills" id="vibePills">
-        <button type="button" class="vpill on" data-q="">All Vibes</button>
-        <button type="button" class="vpill" data-q="Balloon">Birthday</button>
-        <button type="button" class="vpill" data-q="Anniversary">Anniversary</button>
-        <button type="button" class="vpill" data-q="Proposal">Proposal</button>
-        <button type="button" class="vpill" data-q="Cake">Cake + Decor</button>
-      </div>
-      <div class="vibe-tip" id="vibeTip" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>Public ko comparison kaisa dikhega?</span><button type="button" class="btn-s" id="previewCmpBtn" style="padding:5px 11px;font-size:11.5px;background:var(--ac);color:#fff">Preview Comparison</button></div>
-    </div>
+  <!-- Promo Banner Carousel (Auto-adjusts with or without image) -->
+  <section class="cb-banner-sec" id="cbBannerSec" aria-label="Promotions & Ads">
+    <div class="cb-stage" id="cbStage"></div>
+    <div class="cb-dots" id="cbDots"></div>
   </section>
 
-  <div class="filter-panel">
-    <div class="f-row loc-f">
-      <div>
-        <label class="fld-lbl" for="stateSel">Select State</label>
-        <select id="stateSel">
-          <option value="Gujarat" selected>Gujarat</option>
-          <option value="All">All States</option>
-        </select>
+  <!-- One-by-One Flipping Questions -->
+  <div class="persp">
+    <div class="step-card" id="stepCard">
+      <div class="step-top">
+        <div class="step-pills" id="stepPills">
+          <button type="button" class="sp-dot on" data-go="1">1. Location</button>
+          <button type="button" class="sp-dot" data-go="2">2. Area</button>
+          <button type="button" class="sp-dot" data-go="3">3. Date</button>
+          <button type="button" class="sp-dot" data-go="4">4. Search</button>
+        </div>
+        <button type="button" class="btn-s" id="jumpDeckBtn" style="padding:6px 12px;font-size:12px">See Cards →</button>
       </div>
-      <div>
-        <label class="fld-lbl" for="citySel">Select City</label>
-        <select id="citySel">
-          <option value="Surat" selected>Surat</option>
-          <option value="All">All Cities</option>
-        </select>
-      </div>
-      <div>
-        <label class="fld-lbl">Select Area or Type to Search</label>
-        <div class="area-combo">
-          <select id="areaSel" aria-label="Select Area"></select>
-          <input id="areaTypeInput" type="search" placeholder="Area type karein (e.g. Vesu, Adajan)">
+
+      <!-- Q1: State & City -->
+      <div id="qStep1">
+        <h1 class="q-title">Kaunse State aur City me room chahiye?</h1>
+        <p class="q-sub">Pehle State aur City chunein, phir next step flip hoga.</p>
+        <div class="area-pair">
+          <div>
+            <label class="lbl" for="stateSel">Select State</label>
+            <select id="stateSel">
+              <option value="Gujarat" selected>Gujarat</option>
+              <option value="All">All States</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="citySel">Select City</label>
+            <select id="citySel">
+              <option value="Surat" selected>Surat</option>
+              <option value="All">All Cities</option>
+            </select>
+          </div>
         </div>
       </div>
-      <div>
-        <label class="fld-lbl">Booking Date (Max 2 Months)</label>
-        <button type="button" class="date-btn" id="datePickerBtn">
+
+      <!-- Q2: Area (Select + Type) -->
+      <div id="qStep2" style="display:none">
+        <h2 class="q-title">Kaunsa Area pasand hai?</h2>
+        <p class="q-sub">Area dropdown se chunein ya type karein — pehle aapka area, phir 3–4 nazdeeki areas swipe me aayenge.</p>
+        <div class="area-pair">
+          <div>
+            <label class="lbl" for="areaSel">Select Area</label>
+            <select id="areaSel"></select>
+          </div>
+          <div>
+            <label class="lbl" for="areaTypeInput">Ya Area Type Karein</label>
+            <input id="areaTypeInput" type="search" placeholder="e.g. Vesu, Adajan, Piplod">
+          </div>
+        </div>
+      </div>
+
+      <!-- Q3: Date (Max 2 Months Ahead) -->
+      <div id="qStep3" style="display:none">
+        <h2 class="q-title">Kis Date ke liye booking chahiye?</h2>
+        <p class="q-sub">Aaj se maximum 2 mahine aage tak ki date select kar sakte hain.</p>
+        <button type="button" class="dt-trig" id="datePickerBtn">
           <span id="dateBtnText">Select Date</span>
-          <small>Choose ▾</small>
+          <small>Choose Date ▾</small>
         </button>
-      </div>
-    </div>
-
-    <div class="cal-pop" id="calPop">
-      <div class="cal-top">
-        <b id="calMonthLbl">Month Year</b>
-        <div class="cal-nav">
-          <button type="button" id="calPrevBtn">‹ Prev</button>
-          <button type="button" id="calNextBtn">Next ›</button>
+        <div class="cal-box" id="calPop">
+          <div class="cal-hd">
+            <b id="calMonthLbl">Month Year</b>
+            <div class="cal-ctl">
+              <button type="button" id="calPrevBtn">‹ Prev</button>
+              <button type="button" id="calNextBtn">Next ›</button>
+            </div>
+          </div>
+          <div class="cal-days" id="calGrid"></div>
+          <div class="cal-ft">
+            <span>Max 2 months ahead booking</span>
+            <button type="button" class="btn-s" id="calTodayBtn" style="padding:5px 10px;font-size:11.5px">Today</button>
+          </div>
         </div>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="cal-foot">
-        <span id="calWindowNote">Booking allowed up to 2 months ahead</span>
-        <button type="button" class="btn-s" id="calTodayBtn" style="padding:5px 10px;font-size:11.5px">Today</button>
-      </div>
-    </div>
 
-    <div class="f-row mid-f">
-      <div>
-        <label class="fld-lbl" for="qInput">Search Cafe / Package</label>
-        <input id="qInput" type="search" placeholder="Cafe naam ya package likhein (e.g. Balloon, Cake, Proposal)">
+      <!-- Q4: Optional Keyword & Sort -> Reveal Swipe Deck -->
+      <div id="qStep4" style="display:none">
+        <h2 class="q-title">Koi khaas naam ya package search karna hai?</h2>
+        <p class="q-sub">Optional hai — ab swipe deck me ek-ek karke poori details aayengi.</p>
+        <div class="area-pair">
+          <div>
+            <label class="lbl" for="qInput">Search Keyword (Optional)</label>
+            <input id="qInput" type="search" placeholder="Cafe naam ya package (custom note booking me)">
+          </div>
+          <div>
+            <label class="lbl" for="sortSel">Sort By</label>
+            <select id="sortSel">
+              <option value="pop">Featured &amp; Recommended</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div>
-        <label class="fld-lbl" for="sortSel">Sort By</label>
-        <select id="sortSel">
-          <option value="pop">Top Pick &amp; Recommended</option>
-          <option value="low">Price: Low to High</option>
-          <option value="high">Price: High to Low</option>
-        </select>
-      </div>
-      <div class="act-btns">
-        <button type="button" class="btn-search" id="searchBtn">Search</button>
-        <button type="button" class="btn-reset" id="resetBtn">Reset</button>
-      </div>
-    </div>
-  </div>
 
-  <div class="cmp-strip" id="cmpBar">
-    <span id="cmpTxt" style="font-size:13px;font-weight:700">0 cafes selected</span>
-    <div style="display:flex;gap:8px">
-      <button type="button" class="btn-s" id="clearCmpBtn">Clear</button>
-      <button type="button" class="btn-p" id="openCmpBtn">Compare Selected</button>
+      <div class="step-nav">
+        <button type="button" class="btn-back" id="stepPrevBtn" style="visibility:hidden">← Previous</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn-back" id="resetAllBtn">Reset</button>
+          <button type="button" class="btn-next" id="stepNextBtn">Next →</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <section class="grid" id="cafeGrid">
-    <div class="empty">Party rooms load ho rahe hain…</div>
+  <!-- Swipeable Suggestion Deck -->
+  <section class="deck-section" id="deckSection">
+    <div class="deck-toolbar">
+      <div class="deck-meta">
+        <b id="deckHeading">Suggestions</b>
+        <small id="deckSub">Swipe left / right ya buttons se dekhein</small>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button type="button" class="btn-s" id="editStepsBtn">✎ Edit Answers</button>
+        <button type="button" class="btn-s" id="previewCmpBtn">Compare Preview</button>
+      </div>
+    </div>
+
+    <div class="swipe-arena" id="swipeArena">
+      <div class="empty">Loading venues…</div>
+    </div>
+
+    <div class="swipe-ctl">
+      <button type="button" class="sw-btn" id="swipePrevBtn">← Prev (Back)</button>
+      <span id="deckCounter" style="font-size:13px;font-weight:800;color:var(--mut)">0 / 0</span>
+      <button type="button" class="sw-btn pri" id="swipeNextBtn">Next (Swipe) →</button>
+    </div>
   </section>
+
+  <!-- Business Identity, What We Do & What We Provide -->
+  <section class="biz-sec" id="aboutBusiness" aria-label="About Our Business">
+    <div class="biz-hero-band anim-rev">
+      <div class="biz-kicker">✦ Hum Kaun Hain &amp; Kya Karte Hain</div>
+      <h2>Party Rooms &amp; Cafe Discovery + Smart Booking Ecosystem</h2>
+      <p>Hum ek hyperlocal party room &amp; celebration space platform hain — shuruat <strong>Surat, Gujarat</strong> se karte hue. Ek taraf hum customers ko area-wise rooms aur packages compare karke seedha slot book karne ki suvidha dete hain, aur doosri taraf cafe/party room owners ko unka apna direct booking link, live slot diary, WhatsApp billing aur hisaab-kitaab ka complete system provide karte hain.</p>
+    </div>
+
+    <div class="biz-grid">
+      <div class="biz-card anim-rev">
+        <div class="biz-ic">01</div>
+        <h3>Hum Kya Hain</h3>
+        <p>Ek dedicated Party Room &amp; Celebration Venue network — jahan verified party rooms, lounges aur cafes ek hi jagah discover aur manage hote hain.</p>
+      </div>
+      <div class="biz-card anim-rev">
+        <div class="biz-ic">02</div>
+        <h3>Hum Kya Karte Hain</h3>
+        <p>Customers ke liye area aur date ke hisaab se rooms/packages compare karna aasaan banate hain, aur cafes ko double-booking se bacha kar smart diary dete hain.</p>
+      </div>
+      <div class="biz-card anim-rev">
+        <div class="biz-ic">03</div>
+        <h3>Dual Booking Mode</h3>
+        <p>Marketplace se naye customers laate hain aur har cafe ko uska apna direct booking link bhi dete hain taaki unke apne customers unhi ke paas book karein.</p>
+      </div>
+    </div>
+
+    <div class="provide-band anim-rev">
+      <div class="biz-kicker">✦ Hum Kya-Kya Provide Karte Hain</div>
+      <h2 style="margin:0 0 4px;font-size:21px;font-weight:800">Customers aur Cafe Owners — Dono Ke Liye</h2>
+      <div class="provide-list">
+        <div class="prov-item">
+          <span class="prov-dot">✓</span>
+          <div><b>Area + Nearby Room Discovery</b><small>Apne area ke saath 3–4 nazdeeki areas ke options, timings aur starting prices ek saath dekhein.</small></div>
+        </div>
+        <div class="prov-item">
+          <span class="prov-dot">✓</span>
+          <div><b>Side-by-Side Comparison</b><small>Rooms, fixed-hour packages, timings aur prices compare karke best room chunein.</small></div>
+        </div>
+        <div class="prov-item">
+          <span class="prov-dot">✓</span>
+          <div><b>Direct Cafe Booking Link &amp; QR</b><small>Har cafe ka apna clean booking page aur QR standee — bina kisi distraction ke.</small></div>
+        </div>
+        <div class="prov-item">
+          <span class="prov-dot">✓</span>
+          <div><b>Live Slots, Add-ons &amp; WhatsApp Billing</b><small>Slot clash check, custom notes, add-on charges, advance/balance hisaab aur instant WhatsApp updates.</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="biz-foot anim-rev">
+      <div>
+        <h3>Apna Party Room / Cafe List Karna Hai?</h3>
+        <p>2-month booking calendar, direct booking link aur smart management dashboard ke saath onboard karein.</p>
+      </div>
+      <button type="button" class="biz-foot-btn" id="footRegBtn">Register Your Cafe →</button>
+    </div>
+  </section>
+
 </main>
 
+<!-- Details / Comparison Modal -->
 <div class="modal-bg" id="cmpModal">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="margin:0;font-size:19px">Room &amp; Package Details</h2>
+      <h2 id="cmpTitle" style="margin:0;font-size:19px">Venue Details</h2>
       <button type="button" class="btn-s" id="closeCmpBtn">Close</button>
     </div>
     <div id="cmpBody"></div>
@@ -329,11 +496,11 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     </div>
     <div style="margin-bottom:10px"><input id="li_em" type="email" placeholder="Cafe Owner Email" autocomplete="email"></div>
     <div style="margin-bottom:10px"><input id="li_pw" type="password" placeholder="Password" autocomplete="current-password"></div>
-    <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doLogin">Sign In to Cafe Panel</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:12px;border-radius:11px" id="doLogin">Sign In to Cafe Panel</button>
     <div class="err" id="li_err"></div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)">
       <span>Naya cafe add karna hai?</span>
-      <button type="button" id="switchToRegBtn" style="background:none;color:var(--ac);font-weight:700;padding:0">Register Cafe →</button>
+      <button type="button" id="switchToRegBtn" style="background:none;color:var(--cb);font-weight:700;padding:0">Register Cafe →</button>
     </div>
   </div>
 </div>
@@ -347,29 +514,29 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     </div>
     <div style="margin-bottom:10px"><input id="su_nm" type="text" placeholder="Cafe / Party Room Name *"></div>
     <div style="margin-bottom:10px"><input id="su_ph" type="tel" placeholder="WhatsApp Number (10 digits) *"></div>
-    <div style="margin-bottom:10px"><label style="display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:4px">Select Area *</label><select id="su_area"><option value="Vesu">Vesu</option><option value="Adajan">Adajan</option><option value="Piplod">Piplod</option><option value="Pal">Pal</option><option value="Citylight">Citylight</option><option value="Ghod Dod Road">Ghod Dod Road</option><option value="Althan">Althan</option><option value="VIP Road">VIP Road</option><option value="Bharthana">Bharthana</option><option value="Katargam">Katargam</option><option value="Varachha">Varachha</option><option value="Udhna">Udhna</option><option value="Pandesara">Pandesara</option><option value="Majura Gate">Majura Gate</option><option value="Ring Road">Ring Road</option><option value="Athwa">Athwa</option><option value="Nanpura">Nanpura</option><option value="Rander">Rander</option><option value="Jahangirpura">Jahangirpura</option><option value="Amroli">Amroli</option><option value="Punagam">Punagam</option><option value="Parvat Patiya">Parvat Patiya</option><option value="Dindoli">Dindoli</option><option value="Sachin">Sachin</option><option value="Hazira">Hazira</option></select></div>
+    <div style="margin-bottom:10px"><label class="lbl">Select Area *</label><select id="su_area"><option value="Vesu">Vesu</option><option value="Adajan">Adajan</option><option value="Piplod">Piplod</option><option value="Pal">Pal</option><option value="Citylight">Citylight</option><option value="Ghod Dod Road">Ghod Dod Road</option><option value="Althan">Althan</option><option value="VIP Road">VIP Road</option><option value="Bharthana">Bharthana</option><option value="Katargam">Katargam</option><option value="Varachha">Varachha</option><option value="Udhna">Udhna</option><option value="Pandesara">Pandesara</option><option value="Majura Gate">Majura Gate</option><option value="Ring Road">Ring Road</option><option value="Athwa">Athwa</option><option value="Nanpura">Nanpura</option><option value="Rander">Rander</option><option value="Jahangirpura">Jahangirpura</option><option value="Amroli">Amroli</option><option value="Punagam">Punagam</option><option value="Parvat Patiya">Parvat Patiya</option><option value="Dindoli">Dindoli</option><option value="Sachin">Sachin</option><option value="Hazira">Hazira</option></select></div>
     <div style="margin-bottom:10px"><input id="su_em" type="email" placeholder="Email address *"></div>
     <div style="margin-bottom:10px"><input id="su_pw" type="password" placeholder="Create password (8+ chars) *"></div>
-    <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doSignup">Create Cafe Account</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:12px;border-radius:11px" id="doSignup">Create Cafe Account</button>
     <div class="err" id="su_err"></div>
     <div class="okmsg" id="su_ok"></div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)">
       <span>Pehle se account hai?</span>
-      <button type="button" id="switchToLoginBtn" style="background:none;color:var(--ac);font-weight:700;padding:0">Cafe Login →</button>
+      <button type="button" id="switchToLoginBtn" style="background:none;color:var(--cb);font-weight:700;padding:0">Cafe Login →</button>
     </div>
   </div>
 </div>
 
 <!-- 3. Separate Admin Panel Login Modal -->
 <div class="modal-bg" id="adminLoginModal">
-  <div class="modal-box" style="max-width:380px;border-color:var(--ac)">
+  <div class="modal-box" style="max-width:380px;border-color:var(--cb)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <div><b style="font-size:17px">Admin Console Login</b><div style="font-size:12px;color:var(--mut)">Platform Admin Control Panel</div></div>
       <button type="button" class="btn-s" data-close="adminLoginModal">Close</button>
     </div>
     <div style="margin-bottom:10px"><input id="ad_em" type="email" placeholder="Admin Email" autocomplete="username"></div>
     <div style="margin-bottom:10px"><input id="ad_pw" type="password" placeholder="Admin Password" autocomplete="current-password"></div>
-    <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doAdminLogin">Open Admin Panel</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:12px;border-radius:11px" id="doAdminLogin">Open Admin Panel</button>
     <div class="err" id="ad_err"></div>
     <div style="margin-top:8px;text-align:right">
       <a href="admin.html" style="font-size:12px;color:var(--mut)">Direct admin.html page →</a>
@@ -424,79 +591,124 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     'Hazira':['Pal','Adajan','Piplod','Vesu']
   };
 
-  var selArea='All Areas',CAFES=[],CMP_IDS=[];
+  var selArea='All Areas',CAFES=[],DECK=[],deckIdx=0,PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1;
   var sb=(typeof CFG!=='undefined'&&typeof supabase!=='undefined')?supabase.createClient(CFG.url,CFG.key):null;
 
-  var VIBE_TIPS={
-    '':'Tip: Cmp box tick karke 2–4 cafes ke prices, rooms aur timings ek saath compare karein.',
-    'Balloon':'Birthday setups ke liye packages, room timings aur free slots check karein.',
-    'Anniversary':'Couple & family anniversary themes aur decoration options dekhein.',
-    'Proposal':'Private rooms aur special proposal decor packages compare karein.',
-    'Cake':'Cake & decor bundle packages wale cafes turant filter karein.'
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmtTime(m){
+    m=((+m||0)%1440+1440)%1440;
+    var h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM';
+    h=h%12||12;return h+':'+(mi<10?'0':'')+mi+' '+ap;
+  }
+
+  /* One-by-One Flipping Questions Controller */
+  function setStep(n){
+    if(n<1||n>4)return;
+    var card=document.getElementById('stepCard');
+    card.classList.add('flipping');
+    setTimeout(function(){
+      curStep=n;
+      ['qStep1','qStep2','qStep3','qStep4'].forEach(function(id,idx){
+        document.getElementById(id).style.display=(idx+1===curStep)?'block':'none';
+      });
+      document.querySelectorAll('#stepPills .sp-dot').forEach(function(b){
+        var sn=+b.dataset.go;
+        b.classList.toggle('on',sn===curStep);
+        b.classList.toggle('done',sn<curStep);
+      });
+      document.getElementById('stepPrevBtn').style.visibility=(curStep>1)?'visible':'hidden';
+      document.getElementById('stepNextBtn').textContent=(curStep===4)?'Show Swipe Deck →':'Next →';
+      card.classList.remove('flipping');
+    },220);
+  }
+
+  document.getElementById('stepNextBtn').onclick=function(){
+    if(curStep<4)setStep(curStep+1);
+    else openSwipeDeck();
   };
-  document.getElementById('vibePills').onclick=function(e){
-    var b=e.target.closest('button[data-q]');if(!b)return;
-    var qv=b.dataset.q;
-    document.querySelectorAll('#vibePills .vpill').forEach(function(x){x.classList.toggle('on',x===b)});
-    document.getElementById('qInput').value=qv;
-    document.getElementById('vibeTip').querySelector('span').textContent=VIBE_TIPS[qv]||VIBE_TIPS[''];
-    drawCafes();
+  document.getElementById('stepPrevBtn').onclick=function(){if(curStep>1)setStep(curStep-1)};
+  document.querySelectorAll('#stepPills .sp-dot').forEach(function(b){
+    b.onclick=function(){setStep(+b.dataset.go)};
+  });
+  document.getElementById('jumpDeckBtn').onclick=function(){openSwipeDeck()};
+  document.getElementById('editStepsBtn').onclick=function(){
+    document.getElementById('deckSection').classList.remove('show');
+    document.querySelector('.persp').style.display='block';
+    setStep(1);
   };
 
+  function openSwipeDeck(){
+    document.querySelector('.persp').style.display='none';
+    document.getElementById('deckSection').classList.add('show');
+    buildDeck();
+  }
+
+  /* Banners (Auto-adjusts with or without image) */
+  function renderBanners(){
+    var sec=document.getElementById('cbBannerSec'),st=document.getElementById('cbStage'),dt=document.getElementById('cbDots');
+    if(!sec||!st||!dt)return;
+    var list=PROMO_LIST.filter(function(x){return x&&x.active!==false&&String(x.title||'').trim()});
+    if(!list.length){sec.classList.remove('show');st.innerHTML='';dt.innerHTML='';clearInterval(bmsTimer);return}
+    sec.classList.add('show');
+    if(bmsIdx>=list.length)bmsIdx=0;
+    st.innerHTML=list.map(function(b,i){
+      var hasImg=!!(b.image_url&&String(b.image_url).trim());
+      var href=String(b.cta_link||'').trim();
+      var ctaBtn=href?'<a class="cb-cta" href="'+esc(href)+'"'+(href.indexOf('http')===0?' target="_blank" rel="noopener"':'')+'>'+esc(b.cta_text||'Explore')+'</a>':'';
+      var copy='<div class="cb-txt"><span class="cb-tag">'+esc(b.badge||'Offer')+'</span><h2>'+esc(b.title)+'</h2>'+(b.subtitle?'<p>'+esc(b.subtitle)+'</p>':'')+'</div>'+ctaBtn;
+      if(hasImg)return '<div class="cb-slide with-img'+(i===bmsIdx?' active':'')+'"><img src="'+esc(b.image_url)+'" alt="'+esc(b.title)+'"><div class="cb-scrim">'+copy+'</div></div>';
+      return '<div class="cb-slide'+(i===bmsIdx?' active':'')+'">'+copy+'</div>';
+    }).join('');
+    dt.innerHTML=list.length>1?list.map(function(_,i){
+      return '<button type="button" class="'+(i===bmsIdx?'on':'')+'" data-bdot="'+i+'" aria-label="Slide '+(i+1)+'"></button>';
+    }).join(''):'';
+    clearInterval(bmsTimer);
+    if(list.length>1)bmsTimer=setInterval(function(){bmsIdx=(bmsIdx+1)%list.length;renderBanners()},4500);
+  }
+  document.getElementById('cbDots').onclick=function(e){
+    var b=e.target.closest('button[data-bdot]');if(!b)return;
+    bmsIdx=+b.dataset.bdot||0;renderBanners();
+  };
+  async function loadBanners(){
+    if(!sb){renderBanners();return}
+    try{
+      var r=await sb.from('promo_banners').select('*').eq('active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+      if(!r.error&&Array.isArray(r.data))PROMO_LIST=r.data;
+    }catch(e){}
+    renderBanners();
+  }
+
+  /* Date Picker (Max 2 Months Ahead) */
   function pad2(n){return (n<10?'0':'')+n}
   function toYmd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
   function fromYmd(s){var p=String(s||'').split('-');return new Date(+p[0]||2026,(+p[1]||1)-1,+p[2]||1)}
+  var nowD=new Date(),minDateObj=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()),maxDateObj=new Date(nowD.getFullYear(),nowD.getMonth()+2,nowD.getDate());
+  var minYmd=toYmd(minDateObj),maxYmd=toYmd(maxDateObj),selDate=minYmd,viewYM={y:minDateObj.getFullYear(),m:minDateObj.getMonth()};
 
-  var nowD=new Date();
-  var minDateObj=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate());
-  var maxDateObj=new Date(nowD.getFullYear(),nowD.getMonth()+2,nowD.getDate());
-  var minYmd=toYmd(minDateObj),maxYmd=toYmd(maxDateObj);
-  var selDate=minYmd;
-  var viewYM={y:minDateObj.getFullYear(),m:minDateObj.getMonth()};
-
-  function fmtDateLabel(ys){
-    var d=fromYmd(ys);
-    return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  }
-  function updDateBtn(){
-    document.getElementById('dateBtnText').textContent=fmtDateLabel(selDate);
-  }
+  function fmtDateLabel(ys){return fromYmd(ys).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+  function updDateBtn(){document.getElementById('dateBtnText').textContent=fmtDateLabel(selDate)}
   updDateBtn();
 
   function renderCalendar(){
-    var y=viewYM.y,m=viewYM.m;
-    var first=new Date(y,m,1);
+    var y=viewYM.y,m=viewYM.m,first=new Date(y,m,1);
     document.getElementById('calMonthLbl').textContent=first.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-
-    var minYM=minDateObj.getFullYear()*12+minDateObj.getMonth();
-    var maxYM=maxDateObj.getFullYear()*12+maxDateObj.getMonth();
-    var curYM=y*12+m;
+    var minYM=minDateObj.getFullYear()*12+minDateObj.getMonth(),maxYM=maxDateObj.getFullYear()*12+maxDateObj.getMonth(),curYM=y*12+m;
     document.getElementById('calPrevBtn').disabled=(curYM<=minYM);
     document.getElementById('calNextBtn').disabled=(curYM>=maxYM);
-
-    var daysInM=new Date(y,m+1,0).getDate();
-    var startOff=(first.getDay()+6)%7;
-    var html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(w){return '<div class="cal-wd">'+w+'</div>'}).join('');
+    var daysInM=new Date(y,m+1,0).getDate(),startOff=(first.getDay()+6)%7;
+    var html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(w){return '<div class="cal-w">'+w+'</div>'}).join('');
     for(var i=0;i<startOff;i++)html+='<div></div>';
     for(var d=1;d<=daysInM;d++){
-      var ds=y+'-'+pad2(m+1)+'-'+pad2(d);
-      var dis=(ds<minYmd||ds>maxYmd);
-      var isSel=(ds===selDate);
-      var isTd=(ds===minYmd);
-      html+='<button type="button" class="cal-d'+(isSel?' sel':'')+(isTd?' td':'')+'" data-ds="'+ds+'"'+(dis?' disabled':'')+'>'+d+'</button>';
+      var ds=y+'-'+pad2(m+1)+'-'+pad2(d),dis=(ds<minYmd||ds>maxYmd);
+      html+='<button type="button" class="cal-b'+(ds===selDate?' sel':'')+(ds===minYmd?' td':'')+'" data-ds="'+ds+'"'+(dis?' disabled':'')+'>'+d+'</button>';
     }
     document.getElementById('calGrid').innerHTML=html;
   }
 
   document.getElementById('datePickerBtn').onclick=function(){
-    var pop=document.getElementById('calPop');
-    var willOpen=!pop.classList.contains('open');
+    var pop=document.getElementById('calPop'),willOpen=!pop.classList.contains('open');
     pop.classList.toggle('open',willOpen);
-    if(willOpen){
-      var sd=fromYmd(selDate);
-      viewYM={y:sd.getFullYear(),m:sd.getMonth()};
-      renderCalendar();
-    }
+    if(willOpen){var sd=fromYmd(selDate);viewYM={y:sd.getFullYear(),m:sd.getMonth()};renderCalendar()}
   };
   document.getElementById('calPrevBtn').onclick=function(){viewYM.m--;if(viewYM.m<0){viewYM.m=11;viewYM.y--}renderCalendar()};
   document.getElementById('calNextBtn').onclick=function(){viewYM.m++;if(viewYM.m>11){viewYM.m=0;viewYM.y++}renderCalendar()};
@@ -507,156 +719,87 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
   document.getElementById('calGrid').onclick=function(e){
     var b=e.target.closest('button[data-ds]');if(!b||b.disabled)return;
     selDate=b.dataset.ds;updDateBtn();renderCalendar();
-    document.getElementById('calPop').classList.remove('open');
-    loadCafes();
+    document.getElementById('calPop').classList.remove('open');loadCafes();
   };
 
-  var areaSelEl=document.getElementById('areaSel');
-  var areaTypeEl=document.getElementById('areaTypeInput');
+  /* Area Dropdown + Type Search */
+  var areaSelEl=document.getElementById('areaSel'),areaTypeEl=document.getElementById('areaTypeInput');
   function populateAreaOptions(list){
     var cur=selArea;
-    areaSelEl.innerHTML=list.map(function(a){
-      return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+esc(a)+'</option>';
-    }).join('');
+    areaSelEl.innerHTML=list.map(function(a){return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+esc(a)+'</option>'}).join('');
   }
   populateAreaOptions(SURAT_AREAS);
 
   areaSelEl.onchange=function(){
     selArea=this.value||'All Areas';
-    if(selArea!=='All Areas')areaTypeEl.value=selArea;
-    else areaTypeEl.value='';
-    drawCafes();
+    areaTypeEl.value=(selArea!=='All Areas')?selArea:'';
+    buildDeck();
   };
-
   areaTypeEl.oninput=function(){
     var typed=this.value.trim();
-    if(!typed){
-      populateAreaOptions(SURAT_AREAS);
-      selArea='All Areas';
-      areaSelEl.value='All Areas';
-      drawCafes();
-      return;
-    }
-    var low=typed.toLowerCase();
-    var matches=SURAT_AREAS.filter(function(a){return a==='All Areas'||a.toLowerCase().indexOf(low)>=0});
+    if(!typed){populateAreaOptions(SURAT_AREAS);selArea='All Areas';areaSelEl.value='All Areas';buildDeck();return}
+    var low=typed.toLowerCase(),matches=SURAT_AREAS.filter(function(a){return a==='All Areas'||a.toLowerCase().indexOf(low)>=0});
     populateAreaOptions(matches.length?matches:['All Areas']);
     var exactMatch=SURAT_AREAS.find(function(a){return a!=='All Areas'&&a.toLowerCase()===low});
-    if(exactMatch){
-      selArea=exactMatch;
-      areaSelEl.value=exactMatch;
-    }else if(matches.length>1){
-      selArea=matches[1];
-      areaSelEl.value=matches[1];
-    }
-    drawCafes();
+    if(exactMatch){selArea=exactMatch;areaSelEl.value=exactMatch}
+    else if(matches.length>1){selArea=matches[1];areaSelEl.value=matches[1]}
+    buildDeck();
   };
 
   function updHeaderLoc(){
-    var st=document.getElementById('stateSel').value;
-    var ct=document.getElementById('citySel').value;
-    var sLbl=(st==='All')?'All States':st;
-    var cLbl=(ct==='All')?'All Cities':ct;
-    document.getElementById('hdrCity').textContent=sLbl+' · '+cLbl;
+    var st=document.getElementById('stateSel').value,ct=document.getElementById('citySel').value;
+    document.getElementById('hdrCity').textContent=(st==='All'?'All States':st)+' · '+(ct==='All'?'All Cities':ct);
   }
 
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function fmtTime(m){
-    m=((+m||0)%1440+1440)%1440;
-    var h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM';
-    h=h%12||12;return h+':'+(mi<10?'0':'')+mi+' '+ap;
-  }
-
-  function sampleSuratCafes(){
+  function sampleVenues(){
     return [
-      {id:'demo-vesu',cafe:'Velvet Lounge Surat',state:'Gujarat',city:'Surat',area:'Vesu',featured:1,addr:'VIP Road, Vesu, Surat',min_price:1800,max_price:4200,open_m:600,close_m:1380,rooms:[{name:'Royal Suite'},{name:'Candle Deck'}],packages:[{name:'Birthday Balloon Decor',price:1800,dur:120},{name:'Anniversary Couple Setup',price:3200,dur:180}],gallery:[],busy:[]},
-      {id:'demo-adajan',cafe:'Aura Celebration Hub',state:'Gujarat',city:'Surat',area:'Adajan',featured:0,addr:'LP Savani Road, Adajan, Surat',min_price:1500,max_price:3500,open_m:660,close_m:1380,rooms:[{name:'Party Hall A'},{name:'Mini Theater'}],packages:[{name:'Starter Cake + Balloon',price:1500,dur:120},{name:'Premium Celebration',price:3500,dur:180}],gallery:[],busy:[]},
-      {id:'demo-piplod',cafe:'Skyline Vibe Cafe',state:'Gujarat',city:'Surat',area:'Piplod',featured:0,addr:'Dumas Road, Piplod, Surat',min_price:2200,max_price:4800,open_m:600,close_m:1410,rooms:[{name:'Glass Room'},{name:'Rooftop Pod'}],packages:[{name:'Neon Bash',price:2200,dur:120},{name:'Grand Proposal Decor',price:4800,dur:180}],gallery:[],busy:[]}
+      {id:'demo-1',cafe:'Velvet Lounge Surat',state:'Gujarat',city:'Surat',area:'Vesu',featured:1,addr:'VIP Road, Vesu, Surat',min_price:1800,open_m:600,close_m:1380,rooms:[{name:'Royal Room'},{name:'Terrace Room'}],packages:[{name:'2 Hr Room Package',price:1800,dur:120},{name:'3 Hr Room Package',price:2800,dur:180}],gallery:[],busy:[]},
+      {id:'demo-2',cafe:'Aura Party Space',state:'Gujarat',city:'Surat',area:'Adajan',featured:0,addr:'LP Savani Road, Adajan, Surat',min_price:1500,open_m:660,close_m:1380,rooms:[{name:'Lounge A'},{name:'Lounge B'}],packages:[{name:'2 Hr Room Package',price:1500,dur:120},{name:'3 Hr Room Package',price:2400,dur:180}],gallery:[],busy:[]},
+      {id:'demo-3',cafe:'Skyline Venue Hub',state:'Gujarat',city:'Surat',area:'Piplod',featured:0,addr:'Dumas Road, Piplod, Surat',min_price:2200,open_m:600,close_m:1410,rooms:[{name:'Glass Room'}],packages:[{name:'2 Hr Room Package',price:2200,dur:120},{name:'3 Hr Room Package',price:3400,dur:180}],gallery:[],busy:[]}
     ];
   }
 
   async function loadCafes(){
     updHeaderLoc();
-    if(!sb){CAFES=sampleSuratCafes();drawCafes();return}
+    if(!sb){CAFES=sampleVenues();buildDeck();return}
     var cityVal=document.getElementById('citySel').value;
     var r=await sb.rpc('marketplace_cafes_view',{p_city:cityVal,p_area:null,p_date:selDate||null});
-    if(!r.error&&r.data&&Array.isArray(r.data.cafes)&&r.data.cafes.length){
-      CAFES=r.data.cafes;
-    }else if(!r.error&&r.data&&Array.isArray(r.data.cafes)){
-      CAFES=[];
-    }else{
-      CAFES=sampleSuratCafes();
-    }
-    drawCafes();
+    if(!r.error&&r.data&&Array.isArray(r.data.cafes)&&r.data.cafes.length){CAFES=r.data.cafes}
+    else if(!r.error&&r.data&&Array.isArray(r.data.cafes)){CAFES=[]}
+    else{CAFES=sampleVenues()}
+    buildDeck();
   }
 
   function freeSlotCount(c,dt){
-    var rms=(c.rooms||[]).length||1;
-    var busy=(c.busy||[]).filter(function(b){return b.date===dt});
+    var rms=(c.rooms||[]).length||1,busy=(c.busy||[]).filter(function(b){return b.date===dt});
     var op=+c.open_m||600,cl=+c.close_m||1380,totalSlots=0;
-    for(var m=op;m+120<=cl;m+=120){totalSlots+=rms}
+    for(var m=op;m+120<=cl;m+=120)totalSlots+=rms;
     return Math.max(0,totalSlots-busy.length);
   }
 
-  function getAreaRank(cafeArea, selectedArea){
+  function getAreaRank(cafeArea,selectedArea){
     if(selectedArea==='All Areas')return 0;
-    var ca=String(cafeArea||'').trim().toLowerCase();
-    var sa=String(selectedArea||'').trim().toLowerCase();
+    var ca=String(cafeArea||'').trim().toLowerCase(),sa=String(selectedArea||'').trim().toLowerCase();
     if(ca===sa)return 0;
     var near=NEARBY_SURAT[selectedArea]||[];
-    for(var i=0;i<near.length;i++){
-      if(ca===near[i].toLowerCase())return i+1;
-    }
+    for(var i=0;i<near.length;i++)if(ca===near[i].toLowerCase())return i+1;
     return 99;
   }
 
-  function renderCard(c,dt,isNearby){
-    var img=(Array.isArray(c.gallery)&&c.gallery[0])?c.gallery[0]:(c.logo||'');
-    var freeCnt=freeSlotCount(c,dt);
-    var checked=CMP_IDS.indexOf(c.id)>=0;
-    var isDemo=String(c.id).indexOf('demo-')===0;
-    var isFeat=!!c.featured;
-    var bookHref=isDemo?'#book-demo':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(dt);
-    var rms=(c.rooms||[]).slice(0,3);
-    var rmHtml=rms.length
-      ? '<div class="room-strip">'+rms.map(function(r){return '<span class="rchip">'+esc(r.name)+'</span>'}).join('')+'</div>'
-      : '';
-    var pkgs=(c.packages||[]).slice(0,2);
-    var pkgHtml=pkgs.length
-      ? '<div class="pkg-mini">'+pkgs.map(function(p){return '<div><span>'+esc(p.name)+' ('+((+p.dur||120)/60)+'h)</span><b>₹'+esc(p.price)+'</b></div>'}).join('')+'</div>'
-      : '<div class="pkg-mini"><div><span>Custom Room Packages</span><b>Available</b></div></div>';
-
-    return '<article class="card'+(isFeat?' feat':(isNearby?' near':''))+'">'+
-      '<div class="cover">'+(img?'<img src="'+esc(img)+'" alt="'+esc(c.cafe)+'">':'<div class="cover-art"><b>'+esc((c.cafe||'C').charAt(0))+'</b><small>'+esc(c.area||'Surat')+' Party Room</small></div>')+
-      '<span class="b-area">'+esc(c.area||'Surat')+(isNearby?' · Nearby':' · '+esc(c.city||'Surat'))+'</span>'+
-      (isFeat?'<span class="b-feat">★ Top Pick</span>':'')+
-      '<span class="b-price">'+(c.min_price?'From ₹'+c.min_price:'Custom Rate')+'</span></div>'+
-      '<div class="cbody"><h3>'+esc(c.cafe)+'</h3>'+
-      '<div class="meta">'+esc(c.addr||(c.area+', Surat'))+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</div>'+
-      rmHtml+pkgHtml+
-      '<div class="tags"><span class="tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="tg">'+((c.packages||[]).length||0)+' Packages</span><span class="tg '+(freeCnt>0?'ok':'wn')+'">'+freeCnt+' Slots Free</span></div>'+
-      '<div class="cfoot"><label class="chk"><input type="checkbox" class="cmp-ck" data-id="'+esc(c.id)+'"'+(checked?' checked':'')+' style="width:auto;margin:0">Cmp</label>'+
-      '<button type="button" class="btn-sec" data-detail="'+esc(c.id)+'">Details</button>'+
-      '<a class="btn-book" href="'+bookHref+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
-  }
-
-  function drawCafes(){
+  function buildDeck(){
     var stVal=document.getElementById('stateSel').value;
     var typedArea=areaTypeEl.value.trim().toLowerCase();
     var q=document.getElementById('qInput').value.trim().toLowerCase();
     var srt=document.getElementById('sortSel').value;
-    var dt=selDate;
 
     var base=CAFES.filter(function(c){
       if(stVal!=='All'&&String(c.state||'Gujarat').toLowerCase()!==stVal.toLowerCase())return false;
       if(!q)return true;
-      var hay=[c.cafe,c.area,c.city,c.addr,(c.packages||[]).map(function(p){return p.name}).join(' ')].join(' ').toLowerCase();
+      var hay=[c.cafe,c.area,c.city,c.addr,(c.rooms||[]).map(function(r){return r.name}).join(' '),(c.packages||[]).map(function(p){return p.name}).join(' ')].join(' ').toLowerCase();
       return hay.indexOf(q)>=0;
     });
-
     if(typedArea&&selArea==='All Areas'){
-      base=base.filter(function(c){
-        return String(c.area||'').toLowerCase().indexOf(typedArea)>=0;
-      });
+      base=base.filter(function(c){return String(c.area||'').toLowerCase().indexOf(typedArea)>=0});
     }
 
     function sortList(arr){
@@ -670,138 +813,160 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
       return arr;
     }
 
-    var grid=document.getElementById('cafeGrid');
     if(selArea==='All Areas'){
-      var allSorted=sortList(base.slice());
-      if(!allSorted.length){
-        grid.innerHTML='<div class="empty"><b>Koi cafe match nahi hua.</b><br><small>Area ya search keyword badal kar try karein.</small></div>';
-        return;
+      DECK=sortList(base.slice()).map(function(c){return {cafe:c,isNearby:false}});
+      document.getElementById('deckHeading').textContent='All Venues · '+fmtDateLabel(selDate);
+      document.getElementById('deckSub').textContent='Swipe right/left ya Next/Prev se dekhein';
+    }else{
+      var exact=[],nearby=[];
+      base.forEach(function(c){
+        var rk=getAreaRank(c.area,selArea);
+        if(rk===0)exact.push(c);else if(rk<=4)nearby.push({cafe:c,rank:rk});
+      });
+      sortList(exact);
+      nearby.sort(function(a,b){
+        if(srt==='low')return (+a.cafe.min_price||0)-(+b.cafe.min_price||0);
+        if(srt==='high')return (+b.cafe.min_price||0)-(+a.cafe.min_price||0);
+        return a.rank-b.rank;
+      });
+      var nearAreas=(NEARBY_SURAT[selArea]||[]).slice(0,4);
+      DECK=exact.map(function(c){return {cafe:c,isNearby:false}}).concat(nearby.map(function(x){return {cafe:x.cafe,isNearby:true}}));
+      document.getElementById('deckHeading').textContent=selArea+' + Nearby ('+nearAreas.slice(0,4).join(', ')+')';
+      document.getElementById('deckSub').textContent='Pehle '+selArea+', phir nazdeeki areas ke suggestions';
+    }
+    deckIdx=0;
+    renderDeckCard();
+  }
+
+  function renderDeckCard(){
+    var arena=document.getElementById('swipeArena');
+    var ctr=document.getElementById('deckCounter');
+    if(!DECK.length){
+      ctr.textContent='0 / 0';
+      arena.innerHTML='<div class="empty"><b>Koi venue match nahi hua.</b><br><small>Edit Answers dabakar area ya filter badlein.</small></div>';
+      return;
+    }
+    if(deckIdx<0)deckIdx=0;
+    if(deckIdx>=DECK.length)deckIdx=DECK.length-1;
+    ctr.textContent=(deckIdx+1)+' / '+DECK.length;
+
+    var item=DECK[deckIdx],c=item.cafe,isNearby=item.isNearby,dt=selDate;
+    var img=(Array.isArray(c.gallery)&&c.gallery[0])?c.gallery[0]:(c.logo||'');
+    var freeCnt=freeSlotCount(c,dt);
+    var isDemo=String(c.id).indexOf('demo-')===0;
+    var isFeat=!!c.featured;
+    var href=isDemo?'#book-demo':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(dt);
+    var rms=(c.rooms||[]).slice(0,3);
+    var rmHtml=rms.length?'<div class="s-rooms">'+rms.map(function(r){return '<span class="s-rm">'+esc(r.name)+'</span>'}).join('')+'</div>':'';
+    var pkgs=(c.packages||[]).slice(0,3);
+    var pkgHtml=pkgs.length
+      ?'<div class="s-pkgs">'+pkgs.map(function(p){return '<div class="s-prow"><span>'+esc(p.name)+' ('+((+p.dur||120)/60)+'h)</span><b>₹'+esc(p.price)+'</b></div>'}).join('')+'</div>'
+      :'<div class="s-pkgs"><div class="s-prow"><span>Room Slot &amp; Add-ons</span><b>Available</b></div></div>';
+
+    arena.innerHTML='<article class="swipe-card'+(isFeat?' feat':(isNearby?' near':''))+'" id="activeSwipeCard">'+
+      '<div class="s-media">'+(img?'<img src="'+esc(img)+'" alt="'+esc(c.cafe)+'">':'<div class="s-mono"><b>'+esc((c.cafe||'C').charAt(0))+'</b><small>'+esc(c.area||'Surat')+' · '+esc(c.city||'Surat')+'</small></div>')+
+      '<span class="s-area">'+esc(c.area||'Surat')+(isNearby?' · Nearby Suggestion':'')+'</span>'+
+      (isFeat?'<span class="s-feat">★ FEATURED</span>':'')+
+      '<span class="s-price">'+(c.min_price?'From ₹'+c.min_price:'Custom Price')+'</span></div>'+
+      '<div class="s-body"><h3>'+esc(c.cafe)+'</h3>'+
+      '<div class="s-addr">'+esc(c.addr||(c.area+', Surat'))+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</div>'+
+      rmHtml+pkgHtml+
+      '<div class="s-tags"><span class="s-tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="s-tg '+(!isDemo&&freeCnt>0?'ok':'wn')+'">'+(isDemo?'Sample Slot':freeCnt+' Slots Free')+'</span></div>'+
+      '<div class="s-actions"><button type="button" class="btn-det" data-detail="'+esc(c.id)+'">Full Details</button>'+
+      '<button type="button" class="btn-det" id="cardCmpOneBtn">Compare</button>'+
+      '<a class="btn-bk" href="'+href+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
+
+    document.getElementById('cardCmpOneBtn').onclick=function(){
+      var samples=sampleVenues(),picks=[c];
+      for(var k=0;k<DECK.length&&picks.length<3;k++){
+        if(String(DECK[k].cafe.id)!==String(c.id))picks.push(DECK[k].cafe);
       }
-      grid.innerHTML='<div class="sec-hdr"><h2>Available Cafes ('+allSorted.length+')</h2><small>'+esc(fmtDateLabel(dt))+'</small></div>'+allSorted.map(function(c){return renderCard(c,dt,false)}).join('');
-      return;
-    }
-
-    var exact=[],nearby=[];
-    base.forEach(function(c){
-      var rk=getAreaRank(c.area,selArea);
-      if(rk===0)exact.push(c);
-      else if(rk<=4)nearby.push({cafe:c,rank:rk});
-    });
-
-    sortList(exact);
-    nearby.sort(function(a,b){
-      if(srt==='low')return (+a.cafe.min_price||0)-(+b.cafe.min_price||0);
-      if(srt==='high')return (+b.cafe.min_price||0)-(+a.cafe.min_price||0);
-      return a.rank-b.rank;
-    });
-
-    var nearAreas=(NEARBY_SURAT[selArea]||[]).slice(0,4);
-    if(!exact.length&&!nearby.length){
-      grid.innerHTML='<div class="empty"><b>'+esc(selArea)+' aur aas-paas ('+esc(nearAreas.join(', '))+') me abhi koi cafe match nahi hua.</b><br><small>All Areas select karke sabhi cafes dekhein.</small></div>';
-      return;
-    }
-
-    var html='';
-    if(exact.length){
-      html+='<div class="sec-hdr"><h2>Top Matches in '+esc(selArea)+' ('+exact.length+')</h2><small>'+esc(fmtDateLabel(dt))+'</small></div>';
-      html+=exact.map(function(c){return renderCard(c,dt,false)}).join('');
-    }else{
-      html+='<div class="empty" style="padding:16px"><b>'+esc(selArea)+'</b> me abhi direct listing nahi hai — neeche nazdeeki areas (<b>'+esc(nearAreas.join(', '))+'</b>) ke options dikhaye gaye hain:</div>';
-    }
-
-    if(nearby.length){
-      html+='<div class="sec-hdr" style="margin-top:10px"><h2>Nearby Areas Suggestions ('+esc(nearAreas.join(' · '))+')</h2><small>'+nearby.length+' cafes nearby</small></div>';
-      html+=nearby.map(function(x){return renderCard(x.cafe,dt,true)}).join('');
-    }
-    grid.innerHTML=html;
+      for(var j=0;j<samples.length&&picks.length<3;j++){
+        if(!picks.some(function(x){return String(x.id)===String(samples[j].id)}))picks.push(samples[j]);
+      }
+      renderCompareTable(picks,false);
+    };
   }
 
-  function updCmpBar(){
-    var bar=document.getElementById('cmpBar');
-    bar.classList.toggle('show',CMP_IDS.length>0);
-    document.getElementById('cmpTxt').textContent=CMP_IDS.length+' cafe'+(CMP_IDS.length>1?'s':'')+' selected for comparison';
+  function stepDeck(dir){
+    if(!DECK.length)return;
+    var nextIdx=deckIdx+dir;
+    if(nextIdx<0||nextIdx>=DECK.length)return;
+    var card=document.getElementById('activeSwipeCard');
+    if(card){
+      card.classList.add(dir>0?'anim-left':'anim-right');
+      setTimeout(function(){deckIdx=nextIdx;renderDeckCard()},210);
+    }else{
+      deckIdx=nextIdx;renderDeckCard();
+    }
   }
 
-  document.getElementById('cafeGrid').addEventListener('change',function(e){
-    var ck=e.target.closest('.cmp-ck');if(!ck)return;
-    var id=ck.dataset.id;
-    if(ck.checked){
-      if(CMP_IDS.length>=4){ck.checked=false;return}
-      if(CMP_IDS.indexOf(id)<0)CMP_IDS.push(id);
-    }else{
-      CMP_IDS=CMP_IDS.filter(function(x){return x!==id});
-    }
-    updCmpBar();
-  });
+  document.getElementById('swipeNextBtn').onclick=function(){stepDeck(1)};
+  document.getElementById('swipePrevBtn').onclick=function(){stepDeck(-1)};
 
-  document.getElementById('cafeGrid').addEventListener('click',function(e){
+  /* Touch Swipe Support */
+  var touchStartX=0;
+  document.getElementById('swipeArena').addEventListener('touchstart',function(e){
+    if(e.touches&&e.touches.length)touchStartX=e.touches[0].clientX;
+  },{passive:true});
+  document.getElementById('swipeArena').addEventListener('touchend',function(e){
+    if(!e.changedTouches||!e.changedTouches.length)return;
+    var dx=e.changedTouches[0].clientX-touchStartX;
+    if(dx<-48)stepDeck(1);
+    else if(dx>48)stepDeck(-1);
+  },{passive:true});
+
+  document.getElementById('swipeArena').addEventListener('click',function(e){
     var det=e.target.closest('button[data-detail]');
     if(det){
       var c=CAFES.find(function(x){return String(x.id)===det.dataset.detail});
+      if(!c){var hit=DECK.find(function(x){return String(x.cafe.id)===det.dataset.detail});if(hit)c=hit.cafe}
       if(!c)return;
-      var pkgs=(c.packages||[]).map(function(p){return '<li><b>'+esc(p.name)+'</b> — ₹'+esc(p.price)+' ('+((+p.dur||120)/60)+'h)'+(p.desc?' · <span style="color:var(--mut)">'+esc(p.desc)+'</span>':'')+'</li>'}).join('')||'<li>Custom packages available</li>';
-      document.getElementById('cmpBody').innerHTML='<p style="color:var(--mut);margin:8px 0"><b>'+esc(c.cafe)+'</b> · '+esc(c.area)+', '+esc(c.city)+'</p><p style="font-size:13.5px">'+(esc(c.addr)||'')+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p><ul style="padding-left:18px;font-size:13.5px">'+pkgs+'</ul>'+(c.rules?'<p style="font-size:12.5px;color:var(--mut)"><b>Rules:</b> '+esc(c.rules)+'</p>':'');
-      document.getElementById('cmpModal').classList.add('open');
-      return;
+      var pkgs=(c.packages||[]).map(function(p){return '<li><b>'+esc(p.name)+'</b> — ₹'+esc(p.price)+' ('+((+p.dur||120)/60)+'h)</li>'}).join('')||'<li>Room packages & add-ons available</li>';
+      document.getElementById('cmpTitle').textContent=c.cafe;
+      document.getElementById('cmpBody').innerHTML='<p style="color:var(--mut);margin:8px 0"><b>'+esc(c.area)+', '+esc(c.city)+'</b> · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p><p style="font-size:13.5px">'+(esc(c.addr)||'')+'</p><ul style="padding-left:18px;font-size:13.5px">'+pkgs+'</ul>'+(c.rules?'<p style="font-size:12.5px;color:var(--mut)"><b>Rules:</b> '+esc(c.rules)+'</p>':'');
+      document.getElementById('cmpModal').classList.add('open');return;
     }
     var dm=e.target.closest('a[data-demo="1"]');
-    if(dm){e.preventDefault();openAuth('up')}
+    if(dm){e.preventDefault();openModalById('registerCafeModal')}
   });
 
-  function renderCompareTable(picks){
-    var rows='<tr><th>Feature</th>'+picks.map(function(c){return '<th>'+esc(c.cafe)+(c.featured?' <span style="color:var(--ac)">★</span>':'')+'</th>'}).join('')+'</tr>'+
+  function renderCompareTable(picks,isPreview){
+    document.getElementById('cmpTitle').textContent=isPreview?'Comparison Preview (Sample Venues)':'Compare Venues';
+    var rows='<tr><th>Details</th>'+picks.map(function(c){return '<th>'+esc(c.cafe)+(c.featured?' <span style="color:var(--cb)">★</span>':'')+'</th>'}).join('')+'</tr>'+
       '<tr><td>Area</td>'+picks.map(function(c){return '<td><b>'+esc(c.area||'Surat')+'</b></td>'}).join('')+'</tr>'+
-      '<tr><td>Starting Price</td>'+picks.map(function(c){return '<td style="color:var(--ok);font-weight:700">'+(c.min_price?'₹'+c.min_price:'On Request')+'</td>'}).join('')+'</tr>'+
-      '<tr><td>Rooms</td>'+picks.map(function(c){return '<td>'+((c.rooms||[]).map(function(r){return esc(r.name)}).join(', ')||'Standard')+'</td>'}).join('')+'</tr>'+
-      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+p.price+')'}).join('<br>')||'Custom')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Starting Price</td>'+picks.map(function(c){return '<td style="color:var(--ok);font-weight:800">'+(c.min_price?'₹'+c.min_price:'On Request')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Rooms</td>'+picks.map(function(c){return '<td>'+((c.rooms||[]).map(function(r){return esc(r.name)}).join(', ')||'Standard Room')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+p.price+')'}).join('<br>')||'Room Slot')+'</td>'}).join('')+'</tr>'+
       '<tr><td>Timings</td>'+picks.map(function(c){return '<td>'+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</td>'}).join('')+'</tr>'+
-      '<tr><td>Free Slots ('+esc(fmtDateLabel(selDate))+')</td>'+picks.map(function(c){return '<td><b>'+freeSlotCount(c,selDate)+' Slots</b></td>'}).join('')+'</tr>'+
       '<tr><td>Book</td>'+picks.map(function(c){
         var isD=String(c.id).indexOf('demo-')===0;
         var href=isD?'#preview':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(selDate);
-        return '<td><a class="btn-book" style="display:inline-block;padding:7px 12px" href="'+href+'"'+(isD?' onclick="return false"':'')+'>Book Slot</a></td>';
+        return '<td><a class="btn-bk" style="display:inline-block;padding:7px 12px" href="'+href+'"'+(isD?' onclick="return false"':'')+'>Book Slot</a></td>';
       }).join('')+'</tr>';
     document.getElementById('cmpBody').innerHTML='<div style="overflow-x:auto"><table class="cmp-table">'+rows+'</table></div>';
     document.getElementById('cmpModal').classList.add('open');
   }
 
-  document.getElementById('openCmpBtn').onclick=function(){
-    var picks=CAFES.filter(function(c){return CMP_IDS.indexOf(String(c.id))>=0});
-    if(!picks.length)return;
-    renderCompareTable(picks);
-  };
-
   document.getElementById('previewCmpBtn').onclick=function(){
-    var samples=sampleSuratCafes();
-    var base=CAFES.slice(0,2);
-    while(base.length<3){
-      base.push(samples[base.length%samples.length]);
+    var samples=sampleVenues(),picks=[];
+    for(var i=0;i<DECK.length&&picks.length<3;i++)picks.push(DECK[i].cafe);
+    for(var j=0;j<samples.length&&picks.length<3;j++){
+      if(!picks.some(function(x){return String(x.id)===String(samples[j].id)}))picks.push(samples[j]);
     }
-    renderCompareTable(base);
+    renderCompareTable(picks,true);
   };
-
   document.getElementById('closeCmpBtn').onclick=function(){document.getElementById('cmpModal').classList.remove('open')};
   document.getElementById('cmpModal').onclick=function(e){if(e.target.id==='cmpModal')this.classList.remove('open')};
-  document.getElementById('clearCmpBtn').onclick=function(){CMP_IDS=[];updCmpBar();drawCafes()};
-  document.getElementById('searchBtn').onclick=function(){loadCafes()};
-  document.getElementById('qInput').onkeydown=function(e){if(e.key==='Enter')loadCafes()};
-  document.getElementById('sortSel').onchange=drawCafes;
-  document.getElementById('stateSel').onchange=function(){updHeaderLoc();drawCafes()};
+  document.getElementById('qInput').onkeydown=function(e){if(e.key==='Enter')openSwipeDeck()};
+  document.getElementById('sortSel').onchange=function(){buildDeck()};
+  document.getElementById('stateSel').onchange=function(){updHeaderLoc();buildDeck()};
   document.getElementById('citySel').onchange=function(){updHeaderLoc();loadCafes()};
-  document.getElementById('resetBtn').onclick=function(){
-    document.getElementById('stateSel').value='Gujarat';
-    document.getElementById('citySel').value='Surat';
-    updHeaderLoc();
-    selArea='All Areas';
-    areaTypeEl.value='';
-    populateAreaOptions(SURAT_AREAS);
-    areaSelEl.value='All Areas';
-    document.querySelectorAll('#vibePills .vpill').forEach(function(x,idx){x.classList.toggle('on',idx===0)});
-    document.getElementById('vibeTip').querySelector('span').textContent='Public ko comparison kaisa dikhega?';
-    selDate=minYmd;updDateBtn();
-    document.getElementById('qInput').value='';
-    document.getElementById('sortSel').value='pop';
-    loadCafes();
+  document.getElementById('resetAllBtn').onclick=function(){
+    document.getElementById('stateSel').value='Gujarat';document.getElementById('citySel').value='Surat';
+    updHeaderLoc();selArea='All Areas';areaTypeEl.value='';populateAreaOptions(SURAT_AREAS);areaSelEl.value='All Areas';
+    selDate=minYmd;updDateBtn();document.getElementById('qInput').value='';document.getElementById('sortSel').value='pop';
+    setStep(1);loadCafes();
   };
 
   function openModalById(id){
@@ -809,29 +974,18 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
       var el=document.getElementById(m);if(el)el.classList.toggle('open',m===id);
     });
   }
-  function closeAllAuth(){
-    ['cafeLoginModal','registerCafeModal','adminLoginModal'].forEach(function(m){
-      var el=document.getElementById(m);if(el)el.classList.remove('open');
-    });
-  }
-
   document.getElementById('openCafeLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
   document.getElementById('openAdminLoginBtn').onclick=function(){openModalById('adminLoginModal')};
   document.getElementById('openRegisterBtn').onclick=function(){openModalById('registerCafeModal')};
   document.getElementById('switchToRegBtn').onclick=function(){openModalById('registerCafeModal')};
   document.getElementById('switchToLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
-
   document.querySelectorAll('[data-close]').forEach(function(b){
-    b.onclick=function(){
-      var el=document.getElementById(b.dataset.close);if(el)el.classList.remove('open');
-    };
+    b.onclick=function(){var el=document.getElementById(b.dataset.close);if(el)el.classList.remove('open')};
   });
   ['cafeLoginModal','registerCafeModal','adminLoginModal'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.onclick=function(e){if(e.target===el)el.classList.remove('open')};
+    var el=document.getElementById(id);if(el)el.onclick=function(e){if(e.target===el)el.classList.remove('open')};
   });
 
-  /* 1. Cafe Client Login — checks that account is NOT an admin */
   document.getElementById('doLogin').onclick=async function(){
     var err=document.getElementById('li_err');err.textContent='';
     if(!sb){err.textContent='Config missing';return}
@@ -840,36 +994,25 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     var uid=r.data&&r.data.user?r.data.user.id:null;
     if(uid){
       var adm=await sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle();
-      if(adm&&adm.data&&adm.data.user_id){
-        await sb.auth.signOut();
-        err.textContent='Yeh Admin ID hai — kripya upar "Admin Login" button se login karein.';
-        return;
-      }
+      if(adm&&adm.data&&adm.data.user_id){await sb.auth.signOut();err.textContent='Yeh Admin ID hai — kripya "Admin Login" se login karein.';return}
     }
     location.href='app.html';
   };
   document.getElementById('li_pw').onkeydown=function(e){if(e.key==='Enter')document.getElementById('doLogin').click()};
 
-  /* 2. Admin Console Login — verifies admin access before opening admin.html */
   document.getElementById('doAdminLogin').onclick=async function(){
     var err=document.getElementById('ad_err');err.textContent='';
     if(!sb){err.textContent='Config missing';return}
     var r=await sb.auth.signInWithPassword({email:document.getElementById('ad_em').value.trim(),password:document.getElementById('ad_pw').value});
     if(r.error){err.textContent=r.error.message;return}
     var chk=await sb.rpc('admin_list');
-    if(chk.error){
-      await sb.auth.signOut();
-      err.textContent='Is ID par Admin access nahi hai.';
-      return;
-    }
+    if(chk.error){await sb.auth.signOut();err.textContent='Is ID par Admin access nahi hai.';return}
     location.href='admin.html';
   };
   document.getElementById('ad_pw').onkeydown=function(e){if(e.key==='Enter')document.getElementById('doAdminLogin').click()};
 
-  /* 3. Register New Cafe */
   document.getElementById('doSignup').onclick=async function(){
-    var err=document.getElementById('su_err'),ok=document.getElementById('su_ok');
-    err.textContent='';ok.textContent='';
+    var err=document.getElementById('su_err'),ok=document.getElementById('su_ok');err.textContent='';ok.textContent='';
     if(!sb){err.textContent='Config missing';return}
     var nm=document.getElementById('su_nm').value.trim(),ph=document.getElementById('su_ph').value.trim(),ar=document.getElementById('su_area').value.trim()||'Vesu',em=document.getElementById('su_em').value.trim(),pw=document.getElementById('su_pw').value;
     if(!nm||!em||pw.length<8){err.textContent='Cafe name, email aur 8+ char password zaroori hai.';return}
@@ -879,6 +1022,16 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     ok.textContent='Cafe account ban gaya! Email verify karke Cafe Login karein.';
   };
 
+
+  document.getElementById('footRegBtn').onclick=function(){openModalById('registerCafeModal')};
+  var bizObs=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('vis');bizObs.unobserve(en.target)}
+    });
+  },{threshold:0.12});
+  document.querySelectorAll('.anim-rev').forEach(function(el){bizObs.observe(el)});
+
+  loadBanners();
   loadCafes();
 })();
 </script>

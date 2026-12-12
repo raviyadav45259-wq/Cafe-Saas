@@ -392,7 +392,11 @@ function rfp(){return S.refund===undefined?50:S.refund}
 function recd(b){return b.status==='cancelled'?Math.max(0,(b.adv||0)-(b.ref===undefined?Math.round((b.adv||0)*rfp()/100):b.ref)):(b.adv||0)+fin(b)}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2200)}
 function val(id){var e=document.getElementById(id);return e?e.value:''}
-function openSh(html){document.getElementById('sh').innerHTML='<div class="grab"></div>'+html;document.getElementById('ov').className='ov s'}
+function openSh(html){
+  var hdr='<div class="grab"></div><div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button type="button" data-a="closeSheetSafe" style="padding:5px 11px;font-size:12px;border-radius:99px">✕ Close</button></div>';
+  document.getElementById('sh').innerHTML=hdr+html;
+  document.getElementById('ov').className='ov s';
+}
 function closeSh(){document.getElementById('ov').className='ov'}
 document.getElementById('ov').addEventListener('click',function(e){if(e.target.id==='ov')closeSh()});
 function loadScr(u,cb){var x=document.createElement('script');x.src=u;x.onload=function(){cb(true)};x.onerror=function(){cb(false)};document.head.appendChild(x)}
@@ -713,7 +717,7 @@ function openBookingForm(prefill){
   b=b||Object.assign({date:date,start:1080,dur:120,room:(S.rooms[0]||{}).id||'',pkg:'',total:0,disc:0,adv:0,payMode:'UPI',name:'',phone:'',guests:'',occ:'Birthday',note:''},prefill||{});
   var tot=b.disc?(b.gross!==undefined?b.gross:b.total+b.disc):b.total;
   openSh(
-    '<h2>'+(editId?'Edit Booking':'Nayi Booking')+' <button style="padding:6px 12px;font-size:12px;background:rgba(0,122,255,.12);color:var(--blue)" data-a="voice">Voice Fill</button></h2>'+
+    '<h2><span><button type="button" data-a="closeSheetSafe" style="padding:5px 10px;font-size:12px;margin-right:6px;background:var(--sf2);color:var(--tx)">← Back</button>'+(editId?'Edit Booking':'Nayi Booking')+'</span> <button type="button" style="padding:6px 12px;font-size:12px;background:rgba(0,122,255,.12);color:var(--blue)" data-a="voice">Voice Fill</button></h2>'+
     '<div class="card"><div class="g2"><div><label style="margin-top:0">Customer Name *</label><input id="f_name" value="'+esc(b.name)+'"></div><div><label style="margin-top:0">Mobile / WhatsApp</label><input id="f_phone" type="tel" value="'+esc(b.phone)+'"></div></div><div id="cust"></div><div class="g2"><div><label>Guests Count</label><input id="f_guests" type="number" placeholder="e.g. 15" value="'+esc(b.guests||'')+'"></div><div><label>Occasion</label><select id="f_occ">'+['Birthday','Anniversary','Kitty / Get-together','Baby shower','Proposal','Dusra'].map(function(o){return '<option'+(o===b.occ?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div></div>'+
     '<div class="card"><div class="g2"><div><label style="margin-top:0">Date</label><input id="f_date" type="date" value="'+b.date+'"></div><div><label style="margin-top:0">Room</label><select id="f_room">'+S.rooms.map(function(r){return '<option value="'+r.id+'"'+(r.id===b.room?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')+'</select></div></div><div class="g2"><div><label>Start Time</label><input id="f_time" type="time" value="'+hm(b.start)+'"></div><div><label>Duration</label><select id="f_dur">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===b.dur?' selected':'')+'>'+(d/60)+' Hour</option>'}).join('')+'</select></div></div><div id="slots" class="slots"></div><div id="slotCheck"></div></div>'+
     '<div class="card"><label style="margin-top:0">Decoration Package</label><select id="f_pkg"><option value="">None</option>'+S.packages.map(function(p){return '<option value="'+p.id+'"'+(p.id===b.pkg?' selected':'')+'>'+esc(p.name)+' (₹'+p.price+')</option>'}).join('')+'</select>'+(S.addons.length?'<label>Extra Add-ons</label><div class="chips">'+S.addons.map(function(a){return '<button type="button" data-a="ao" data-i="'+a.id+'">+ '+esc(a.name)+' ₹'+a.price+'</button>'}).join('')+'</div>':'')+'<div class="g3"><div><label>Total ₹</label><input id="f_total" type="number" value="'+tot+'"></div><div><label>Advance ₹</label><input id="f_adv" type="number" value="'+(b.adv||0)+'"></div><div><label>Mode</label><select id="f_mode"><option'+(b.payMode==='UPI'?' selected':'')+'>UPI</option><option'+(b.payMode==='Cash'?' selected':'')+'>Cash</option></select></div></div><div class="g2"><div><label>Discount ₹</label><input id="f_disc" type="number" value="'+(b.disc||0)+'"></div><div><label>Net / Baaki</label><div id="f_net" style="padding:11px;background:var(--bg);border-radius:12px;font-weight:600;font-size:13px"></div></div></div>'+(S.coupons.length?'<div class="row" style="margin-top:8px"><input id="f_cpn" placeholder="Coupon code"><button type="button" data-a="cp">Apply</button></div>':'')+'<label>Notes (Cake name, flavor, balloons — goes to Samaan List)</label><textarea id="f_note" rows="2" placeholder="1kg Chocolate Truffle, Happy Bday Riya">'+esc(b.note)+'</textarea></div>'+
@@ -1046,7 +1050,7 @@ document.addEventListener('click',function(e){
   else if(a==='sc'&&b){saveContact(b.name,b.phone)}
   else if(a==='bill'&&b){
     var bal=Math.max(0,b.total-(b.adv||0)-fin(b));
-    openSh('<h2>Final Bill: '+esc(b.name)+'</h2><div class="card"><div class="li"><span>Total</span><b>₹'+b.total+'</b></div><div class="li"><span>Advance</span><b>₹'+(b.adv||0)+'</b></div><div class="li"><span>Balance Due</span><b style="color:var(--blue)">₹'+bal+'</b></div></div>'+
+    openSh('<h2><span><button type="button" data-a="closeSheetSafe" style="padding:5px 10px;font-size:12px;margin-right:6px">← Back</button>Bill: '+esc(b.name)+'</span></h2><div class="card"><div class="li"><span>Total</span><b>₹'+b.total+'</b></div><div class="li"><span>Advance</span><b>₹'+(b.adv||0)+'</b></div><div class="li"><span>Balance Due</span><b style="color:var(--blue)">₹'+bal+'</b></div></div>'+
       (S.addons.length?'<label>Add Extra (1-tap)</label><div class="chips">'+S.addons.map(function(ad){return '<button data-a="bxa" data-b="'+b.id+'" data-i="'+ad.id+'">+ '+esc(ad.name)+' ₹'+ad.price+'</button>'}).join('')+'</div>':'')+
       '<label>Payment Mode</label><select id="bx_mode"><option'+(b.payMode==='UPI'?' selected':'')+'>UPI</option><option'+(b.payMode==='Cash'?' selected':'')+'>Cash</option></select>'+
       '<button class="pri" data-a="markPaid" data-i="'+b.id+'">'+(bal>0?'Mark ₹'+bal+' Paid':'Complete Party')+'</button>');
@@ -1207,6 +1211,7 @@ document.addEventListener('click',function(e){
         }).join('')+'</div></div>';
       }).join(''));
   }
+  else if(a==='closeSheetSafe'){closeSh()}
   else if(a==='logout'){if(confirm('Logout karna hai?'))sb.auth.signOut().then(function(){location.href='index.html'})}
   else if(a==='bcx'){localStorage.setItem('bc_seen',i);document.getElementById('bc').innerHTML=''}
 });
