@@ -164,6 +164,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
   <h2 id="dt" style="font-size:19px;margin:0"></h2>
   <p id="dp" style="color:var(--mut);margin:6px 0 10px;font-size:13.5px"></p>
   <input id="di">
+  <select id="dsel" class="hide"><option value="Vesu">Vesu</option><option value="Adajan">Adajan</option><option value="Piplod">Piplod</option><option value="Pal">Pal</option><option value="Citylight">Citylight</option><option value="Ghod Dod Road">Ghod Dod Road</option><option value="Althan">Althan</option><option value="VIP Road">VIP Road</option><option value="Bharthana">Bharthana</option><option value="Katargam">Katargam</option><option value="Varachha">Varachha</option><option value="Udhna">Udhna</option><option value="Pandesara">Pandesara</option><option value="Majura Gate">Majura Gate</option><option value="Ring Road">Ring Road</option><option value="Athwa">Athwa</option><option value="Nanpura">Nanpura</option><option value="Rander">Rander</option><option value="Jahangirpura">Jahangirpura</option><option value="Amroli">Amroli</option><option value="Punagam">Punagam</option><option value="Parvat Patiya">Parvat Patiya</option><option value="Dindoli">Dindoli</option><option value="Sachin">Sachin</option><option value="Hazira">Hazira</option></select>
   <div id="bp" class="bprev"></div>
   <div class="dr"><button id="dc">Cancel</button><button class="ok" id="dk">Confirm</button></div>
 </dialog>
@@ -186,14 +187,15 @@ function renew(id){
 }
 function ask(o){
   return new Promise(function(res){
-    var dl=$('dl'),i=$('di'),bp=$('bp');$('dt').textContent=o.t;$('dp').textContent=o.p||'';
-    i.className=o.f?'':'hide';bp.style.display='none';
+    var dl=$('dl'),i=$('di'),sel=$('dsel'),bp=$('bp');$('dt').textContent=o.t;$('dp').textContent=o.p||'';
+    i.className=o.f?'':'hide';sel.className=o.sel?'':'hide';bp.style.display='none';
     if(o.f){i.type=o.f;i.value=o.v||'';i.placeholder=o.ph||''}
+    if(o.sel){sel.value=o.v||'Vesu'}
     i.oninput=o.prev?function(){bp.style.display=i.value.trim()?'block':'none';bp.textContent='Preview: '+i.value.trim()}:null;
     $('dk').textContent=o.ok||'Confirm';$('dk').className='ok'+(o.dg?' dg':'');
     var done=false;function fin(v){if(done)return;done=true;dl.close();res(v)}
-    $('dk').onclick=function(){fin(o.f?i.value:true)};$('dc').onclick=function(){fin(null)};dl.onclose=function(){fin(null)};
-    dl.showModal();if(o.f)i.focus();
+    $('dk').onclick=function(){fin(o.sel?sel.value:(o.f?i.value:true))};$('dc').onclick=function(){fin(null)};dl.onclose=function(){fin(null)};
+    dl.showModal();if(o.sel)sel.focus();else if(o.f)i.focus();
   });
 }
 function setFilter(f){F=f;document.querySelectorAll('[data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});draw()}
@@ -267,7 +269,7 @@ function draw(){
     '<div class="act-box"><div class="act-top"><span>Last Seen: '+relTime(tl.lastSeen)+'</span><span class="act-pill'+(isActiveCafe(c)?'':' idle')+'">'+acBadge+' · Today '+fmtMins(tl.todaySec)+'</span></div>'+
     '<div style="color:var(--mut);font-size:11.5px">Action: <b style="color:var(--tx)">'+esc(tl.lastAction)+'</b> · Sessions: '+tl.sessions+'</div>'+
     '<div class="act-grid"><div><b>'+tl.bookings+'</b>Bookings</div><div><b>'+tl.leads+'</b>Leads</div><div><b>'+(tl.waAndPdf+tl.settings)+'</b>WA/PDF/Set</div></div></div>'+
-    '<div class="ac2"><button '+i+' data-ft="1" style="color:var(--blue)">'+((c.data&&c.data.featured)?'★ Featured':'☆ Feature')+'</button><button '+i+' data-cd="1">Custom Days</button><button '+i+' data-pw="1">Reset Password</button><button '+i+' data-rn="1">Renewal Msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button><button class="dg" style="margin-left:4px" '+i+' data-del="1" data-n="'+esc(nm)+'">Delete</button></div></article>';
+    '<div class="ac2"><button '+i+' data-ft="1" style="color:var(--blue)">'+((c.data&&c.data.featured)?'★ Featured':'☆ Feature')+'</button><button '+i+' data-ar="1">Set Area</button><button '+i+' data-cd="1">Custom Days</button><button '+i+' data-pw="1">Reset Password</button><button '+i+' data-rn="1">Renewal Msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button><button class="dg" style="margin-left:4px" '+i+' data-del="1" data-n="'+esc(nm)+'">Delete</button></div></article>';
   }).join('');
 }
 async function load(){var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Admin access nahi hai.';return false}$('lg').classList.add('hide');$('dash').classList.remove('hide');DATA=r.data||[];stats();draw();return true}
@@ -292,6 +294,17 @@ $('L').onclick=async function(e){
     var up=await sb.from('cafe_data').upsert({cafe_id:id,data:curD,updated_at:new Date().toISOString()});
     if(up.error){toast(up.error.message);return}
     await load();toast(nextFt?'Marked as Featured Top Pick':'Removed Featured tag');return;
+  }
+  if(b.dataset.ar){
+    var cfObj2=DATA.find(function(x){return x.id===id})||{};
+    var curD2=(cfObj2.data&&typeof cfObj2.data==='object')?Object.assign({},cfObj2.data):{};
+    var pickedArea=await ask({t:'Select Cafe Area',p:'Index page ke options me se area chunein:',sel:true,v:curD2.area||'Vesu',ok:'Save Area'});
+    if(!pickedArea)return;
+    curD2.area=pickedArea;
+    if(!curD2.city)curD2.city='Surat';
+    var up2=await sb.from('cafe_data').upsert({cafe_id:id,data:curD2,updated_at:new Date().toISOString()});
+    if(up2.error){toast(up2.error.message);return}
+    await load();toast('Area updated to '+pickedArea);return;
   }
   if(b.dataset.del){
     var cf=await ask({t:'Permanent Delete: '+b.dataset.n+'?',p:'Is cafe ka User ID, Login, Bookings aur saara data hamesha ke liye delete ho jayega. Confirm karne ke liye DELETE likhein:',f:'text',ph:'Type DELETE',ok:'Delete Forever',dg:1});

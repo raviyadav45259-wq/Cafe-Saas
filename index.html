@@ -203,8 +203,9 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     </a>
     <div class="nav-acts">
       <button type="button" class="btn-s" id="themeBtn" aria-label="Theme">🌓</button>
-      <button type="button" class="btn-s" id="openAuthBtn">Owner Login</button>
-      <button type="button" class="btn-p" id="openListBtn">List Your Cafe</button>
+      <button type="button" class="btn-s" id="openCafeLoginBtn">Cafe Login</button>
+      <button type="button" class="btn-s" id="openAdminLoginBtn" style="border:1px solid var(--sep)">Admin Login</button>
+      <button type="button" class="btn-p" id="openRegisterBtn">Register Cafe</button>
     </div>
   </div>
 </header>
@@ -225,7 +226,7 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
         <button type="button" class="vpill" data-q="Proposal">Proposal</button>
         <button type="button" class="vpill" data-q="Cake">Cake + Decor</button>
       </div>
-      <div class="vibe-tip" id="vibeTip">Tip: Cmp box tick karke 2–4 cafes ke prices, rooms aur timings ek saath compare karein.</div>
+      <div class="vibe-tip" id="vibeTip" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>Public ko comparison kaisa dikhega?</span><button type="button" class="btn-s" id="previewCmpBtn" style="padding:5px 11px;font-size:11.5px;background:var(--ac);color:#fff">Preview Comparison</button></div>
     </div>
   </section>
 
@@ -319,30 +320,59 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
   </div>
 </div>
 
-<div class="modal-bg" id="authModal">
+<!-- 1. Separate Cafe Client Login Modal -->
+<div class="modal-bg" id="cafeLoginModal">
   <div class="modal-box" style="max-width:390px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <b style="font-size:17px">Cafe Owner Account</b>
-      <button type="button" class="btn-s" id="closeAuthBtn">Close</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><b style="font-size:17px">Cafe Client Login</b><div style="font-size:12px;color:var(--mut)">Apne cafe bookings aur dashboard ke liye</div></div>
+      <button type="button" class="btn-s" data-close="cafeLoginModal">Close</button>
     </div>
-    <div class="tabs">
-      <button type="button" class="on" id="tabIn">Owner Sign In</button>
-      <button type="button" id="tabUp">Onboard Cafe</button>
+    <div style="margin-bottom:10px"><input id="li_em" type="email" placeholder="Cafe Owner Email" autocomplete="email"></div>
+    <div style="margin-bottom:10px"><input id="li_pw" type="password" placeholder="Password" autocomplete="current-password"></div>
+    <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doLogin">Sign In to Cafe Panel</button>
+    <div class="err" id="li_err"></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)">
+      <span>Naya cafe add karna hai?</span>
+      <button type="button" id="switchToRegBtn" style="background:none;color:var(--ac);font-weight:700;padding:0">Register Cafe →</button>
     </div>
-    <div id="formIn">
-      <div style="margin-bottom:10px"><input id="li_em" type="email" placeholder="Owner Email" autocomplete="email"></div>
-      <div style="margin-bottom:10px"><input id="li_pw" type="password" placeholder="Password" autocomplete="current-password"></div>
-      <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doLogin">Open Cafe Dashboard</button>
-      <div class="err" id="li_err"></div>
+  </div>
+</div>
+
+<!-- 2. Separate Register New Cafe Modal -->
+<div class="modal-bg" id="registerCafeModal">
+  <div class="modal-box" style="max-width:410px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><b style="font-size:17px">Register New Cafe</b><div style="font-size:12px;color:var(--mut)">Apna party room / cafe list karein</div></div>
+      <button type="button" class="btn-s" data-close="registerCafeModal">Close</button>
     </div>
-    <div id="formUp" style="display:none">
-      <div style="margin-bottom:10px"><input id="su_nm" type="text" placeholder="Cafe / Party Room Name"></div>
-      <div style="margin-bottom:10px"><input id="su_ph" type="tel" placeholder="WhatsApp Number (10 digits)"></div>
-      <div style="margin-bottom:10px"><input id="su_em" type="email" placeholder="Email address"></div>
-      <div style="margin-bottom:10px"><input id="su_pw" type="password" placeholder="Create password (8+ chars)"></div>
-      <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doSignup">Register Cafe</button>
-      <div class="err" id="su_err"></div>
-      <div class="okmsg" id="su_ok"></div>
+    <div style="margin-bottom:10px"><input id="su_nm" type="text" placeholder="Cafe / Party Room Name *"></div>
+    <div style="margin-bottom:10px"><input id="su_ph" type="tel" placeholder="WhatsApp Number (10 digits) *"></div>
+    <div style="margin-bottom:10px"><label style="display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:4px">Select Area *</label><select id="su_area"><option value="Vesu">Vesu</option><option value="Adajan">Adajan</option><option value="Piplod">Piplod</option><option value="Pal">Pal</option><option value="Citylight">Citylight</option><option value="Ghod Dod Road">Ghod Dod Road</option><option value="Althan">Althan</option><option value="VIP Road">VIP Road</option><option value="Bharthana">Bharthana</option><option value="Katargam">Katargam</option><option value="Varachha">Varachha</option><option value="Udhna">Udhna</option><option value="Pandesara">Pandesara</option><option value="Majura Gate">Majura Gate</option><option value="Ring Road">Ring Road</option><option value="Athwa">Athwa</option><option value="Nanpura">Nanpura</option><option value="Rander">Rander</option><option value="Jahangirpura">Jahangirpura</option><option value="Amroli">Amroli</option><option value="Punagam">Punagam</option><option value="Parvat Patiya">Parvat Patiya</option><option value="Dindoli">Dindoli</option><option value="Sachin">Sachin</option><option value="Hazira">Hazira</option></select></div>
+    <div style="margin-bottom:10px"><input id="su_em" type="email" placeholder="Email address *"></div>
+    <div style="margin-bottom:10px"><input id="su_pw" type="password" placeholder="Create password (8+ chars) *"></div>
+    <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doSignup">Create Cafe Account</button>
+    <div class="err" id="su_err"></div>
+    <div class="okmsg" id="su_ok"></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)">
+      <span>Pehle se account hai?</span>
+      <button type="button" id="switchToLoginBtn" style="background:none;color:var(--ac);font-weight:700;padding:0">Cafe Login →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Separate Admin Panel Login Modal -->
+<div class="modal-bg" id="adminLoginModal">
+  <div class="modal-box" style="max-width:380px;border-color:var(--ac)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><b style="font-size:17px">Admin Console Login</b><div style="font-size:12px;color:var(--mut)">Platform Admin Control Panel</div></div>
+      <button type="button" class="btn-s" data-close="adminLoginModal">Close</button>
+    </div>
+    <div style="margin-bottom:10px"><input id="ad_em" type="email" placeholder="Admin Email" autocomplete="username"></div>
+    <div style="margin-bottom:10px"><input id="ad_pw" type="password" placeholder="Admin Password" autocomplete="current-password"></div>
+    <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doAdminLogin">Open Admin Panel</button>
+    <div class="err" id="ad_err"></div>
+    <div style="margin-top:8px;text-align:right">
+      <a href="admin.html" style="font-size:12px;color:var(--mut)">Direct admin.html page →</a>
     </div>
   </div>
 </div>
@@ -409,7 +439,7 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     var qv=b.dataset.q;
     document.querySelectorAll('#vibePills .vpill').forEach(function(x){x.classList.toggle('on',x===b)});
     document.getElementById('qInput').value=qv;
-    document.getElementById('vibeTip').textContent=VIBE_TIPS[qv]||VIBE_TIPS[''];
+    document.getElementById('vibeTip').querySelector('span').textContent=VIBE_TIPS[qv]||VIBE_TIPS[''];
     drawCafes();
   };
 
@@ -718,18 +748,36 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     if(dm){e.preventDefault();openAuth('up')}
   });
 
-  document.getElementById('openCmpBtn').onclick=function(){
-    var picks=CAFES.filter(function(c){return CMP_IDS.indexOf(String(c.id))>=0});
-    if(!picks.length)return;
-    var rows='<tr><th>Feature</th>'+picks.map(function(c){return '<th>'+esc(c.cafe)+'</th>'}).join('')+'</tr>'+
+  function renderCompareTable(picks){
+    var rows='<tr><th>Feature</th>'+picks.map(function(c){return '<th>'+esc(c.cafe)+(c.featured?' <span style="color:var(--ac)">★</span>':'')+'</th>'}).join('')+'</tr>'+
       '<tr><td>Area</td>'+picks.map(function(c){return '<td><b>'+esc(c.area||'Surat')+'</b></td>'}).join('')+'</tr>'+
       '<tr><td>Starting Price</td>'+picks.map(function(c){return '<td style="color:var(--ok);font-weight:700">'+(c.min_price?'₹'+c.min_price:'On Request')+'</td>'}).join('')+'</tr>'+
       '<tr><td>Rooms</td>'+picks.map(function(c){return '<td>'+((c.rooms||[]).map(function(r){return esc(r.name)}).join(', ')||'Standard')+'</td>'}).join('')+'</tr>'+
-      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+p.price+')'}).join(', ')||'Custom')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+p.price+')'}).join('<br>')||'Custom')+'</td>'}).join('')+'</tr>'+
       '<tr><td>Timings</td>'+picks.map(function(c){return '<td>'+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</td>'}).join('')+'</tr>'+
-      '<tr><td>Book</td>'+picks.map(function(c){return '<td><a class="btn-book" style="display:inline-block;padding:7px 12px" href="book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(selDate)+'">Book Slot</a></td>'}).join('')+'</tr>';
+      '<tr><td>Free Slots ('+esc(fmtDateLabel(selDate))+')</td>'+picks.map(function(c){return '<td><b>'+freeSlotCount(c,selDate)+' Slots</b></td>'}).join('')+'</tr>'+
+      '<tr><td>Book</td>'+picks.map(function(c){
+        var isD=String(c.id).indexOf('demo-')===0;
+        var href=isD?'#preview':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(selDate);
+        return '<td><a class="btn-book" style="display:inline-block;padding:7px 12px" href="'+href+'"'+(isD?' onclick="return false"':'')+'>Book Slot</a></td>';
+      }).join('')+'</tr>';
     document.getElementById('cmpBody').innerHTML='<div style="overflow-x:auto"><table class="cmp-table">'+rows+'</table></div>';
     document.getElementById('cmpModal').classList.add('open');
+  }
+
+  document.getElementById('openCmpBtn').onclick=function(){
+    var picks=CAFES.filter(function(c){return CMP_IDS.indexOf(String(c.id))>=0});
+    if(!picks.length)return;
+    renderCompareTable(picks);
+  };
+
+  document.getElementById('previewCmpBtn').onclick=function(){
+    var samples=sampleSuratCafes();
+    var base=CAFES.slice(0,2);
+    while(base.length<3){
+      base.push(samples[base.length%samples.length]);
+    }
+    renderCompareTable(base);
   };
 
   document.getElementById('closeCmpBtn').onclick=function(){document.getElementById('cmpModal').classList.remove('open')};
@@ -749,46 +797,86 @@ main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
     populateAreaOptions(SURAT_AREAS);
     areaSelEl.value='All Areas';
     document.querySelectorAll('#vibePills .vpill').forEach(function(x,idx){x.classList.toggle('on',idx===0)});
-    document.getElementById('vibeTip').textContent=VIBE_TIPS[''];
+    document.getElementById('vibeTip').querySelector('span').textContent='Public ko comparison kaisa dikhega?';
     selDate=minYmd;updDateBtn();
     document.getElementById('qInput').value='';
     document.getElementById('sortSel').value='pop';
     loadCafes();
   };
 
-  var authM=document.getElementById('authModal');
-  function openAuth(mode){
-    authM.classList.add('open');
-    var isUp=(mode==='up');
-    document.getElementById('tabIn').classList.toggle('on',!isUp);
-    document.getElementById('tabUp').classList.toggle('on',isUp);
-    document.getElementById('formIn').style.display=isUp?'none':'block';
-    document.getElementById('formUp').style.display=isUp?'block':'none';
+  function openModalById(id){
+    ['cafeLoginModal','registerCafeModal','adminLoginModal'].forEach(function(m){
+      var el=document.getElementById(m);if(el)el.classList.toggle('open',m===id);
+    });
   }
-  document.getElementById('openAuthBtn').onclick=function(){openAuth('in')};
-  document.getElementById('openListBtn').onclick=function(){openAuth('up')};
-  document.getElementById('closeAuthBtn').onclick=function(){authM.classList.remove('open')};
-  authM.onclick=function(e){if(e.target===authM)authM.classList.remove('open')};
-  document.getElementById('tabIn').onclick=function(){openAuth('in')};
-  document.getElementById('tabUp').onclick=function(){openAuth('up')};
+  function closeAllAuth(){
+    ['cafeLoginModal','registerCafeModal','adminLoginModal'].forEach(function(m){
+      var el=document.getElementById(m);if(el)el.classList.remove('open');
+    });
+  }
 
+  document.getElementById('openCafeLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
+  document.getElementById('openAdminLoginBtn').onclick=function(){openModalById('adminLoginModal')};
+  document.getElementById('openRegisterBtn').onclick=function(){openModalById('registerCafeModal')};
+  document.getElementById('switchToRegBtn').onclick=function(){openModalById('registerCafeModal')};
+  document.getElementById('switchToLoginBtn').onclick=function(){openModalById('cafeLoginModal')};
+
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.onclick=function(){
+      var el=document.getElementById(b.dataset.close);if(el)el.classList.remove('open');
+    };
+  });
+  ['cafeLoginModal','registerCafeModal','adminLoginModal'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.onclick=function(e){if(e.target===el)el.classList.remove('open')};
+  });
+
+  /* 1. Cafe Client Login — checks that account is NOT an admin */
   document.getElementById('doLogin').onclick=async function(){
     var err=document.getElementById('li_err');err.textContent='';
     if(!sb){err.textContent='Config missing';return}
     var r=await sb.auth.signInWithPassword({email:document.getElementById('li_em').value.trim(),password:document.getElementById('li_pw').value});
     if(r.error){err.textContent=r.error.message;return}
+    var uid=r.data&&r.data.user?r.data.user.id:null;
+    if(uid){
+      var adm=await sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle();
+      if(adm&&adm.data&&adm.data.user_id){
+        await sb.auth.signOut();
+        err.textContent='Yeh Admin ID hai — kripya upar "Admin Login" button se login karein.';
+        return;
+      }
+    }
     location.href='app.html';
   };
+  document.getElementById('li_pw').onkeydown=function(e){if(e.key==='Enter')document.getElementById('doLogin').click()};
+
+  /* 2. Admin Console Login — verifies admin access before opening admin.html */
+  document.getElementById('doAdminLogin').onclick=async function(){
+    var err=document.getElementById('ad_err');err.textContent='';
+    if(!sb){err.textContent='Config missing';return}
+    var r=await sb.auth.signInWithPassword({email:document.getElementById('ad_em').value.trim(),password:document.getElementById('ad_pw').value});
+    if(r.error){err.textContent=r.error.message;return}
+    var chk=await sb.rpc('admin_list');
+    if(chk.error){
+      await sb.auth.signOut();
+      err.textContent='Is ID par Admin access nahi hai.';
+      return;
+    }
+    location.href='admin.html';
+  };
+  document.getElementById('ad_pw').onkeydown=function(e){if(e.key==='Enter')document.getElementById('doAdminLogin').click()};
+
+  /* 3. Register New Cafe */
   document.getElementById('doSignup').onclick=async function(){
     var err=document.getElementById('su_err'),ok=document.getElementById('su_ok');
     err.textContent='';ok.textContent='';
     if(!sb){err.textContent='Config missing';return}
-    var nm=document.getElementById('su_nm').value.trim(),ph=document.getElementById('su_ph').value.trim(),em=document.getElementById('su_em').value.trim(),pw=document.getElementById('su_pw').value;
+    var nm=document.getElementById('su_nm').value.trim(),ph=document.getElementById('su_ph').value.trim(),ar=document.getElementById('su_area').value.trim()||'Vesu',em=document.getElementById('su_em').value.trim(),pw=document.getElementById('su_pw').value;
     if(!nm||!em||pw.length<8){err.textContent='Cafe name, email aur 8+ char password zaroori hai.';return}
-    var r=await sb.auth.signUp({email:em,password:pw,options:{data:{cafe_name:nm,phone:ph}}});
+    var r=await sb.auth.signUp({email:em,password:pw,options:{data:{cafe_name:nm,phone:ph,area:ar,city:'Surat',state:'Gujarat'}}});
     if(r.error){err.textContent=r.error.message;return}
     if(r.data&&r.data.session){location.href='app.html';return}
-    ok.textContent='Account ban gaya! Email verify karke Owner Sign In karein.';
+    ok.textContent='Cafe account ban gaya! Email verify karke Cafe Login karein.';
   };
 
   loadCafes();
