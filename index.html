@@ -274,6 +274,35 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
 .role-box b{display:block;font-size:15px;font-weight:800}
 .role-box small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 
+
+body.search-focus-mode header .nav-acts #openCafeLoginBtn,
+body.search-focus-mode header .nav-acts #openAdminLoginBtn,
+body.search-focus-mode header .nav-acts #openRegisterBtn,
+body.search-focus-mode .cb-banner-sec,
+body.search-focus-mode .role-split,
+body.search-focus-mode .biz-sec{
+  display:none !important;
+}
+.deck-cmp-bar{
+  background:var(--sf);border:1px solid var(--sep);border-left:4px solid var(--cb);
+  border-radius:16px;padding:10px 14px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--sh);
+}
+.scroll-grid{
+  display:grid;gap:15px;margin-bottom:16px;
+}
+@media(min-width:680px){.scroll-grid{grid-template-columns:repeat(2,1fr)}}
+.mini-vcard{
+  background:var(--sf);border:1px solid var(--sep);border-radius:20px;overflow:hidden;
+  box-shadow:var(--sh);display:flex;flex-direction:column;
+}
+.mini-vcard.feat{border-color:var(--cb)}
+.mini-vcard.near{border-color:rgba(217,119,6,.45)}
+.mini-media{height:150px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1D4ED8,#06B6D4);display:grid;place-items:center}
+.mini-media img{width:100%;height:100%;object-fit:cover}
+.mini-body{padding:14px;flex:1;display:flex;flex-direction:column}
+.mini-body h3{margin:0 0 4px;font-size:17.5px;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -427,16 +456,26 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     </div>
   </div>
 
-  <!-- Swipeable Suggestion Deck -->
+  <!-- Clean Customer Search Deck (Swipe + Scroll + Multi-Select Compare) -->
   <section class="deck-section" id="deckSection">
     <div class="deck-toolbar">
       <div class="deck-meta">
         <b id="deckHeading">Suggestions</b>
-        <small id="deckSub">Swipe left / right ya buttons se dekhein</small>
+        <small id="deckSub">Swipe left / right, scroll karein, ya cafes tick karke compare karein</small>
       </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap">
-        <button type="button" class="btn-s" id="editStepsBtn">✎ Edit Answers</button>
-        <button type="button" class="btn-s" id="previewCmpBtn">Compare Preview</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn-s" id="viewModeSwipeBtn" style="background:var(--cb);color:#fff">Swipe View</button>
+        <button type="button" class="btn-s" id="viewModeScrollBtn">Scroll View</button>
+        <button type="button" class="btn-s" id="editStepsBtn">← Nayi Search</button>
+      </div>
+    </div>
+
+    <div class="deck-cmp-bar" id="deckCmpBar">
+      <span id="deckCmpTxt" style="font-size:13px;font-weight:700">2–4 cafes par Cmp tick karke compare karein</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-s" id="deckClearCmpBtn" style="display:none">Clear</button>
+        <button type="button" class="btn-s" id="previewCmpBtn">Sample Compare</button>
+        <button type="button" class="btn-cb" id="deckOpenCmpBtn" style="display:none">Compare Selected</button>
       </div>
     </div>
 
@@ -444,7 +483,9 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       <div class="empty">Loading venues…</div>
     </div>
 
-    <div class="swipe-ctl">
+    <div class="scroll-grid" id="scrollGrid" style="display:none"></div>
+
+    <div class="swipe-ctl" id="swipeCtlRow">
       <button type="button" class="sw-btn" id="swipePrevBtn">← Prev (Back)</button>
       <span id="deckCounter" style="font-size:13px;font-weight:800;color:var(--mut)">0 / 0</span>
       <button type="button" class="sw-btn pri" id="swipeNextBtn">Next (Swipe) →</button>
@@ -626,7 +667,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     'Hazira':['Pal','Adajan','Piplod','Vesu']
   };
 
-  var selArea='',CAFES=[],DECK=[],deckIdx=0,PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1;
+  var selArea='',CAFES=[],DECK=[],deckIdx=0,CMP_IDS=[],scrollMode=false,PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1,deckVisible=false;
   var sb=(typeof CFG!=='undefined'&&typeof supabase!=='undefined')?supabase.createClient(CFG.url,CFG.key):null;
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -639,25 +680,37 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   /* One-by-One Flipping Questions Controller */
   function setStep(n){
     if(n<1||n>4)return;
+    curStep=n;
+    ['qStep1','qStep2','qStep3','qStep4'].forEach(function(id,idx){
+      document.getElementById(id).style.display=(idx+1===curStep)?'block':'none';
+    });
+    document.querySelectorAll('#stepPills .sp-dot').forEach(function(b){
+      var sn=+b.dataset.go;
+      b.classList.toggle('on',sn===curStep);
+      b.classList.toggle('done',sn<curStep);
+    });
+    document.getElementById('stepPrevBtn').style.visibility=(curStep>1)?'visible':'hidden';
+    document.getElementById('stepNextBtn').textContent=(curStep===4)?'Show Swipe Deck →':'Next →';
     var card=document.getElementById('stepCard');
     card.classList.add('flipping');
-    setTimeout(function(){
-      curStep=n;
-      ['qStep1','qStep2','qStep3','qStep4'].forEach(function(id,idx){
-        document.getElementById(id).style.display=(idx+1===curStep)?'block':'none';
-      });
-      document.querySelectorAll('#stepPills .sp-dot').forEach(function(b){
-        var sn=+b.dataset.go;
-        b.classList.toggle('on',sn===curStep);
-        b.classList.toggle('done',sn<curStep);
-      });
-      document.getElementById('stepPrevBtn').style.visibility=(curStep>1)?'visible':'hidden';
-      document.getElementById('stepNextBtn').textContent=(curStep===4)?'Show Swipe Deck →':'Next →';
-      card.classList.remove('flipping');
-    },220);
+    setTimeout(function(){card.classList.remove('flipping')},240);
   }
 
   document.getElementById('stepNextBtn').onclick=function(){
+    if(curStep===2){
+      var typedNow=areaTypeEl.value.trim();
+      if(!selArea&&!typedNow){
+        alert('Pehle Area chunein ya type karein.');
+        return;
+      }
+      if(!selArea&&typedNow)selArea=typedNow;
+    }
+    if(curStep===3){
+      if(!selDate){
+        alert('Pehle Booking Date chunein.');
+        return;
+      }
+    }
     if(curStep<4)setStep(curStep+1);
     else openSwipeDeck();
   };
@@ -666,16 +719,21 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     b.onclick=function(){setStep(+b.dataset.go)};
   });
   document.getElementById('jumpDeckBtn').onclick=function(){openSwipeDeck()};
-  document.getElementById('editStepsBtn').onclick=function(){
-    document.getElementById('deckSection').classList.remove('show');
-    document.querySelector('.persp').style.display='block';
-    setStep(1);
-  };
+  document.getElementById('editStepsBtn').onclick=function(){exitSwipeDeckToSteps()};
 
   function openSwipeDeck(){
+    deckVisible=true;
+    document.body.classList.add('search-focus-mode');
     document.querySelector('.persp').style.display='none';
     document.getElementById('deckSection').classList.add('show');
     buildDeck();
+  }
+  function exitSwipeDeckToSteps(){
+    deckVisible=false;
+    document.body.classList.remove('search-focus-mode');
+    document.getElementById('deckSection').classList.remove('show');
+    document.querySelector('.persp').style.display='block';
+    setStep(1);
   }
 
   /* Banners (Auto-adjusts with or without image + supports action keywords) */
@@ -826,7 +884,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   };
   areaTypeEl.oninput=function(){
     var typed=this.value.trim();
-    if(!typed){populateAreaOptions(SURAT_AREAS);selArea='All Areas';areaSelEl.value='';buildDeck();return}
+    if(!typed){populateAreaOptions(SURAT_AREAS);selArea='';areaSelEl.value='';if(deckVisible)buildDeck();return}
     var low=typed.toLowerCase(),matches=SURAT_AREAS.filter(function(a){return a==='All Areas'||a.toLowerCase().indexOf(low)>=0});
     populateAreaOptions(matches.length?([''].concat(matches)):['']);
     var exactMatch=SURAT_AREAS.find(function(a){return a!==''&&a.toLowerCase()===low});
@@ -878,6 +936,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   function buildDeck(){
     var stVal=document.getElementById('stateSel').value;
     var typedArea=areaTypeEl.value.trim().toLowerCase();
+    var activeArea=selArea||areaTypeEl.value.trim();
     var q=document.getElementById('qInput').value.trim().toLowerCase();
     var srt=document.getElementById('sortSel').value;
 
@@ -887,7 +946,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       var hay=[c.cafe,c.area,c.city,c.addr,(c.rooms||[]).map(function(r){return r.name}).join(' '),(c.packages||[]).map(function(p){return p.name}).join(' ')].join(' ').toLowerCase();
       return hay.indexOf(q)>=0;
     });
-    if(typedArea&&!selArea){
+    if(typedArea&&!activeArea){
       base=base.filter(function(c){return String(c.area||'').toLowerCase().indexOf(typedArea)>=0});
     }
 
@@ -902,14 +961,14 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       return arr;
     }
 
-    if(!selArea){
+    if(!activeArea){
       DECK=sortList(base.slice()).map(function(c){return {cafe:c,isNearby:false}});
       document.getElementById('deckHeading').textContent='All Venues · '+fmtDateLabel(selDate);
       document.getElementById('deckSub').textContent='Swipe right/left ya Next/Prev se dekhein';
     }else{
       var exact=[],nearby=[];
       base.forEach(function(c){
-        var rk=getAreaRank(c.area,selArea);
+        var rk=getAreaRank(c.area,activeArea);
         if(rk===0)exact.push(c);else if(rk<=4)nearby.push({cafe:c,rank:rk});
       });
       sortList(exact);
@@ -918,13 +977,13 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
         if(srt==='high')return (+b.cafe.min_price||0)-(+a.cafe.min_price||0);
         return a.rank-b.rank;
       });
-      var nearAreas=(NEARBY_SURAT[selArea]||[]).slice(0,4);
+      var nearAreas=(NEARBY_SURAT[activeArea]||[]).slice(0,4);
       DECK=exact.map(function(c){return {cafe:c,isNearby:false}}).concat(nearby.map(function(x){return {cafe:x.cafe,isNearby:true}}));
-      document.getElementById('deckHeading').textContent=selArea+' + Nearby ('+nearAreas.slice(0,4).join(', ')+')';
-      document.getElementById('deckSub').textContent='Pehle '+selArea+', phir nazdeeki areas ke suggestions';
+      document.getElementById('deckHeading').textContent=activeArea+' + Nearby ('+nearAreas.slice(0,4).join(', ')+')';
+      document.getElementById('deckSub').textContent='Pehle '+activeArea+', phir nazdeeki areas ke suggestions';
     }
     deckIdx=0;
-    renderDeckCard();
+    if(deckVisible)renderDeckCard();
   }
 
   function renderDeckCard(){
@@ -961,20 +1020,13 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
       '<div class="s-addr">'+esc(c.addr||(c.area+', Surat'))+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</div>'+
       rmHtml+pkgHtml+
       '<div class="s-tags"><span class="s-tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="s-tg '+(!isDemo&&freeCnt>0?'ok':'wn')+'">'+(isDemo?'Sample Slot':freeCnt+' Slots Free')+'</span></div>'+
-      '<div class="s-actions"><button type="button" class="btn-det" data-detail="'+esc(c.id)+'">Full Details</button>'+
-      '<button type="button" class="btn-det" id="cardCmpOneBtn">Compare</button>'+
+      '<div class="s-actions" style="grid-template-columns:auto 1fr 1.25fr">'+
+      '<label class="cmp-chk" style="display:inline-flex;align-items:center;gap:4px;background:var(--sf2);padding:9px 10px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" class="deck-cmp-ck" data-id="'+esc(c.id)+'"'+(CMP_IDS.indexOf(String(c.id))>=0?' checked':'')+' style="width:auto;margin:0">Cmp</label>'+
+      '<button type="button" class="btn-det" data-detail="'+esc(c.id)+'">Details</button>'+
       '<a class="btn-bk" href="'+href+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
 
-    document.getElementById('cardCmpOneBtn').onclick=function(){
-      var samples=sampleVenues(),picks=[c];
-      for(var k=0;k<DECK.length&&picks.length<3;k++){
-        if(String(DECK[k].cafe.id)!==String(c.id))picks.push(DECK[k].cafe);
-      }
-      for(var j=0;j<samples.length&&picks.length<3;j++){
-        if(!picks.some(function(x){return String(x.id)===String(samples[j].id)}))picks.push(samples[j]);
-      }
-      renderCompareTable(picks,false);
-    };
+    renderScrollGrid();
+    updDeckCmpBar();
   }
 
   function stepDeck(dir){
@@ -1037,6 +1089,118 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     document.getElementById('cmpModal').classList.add('open');
   }
 
+
+  function renderScrollGrid(){
+    var sg=document.getElementById('scrollGrid');if(!sg)return;
+    var dt=selDate||minYmd;
+    if(!DECK.length){
+      sg.innerHTML='<div class="empty"><b>Koi venue match nahi hua.</b></div>';
+      return;
+    }
+    sg.innerHTML=DECK.map(function(item){
+      var c=item.cafe,isNearby=item.isNearby;
+      var img=(Array.isArray(c.gallery)&&c.gallery[0])?c.gallery[0]:(c.logo||'');
+      var freeCnt=freeSlotCount(c,dt);
+      var isDemo=String(c.id).indexOf('demo-')===0;
+      var isFeat=!!c.featured;
+      var href=isDemo?'#book-demo':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(dt);
+      var checked=CMP_IDS.indexOf(String(c.id))>=0;
+      var pkgs=(c.packages||[]).slice(0,2);
+      var pkgHtml=pkgs.length
+        ?'<div class="s-pkgs">'+pkgs.map(function(p){return '<div class="s-prow"><span>'+esc(p.name)+' ('+((+p.dur||120)/60)+'h)</span><b>₹'+esc(p.price)+'</b></div>'}).join('')+'</div>'
+        :'';
+      return '<article class="mini-vcard'+(isFeat?' feat':(isNearby?' near':''))+'">'+
+        '<div class="mini-media">'+(img?'<img src="'+esc(img)+'" alt="'+esc(c.cafe)+'">':'<div class="s-mono"><b>'+esc((c.cafe||'C').charAt(0))+'</b><small>'+esc(c.area||'Surat')+'</small></div>')+
+        '<span class="s-area">'+esc(c.area||'Surat')+(isNearby?' · Nearby':'')+'</span>'+
+        (isFeat?'<span class="s-feat">★ FEATURED</span>':'')+
+        '<span class="s-price">'+(c.min_price?'From ₹'+c.min_price:'Custom Price')+'</span></div>'+
+        '<div class="mini-body"><h3>'+esc(c.cafe)+'</h3>'+
+        '<div class="s-addr">'+esc(c.addr||(c.area+', Surat'))+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</div>'+
+        pkgHtml+
+        '<div class="s-tags"><span class="s-tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="s-tg '+(!isDemo&&freeCnt>0?'ok':'wn')+'">'+(isDemo?'Sample Slot':freeCnt+' Slots Free')+'</span></div>'+
+        '<div class="s-actions" style="grid-template-columns:auto 1fr 1.25fr;margin-top:auto">'+
+        '<label class="cmp-chk" style="display:inline-flex;align-items:center;gap:4px;background:var(--sf2);padding:9px 10px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" class="deck-cmp-ck" data-id="'+esc(c.id)+'"'+(checked?' checked':'')+' style="width:auto;margin:0">Cmp</label>'+
+        '<button type="button" class="btn-det" data-detail="'+esc(c.id)+'">Details</button>'+
+        '<a class="btn-bk" href="'+href+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
+    }).join('');
+  }
+
+  function updDeckCmpBar(){
+    var n=CMP_IDS.length;
+    document.getElementById('deckCmpTxt').textContent=n>0?(n+' cafe'+(n>1?'s':'')+' ticked for comparison (max 4)'):'2–4 cafes par Cmp tick karke compare karein';
+    document.getElementById('deckClearCmpBtn').style.display=n>0?'inline-block':'none';
+    document.getElementById('deckOpenCmpBtn').style.display=n>=2?'inline-block':'none';
+  }
+
+  function handleDeckCmpChange(e){
+    var ck=e.target.closest('.deck-cmp-ck');if(!ck)return;
+    var id=String(ck.dataset.id);
+    if(ck.checked){
+      if(CMP_IDS.length>=4){ck.checked=false;alert('Ek saath maximum 4 cafes compare kar sakte hain.');return}
+      if(CMP_IDS.indexOf(id)<0)CMP_IDS.push(id);
+    }else{
+      CMP_IDS=CMP_IDS.filter(function(x){return x!==id});
+    }
+    document.querySelectorAll('.deck-cmp-ck').forEach(function(box){
+      box.checked=(CMP_IDS.indexOf(String(box.dataset.id))>=0);
+    });
+    updDeckCmpBar();
+  }
+
+  document.getElementById('swipeArena').addEventListener('change',handleDeckCmpChange);
+  document.getElementById('scrollGrid').addEventListener('change',handleDeckCmpChange);
+  document.getElementById('scrollGrid').addEventListener('click',function(e){
+    var det=e.target.closest('button[data-detail]');
+    if(det){
+      var c=CAFES.find(function(x){return String(x.id)===det.dataset.detail});
+      if(!c){var hit=DECK.find(function(x){return String(x.cafe.id)===det.dataset.detail});if(hit)c=hit.cafe}
+      if(!c)return;
+      var pkgs=(c.packages||[]).map(function(p){return '<li><b>'+esc(p.name)+'</b> — ₹'+esc(p.price)+' ('+((+p.dur||120)/60)+'h)</li>'}).join('')||'<li>Room packages & add-ons available</li>';
+      document.getElementById('cmpTitle').textContent=c.cafe;
+      document.getElementById('cmpBody').innerHTML='<p style="color:var(--mut);margin:8px 0"><b>'+esc(c.area)+', '+esc(c.city)+'</b> · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p><p style="font-size:13.5px">'+(esc(c.addr)||'')+'</p><ul style="padding-left:18px;font-size:13.5px">'+pkgs+'</ul>'+(c.rules?'<p style="font-size:12.5px;color:var(--mut)"><b>Rules:</b> '+esc(c.rules)+'</p>':'');
+      document.getElementById('cmpModal').classList.add('open');return;
+    }
+    var dm=e.target.closest('a[data-demo="1"]');
+    if(dm){e.preventDefault();openModalById('registerCafeModal')}
+  });
+
+  document.getElementById('viewModeSwipeBtn').onclick=function(){
+    scrollMode=false;
+    document.getElementById('viewModeSwipeBtn').style.background='var(--cb)';
+    document.getElementById('viewModeSwipeBtn').style.color='#fff';
+    document.getElementById('viewModeScrollBtn').style.background='var(--sf2)';
+    document.getElementById('viewModeScrollBtn').style.color='var(--tx)';
+    document.getElementById('swipeArena').style.display='flex';
+    document.getElementById('swipeCtlRow').style.display='flex';
+    document.getElementById('scrollGrid').style.display='none';
+    renderDeckCard();
+  };
+  document.getElementById('viewModeScrollBtn').onclick=function(){
+    scrollMode=true;
+    document.getElementById('viewModeScrollBtn').style.background='var(--cb)';
+    document.getElementById('viewModeScrollBtn').style.color='#fff';
+    document.getElementById('viewModeSwipeBtn').style.background='var(--sf2)';
+    document.getElementById('viewModeSwipeBtn').style.color='var(--tx)';
+    document.getElementById('swipeArena').style.display='none';
+    document.getElementById('swipeCtlRow').style.display='none';
+    document.getElementById('scrollGrid').style.display='grid';
+    renderScrollGrid();
+  };
+  document.getElementById('deckClearCmpBtn').onclick=function(){
+    CMP_IDS=[];
+    document.querySelectorAll('.deck-cmp-ck').forEach(function(box){box.checked=false});
+    updDeckCmpBar();
+  };
+  document.getElementById('deckOpenCmpBtn').onclick=function(){
+    var picks=[];
+    CMP_IDS.forEach(function(id){
+      var hit=CAFES.find(function(x){return String(x.id)===id});
+      if(!hit){var dHit=DECK.find(function(x){return String(x.cafe.id)===id});if(dHit)hit=dHit.cafe}
+      if(hit)picks.push(hit);
+    });
+    if(picks.length>=2)renderCompareTable(picks,false);
+  };
+
   document.getElementById('previewCmpBtn').onclick=function(){
     var samples=sampleVenues(),picks=[];
     for(var i=0;i<DECK.length&&picks.length<3;i++)picks.push(DECK[i].cafe);
@@ -1055,7 +1219,7 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
     document.getElementById('stateSel').value='Gujarat';document.getElementById('citySel').value='Surat';
     updHeaderLoc();selArea='All Areas';areaTypeEl.value='';populateAreaOptions(SURAT_AREAS);areaSelEl.value='All Areas';
     selDate=minYmd;updDateBtn();document.getElementById('qInput').value='';document.getElementById('sortSel').value='pop';
-    setStep(1);loadCafes();
+    exitSwipeDeckToSteps();loadCafes();
   };
 
   function openModalById(id){
