@@ -1184,12 +1184,24 @@ document.addEventListener('click',function(e){
   else if(a==='reqOk'){
     var rq=REQS.find(function(x){return x.id===i});if(!rq)return;
     if(hardClashOf(rq.date,rq.room,rq.start,rq.dur)){toast('Slot clash! Please check timeline first');return}
-    var nb={id:uid(),name:rq.name,phone:rq.phone,guests:rq.guests||'',date:rq.date,room:rq.room,start:rq.start,dur:rq.dur,pkg:rq.pkg||'',occ:rq.occ||'Birthday',extras:rq.addons||[],total:+rq.est_total||0,adv:0,payMode:'UPI',note:rq.note||'',status:'confirmed'};
+    var newId=uid();
+    var seedStr=String(UID||'')+':'+String(newId);
+    var hVal=0;for(var hi=0;hi<seedStr.length;hi++){hVal=((hVal<<5)-hVal+seedStr.charCodeAt(hi))|0}
+    var otpCode=String((Math.abs(hVal)%9000)+1000);
+    var nb={id:newId,otp:otpCode,name:rq.name,phone:rq.phone,guests:rq.guests||'',date:rq.date,room:rq.room,start:rq.start,dur:rq.dur,pkg:rq.pkg||'',occ:rq.occ||'Birthday',extras:rq.addons||[],total:+rq.est_total||0,adv:0,payMode:'UPI',note:rq.note||'',status:'confirmed'};
     S.bookings.push(nb);save();
     if(sb)sb.from('booking_requests').update({status:'approved'}).eq('id',rq.id).then(function(){});
     REQS=REQS.filter(function(x){return x.id!==rq.id});
-    date=nb.date;closeSh();render();toast('Approved! Sending WhatsApp Confirm…');
-    sendWA(nb.phone,fillTpl(S.tpl.c,nb));
+    var cleanPh=digits(nb.phone);if(cleanPh.length>10)cleanPh=cleanPh.slice(-10);
+    var baseOrigin=location.href.replace(/app\.html.*$/,'');
+    var trackLink=baseOrigin+'index.html?track=1&phone='+encodeURIComponent(cleanPh)+'&date='+encodeURIComponent(nb.date)+'&otp='+encodeURIComponent(otpCode);
+    var baseConfirmMsg=fillTpl(S.tpl.c,nb);
+    var waConfirmMsg=baseConfirmMsg+
+      '\n\nBooking Confirmed!'+
+      '\nTracking OTP: *'+otpCode+'*'+
+      '\nStatus, Bill aur Invitation Card yahan dekhein:\n'+trackLink;
+    date=nb.date;closeSh();render();toast('Approved! OTP '+otpCode+' & link ready on WhatsApp…');
+    sendWA(nb.phone,waConfirmMsg);
   }
   else if(a==='reqNo'){
     if(sb)sb.from('booking_requests').update({status:'rejected'}).eq('id',i).then(function(){});

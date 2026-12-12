@@ -324,9 +324,7 @@ body.search-focus-mode .biz-sec{
     <div class="nav-acts">
       <button type="button" class="btn-s" id="themeBtn" aria-label="Theme">🌓</button>
       <button type="button" class="btn-s" id="openTrackModalBtn">Track Booking</button>
-      <button type="button" class="btn-s" id="openCafeLoginBtn">Cafe Login</button>
-      <button type="button" class="btn-s" id="openAdminLoginBtn">Admin Login</button>
-      <button type="button" class="btn-cb" id="openRegisterBtn">Register Cafe</button>
+      <button type="button" class="btn-cb" id="openCafeLoginBtn">Partner Login</button>
     </div>
   </div>
 </header>
@@ -340,23 +338,27 @@ body.search-focus-mode .biz-sec{
 
   <!-- One-by-One Flipping Questions -->
   
-  <!-- Clear Customer vs Cafe Owner Path Split -->
-  <div class="role-split" aria-label="Customer and Cafe Owner Paths">
+  <!-- Organized Customer vs Partner Hub -->
+  <div class="role-split" aria-label="Customer and Partner Paths">
     <div class="role-box">
       <div>
-        <b>Customer — Party Room Book Karna Hai?</b>
-        <small>Neeche step-by-step area &amp; date chunein aur rooms swipe karein.</small>
+        <b>Customer — Room Dhundein Ya Booking Track Karein</b>
+        <small>Area &amp; date se naya room khojein ya apni booking ka status, bill aur invite dekhein.</small>
       </div>
-      <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap"><button type="button" class="btn-cb" id="goCustomerStepsBtn">Start Search</button><button type="button" class="btn-s" id="roleTrackBtn">Track Booking</button></div>
+      <div style="display:flex;gap:7px;flex:none;flex-wrap:wrap">
+        <button type="button" class="btn-cb" id="goCustomerStepsBtn">Find Room</button>
+        <button type="button" class="btn-s" id="roleTrackBtn">Track Status</button>
+      </div>
     </div>
     <div class="role-box">
       <div>
-        <b>Cafe / Room Owner — Apna Cafe Chalana Hai?</b>
-        <small>Naya cafe register karein ya apne client panel me login karein.</small>
+        <b>Cafe Partner &amp; Admin Console</b>
+        <small>Apne cafe ki bookings chalayein, naya cafe register karein ya admin panel kholein.</small>
       </div>
-      <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap">
+      <div style="display:flex;gap:7px;flex:none;flex-wrap:wrap">
         <button type="button" class="btn-s" id="roleCafeLoginBtn">Cafe Login</button>
         <button type="button" class="btn-s" id="roleRegCafeBtn" style="background:var(--sf2);color:var(--cb2)">Register</button>
+        <button type="button" class="btn-s" id="openAdminLoginBtn">Admin</button>
       </div>
     </div>
   </div>
@@ -631,6 +633,8 @@ body.search-focus-mode .biz-sec{
     <div style="display:grid;gap:9px">
       <div><label class="lbl" for="idx_tr_phone">Mobile Number *</label><input id="idx_tr_phone" type="tel" placeholder="10-digit mobile number"></div>
       <div><label class="lbl" for="idx_tr_date">Booking Date *</label><input id="idx_tr_date" type="date"></div>
+      <div><label class="lbl" for="idx_tr_otp">Tracking OTP (4-digit — WhatsApp confirmation se) *</label><input id="idx_tr_otp" type="tel" maxlength="6" placeholder="e.g. 4829"></div>
+      <div><label class="lbl" for="idx_tr_time">Slot Time (Optional — ek hi din me 2 booking ho to)</label><input id="idx_tr_time" type="time"></div>
     </div>
     <button type="button" class="btn-cb" style="width:100%;padding:11px;border-radius:11px;margin-top:12px" id="idxDoTrackBtn">Check Status, Bill &amp; Invite</button>
     <div id="idxTrackOut" style="margin-top:12px"></div>
@@ -1412,57 +1416,77 @@ body.search-focus-mode .biz-sec{
   document.getElementById('openTrackModalBtn').onclick=openTrackModal;
   document.getElementById('roleTrackBtn').onclick=openTrackModal;
 
-  document.getElementById('idxDoTrackBtn').onclick=async function(){
+  async function executeTrackQuery(){
     var phRaw=document.getElementById('idx_tr_phone').value.trim();
     var dtVal=document.getElementById('idx_tr_date').value;
+    var otpVal=document.getElementById('idx_tr_otp').value.replace(/\D/g,'').trim();
+    var tmRaw=document.getElementById('idx_tr_time').value;
+    var startFilter=null;
+    if(tmRaw&&tmRaw.indexOf(':')>0){
+      var parts=tmRaw.split(':');
+      startFilter=(parseInt(parts[0],10)||0)*60+(parseInt(parts[1],10)||0);
+    }
     var digits=phRaw.replace(/\D/g,'');
     if(digits.length>10)digits=digits.slice(-10);
     var out=document.getElementById('idxTrackOut');
-    if(digits.length<10||!dtVal){
-      out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);color:#DC2626;font-size:13px">Kripya sahi 10-digit mobile number aur booking date chunein.</div>';
+    if(digits.length<10||!dtVal||otpVal.length<4){
+      out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);color:#DC2626;font-size:13px">Kripya 10-digit mobile number, booking date aur 4-digit Tracking OTP daalein.</div>';
       return;
     }
-    out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);font-size:13px">Checking status…</div>';
-    var rec=null;
+    out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);font-size:13px">Verifying OTP &amp; checking status…</div>';
+    var list=[];
     if(sb){
       try{
-        var r=await sb.rpc('public_track_booking_any',{p_phone:digits,p_date:dtVal});
-        if(!r.error&&r.data&&r.data.found)rec=r.data;
-        else if(!r.error&&r.data&&r.data.message){
-          out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">'+esc(r.data.message)+'</div>';
-          return;
+        var r=await sb.rpc('public_track_booking_any',{p_phone:digits,p_date:dtVal,p_otp:otpVal,p_start_m:startFilter});
+        if(!r.error&&r.data){
+          if(Array.isArray(r.data.bookings)&&r.data.bookings.length)list=r.data.bookings;
+          else if(r.data.found)list=[r.data];
         }
       }catch(e){}
     }
-    if(!rec){
-      out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Is mobile number ('+esc(digits)+') aur date ('+esc(dtVal)+') ke saath koi booking record nahi mila.</div>';
+    if(!list.length){
+      out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Mobile number, date ya OTP match nahi hua. Kripya WhatsApp confirmation me bheja gaya OTP check karein.</div>';
       return;
     }
-    var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
-    var cInfo=rec.cafe||{};
-    var tmStr=fmtTime(rec.start_m||1080);
-    var invTxt='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(cInfo.name||'Party Venue')+'*'+(cInfo.area?' ('+cInfo.area+')':'')+'\nDate: *'+rec.date+'*\nTime: *'+tmStr+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*';
-    var waInv='https://wa.me/?text='+encodeURIComponent(invTxt);
-    out.innerHTML=
-      '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:12px;font-size:13px">'+
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Status: '+esc((rec.status||'pending').toUpperCase())+'</b><span style="font-size:11.5px;color:var(--mut)">'+esc(cInfo.name||'')+'</span></div>'+
-        '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Guest: <b>'+esc(rec.customer_name||'Guest')+'</b></div>'+
-        '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Date &amp; Time: <b>'+esc(rec.date)+' · '+esc(tmStr)+'</b></div>'+
-        '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Room &amp; Package: <b>'+esc(rec.room)+' · '+esc(rec.package_name)+'</b></div>'+
-        '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Total Bill: <b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
-        '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Advance Paid: <b style="color:var(--ok)">₹'+adv.toLocaleString('en-IN')+'</b></div>'+
-        '<div style="padding:4px 0">Balance Due: <b style="color:var(--wn)">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
-      '</div>'+
-      '<div style="background:var(--sf2);border:1px solid var(--cb);border-radius:14px;padding:12px;margin-top:10px;text-align:center">'+
-        '<div style="font-size:11px;font-weight:800;color:var(--cb);text-transform:uppercase">Invitation Card Ready</div>'+
-        '<div style="font-size:15px;font-weight:800;margin:3px 0">'+esc(rec.occasion||'Celebration')+' · '+esc(cInfo.name||'')+'</div>'+
-        '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' · '+esc(tmStr)+' · '+esc(rec.room||'')+'</div>'+
-        '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
-          '<a class="btn-cb" style="padding:8px 13px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">Share Invite on WhatsApp</a>'+
-          '<button type="button" class="btn-s" onclick="window.print()">Print Bill &amp; Invite</button>'+
+    out.innerHTML=list.map(function(rec,idx){
+      var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
+      var cInfo=rec.cafe||{};
+      var tmStr=fmtTime(rec.start_m||1080);
+      var invTxt='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(cInfo.name||'Party Venue')+'*'+(cInfo.area?' ('+cInfo.area+')':'')+'\nDate: *'+rec.date+'*\nTime: *'+tmStr+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*';
+      var waInv='https://wa.me/?text='+encodeURIComponent(invTxt);
+      return '<div style="margin-top:'+(idx>0?'14px':'0')+'">'+
+        '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:12px;font-size:13px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Booking #'+(idx+1)+' · '+esc((rec.status||'pending').toUpperCase())+'</b><span style="font-size:11.5px;color:var(--mut)">'+esc(cInfo.name||'')+'</span></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Guest: <b>'+esc(rec.customer_name||'Guest')+'</b></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Date &amp; Time: <b>'+esc(rec.date)+' · '+esc(tmStr)+'</b></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Room &amp; Package: <b>'+esc(rec.room)+' · '+esc(rec.package_name)+'</b></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Total Bill: <b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Advance Paid: <b style="color:var(--ok)">₹'+adv.toLocaleString('en-IN')+'</b></div>'+
+          '<div style="padding:4px 0">Balance Due: <b style="color:var(--wn)">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
+        '</div>'+
+        '<div style="background:var(--sf2);border:1px solid var(--cb);border-radius:14px;padding:12px;margin-top:8px;text-align:center">'+
+          '<div style="font-size:11px;font-weight:800;color:var(--cb);text-transform:uppercase">Invitation Card Ready</div>'+
+          '<div style="font-size:15px;font-weight:800;margin:3px 0">'+esc(rec.occasion||'Celebration')+' · '+esc(cInfo.name||'')+'</div>'+
+          '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' · '+esc(tmStr)+' · '+esc(rec.room||'')+'</div>'+
+          '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
+            '<a class="btn-cb" style="padding:8px 13px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">Share Invite on WhatsApp</a>'+
+            '<button type="button" class="btn-s" onclick="window.print()">Print Bill &amp; Invite</button>'+
+          '</div>'+
         '</div>'+
       '</div>';
-  };
+    }).join('');
+  }
+  document.getElementById('idxDoTrackBtn').onclick=executeTrackQuery;
+  (function(){
+    var qp=new URLSearchParams(location.search);
+    if(qp.get('track')==='1'||qp.get('otp')||qp.get('phone')){
+      openTrackModal();
+      if(qp.get('phone'))document.getElementById('idx_tr_phone').value=qp.get('phone');
+      if(qp.get('date'))document.getElementById('idx_tr_date').value=qp.get('date');
+      if(qp.get('otp'))document.getElementById('idx_tr_otp').value=qp.get('otp');
+      if(qp.get('phone')&&qp.get('date')&&qp.get('otp'))setTimeout(executeTrackQuery,250);
+    }
+  })();
 
   loadBanners();
   loadCafes();
