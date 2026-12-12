@@ -256,7 +256,6 @@ nav button.on{color:var(--blue)}
   </div>
 </header>
 
-<main id="app">
 <div id="modeSwitchBar" style="display:none;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:8px;margin-bottom:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
   <div style="display:flex;gap:6px;flex:1;min-width:220px">
     <button type="button" id="modeCafeBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--blue);color:#fff;cursor:pointer">Cafe Mode</button>
@@ -265,6 +264,7 @@ nav button.on{color:var(--blue)}
   <button type="button" id="quickGuideBtn" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer">Quick Guide</button>
 </div>
 <div id="eventModeWrap" style="display:none"></div>
+<main id="app">
 <p class="empty">Live data load ho raha hai…</p></main>
 
 <nav id="nav">
@@ -331,13 +331,15 @@ function ensure(){
   if(!S)S=emptyState();
   var def=emptyState(S.cafe);
   ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons','gallery','events'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=Array.isArray(def[k])?def[k]:[]});
+  if(!S.evProfile||typeof S.evProfile!=='object')S.evProfile={name:'',phone:'',addr:'',footer:'Thank you for choosing us!'};
+  if(!Array.isArray(S.feedbacks))S.feedbacks=[];
   if(!S.recDone)S.recDone={};if(!S.sent)S.sent={};
   if(!S.tpl)S.tpl=Object.assign({},DT);for(var k in DT)if(!S.tpl[k])S.tpl[k]=DT[k];
   if(!Array.isArray(S.qr)||!S.qr.length)S.qr=DQR.map(function(x){return Object.assign({},x)});
   if(!S.rcp)S.rcp=def.rcp;if(!S.rcp.show)S.rcp.show=def.rcp.show;
   if(!S.cat)S.cat=def.cat;if(!Array.isArray(S.cat.items))S.cat.items=[];
 }
-var dashMode='cafe',evMonth=(new Date().toISOString().slice(0,7));
+var dashMode='cafe',evMonth=(new Date().toISOString().slice(0,7)),evPayFilter='all';
 function save(){
   if(typeof TEL!=='undefined'){
     TEL.lastSeenAt=Date.now();
@@ -912,13 +914,208 @@ function calcEvMetrics(ev){
   var b=+(ev.budget||0)||0, c=+(ev.costing||0)||0, p=+(ev.paid||0)||0;
   return {budget:b,costing:c,paid:p,due:Math.max(0,b-p),profit:b-c};
 }
+function calcEvItemsSum(ev){
+  var arr=Array.isArray(ev.items)?ev.items:[];
+  var sum=0;
+  arr.forEach(function(it){sum+=(+(it&&it.price)||0)||0});
+  return sum;
+}
+function getEvBrand(){
+  var ep=S.evProfile||{};
+  return {
+    name:(ep.name&&ep.name.trim())||(S.cafe||'Event Decor'),
+    phone:(ep.phone&&ep.phone.trim())||(S.owner||(S.rcp&&S.rcp.ph)||''),
+    addr:(ep.addr&&ep.addr.trim())||((S.rcp&&S.rcp.addr)||S.area||''),
+    footer:(ep.footer&&ep.footer.trim())||'Thank you!'
+  };
+}
+function buildEventDocText(ev, kind){
+  var br=getEvBrand(), m=calcEvMetrics(ev);
+  var opt=ev.billOpts||{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
+  var lines=[];
+  lines.push('*'+br.name+'* — '+(kind==='quote'?'*QUOTATION / ESTIMATE*':'*FINAL BILL / INVOICE*'));
+  if(br.addr)lines.push('From: '+br.addr);
+  if(br.phone)lines.push('Contact: '+br.phone);
+  lines.push('--------------------------------');
+  if(opt.name!==false&&ev.clientName)lines.push('Client: '+ev.clientName);
+  if(opt.phone!==false&&ev.clientPhone)lines.push('Phone: '+ev.clientPhone);
+  if(opt.addr!==false&&ev.clientAddr)lines.push('Venue/Address: '+ev.clientAddr);
+  if(opt.date!==false&&ev.eventDate)lines.push('Event Date: '+ev.eventDate);
+  if(opt.decor!==false&&ev.decorSummary)lines.push('Decoration: '+ev.decorSummary);
+  if(opt.balloon!==false&&ev.balloonNote)lines.push('Balloon Decor: '+ev.balloonNote);
+  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
+    return it&&(String(it.name||'').trim()||+(it.price||0)>0);
+  });
+  if(opt.items!==false&&validItems.length){
+    lines.push('Items:');
+    validItems.forEach(function(it){
+      lines.push('• '+(String(it.name||'Item').trim())+': ₹'+(+(it.price||0)||0).toLocaleString('en-IN'));
+    });
+  }
+  if(opt.budget!==false)lines.push((kind==='quote'?'Quoted Budget':'Total Bill')+': ₹'+m.budget.toLocaleString('en-IN'));
+  if(kind!=='quote'&&opt.paid!==false)lines.push('Advance / Paid: ₹'+m.paid.toLocaleString('en-IN'));
+  if(kind!=='quote'&&opt.due!==false)lines.push('Balance Due: ₹'+m.due.toLocaleString('en-IN'));
+  if(opt.note!==false&&ev.billNote)lines.push('Note: '+ev.billNote);
+  lines.push('--------------------------------');
+  lines.push(br.footer);
+  return lines.join('\n');
+}
+function openEventBillModal(evId, initialMode){
+  var ev=(S.events||[]).find(function(x){return x.id===evId});
+  if(!ev)return;
+  if(!Array.isArray(ev.items))ev.items=[];
+  if(!ev.billOpts)ev.billOpts={name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
+  var o=ev.billOpts;
+  var chk=function(k,lbl){
+    return '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin:0;cursor:pointer"><input type="checkbox" data-bopt="'+k+'" '+(o[k]!==false?'checked':'')+' style="width:auto"> '+lbl+'</label>';
+  };
+  var quickTags=['Sticker','Banner','Photo','Balloon Arch','Lights','Backdrop'];
+  var renderRows=function(){
+    var box=document.getElementById('ebItemsList');
+    if(!box)return;
+    if(!ev.items.length){
+      box.innerHTML='<div style="font-size:12px;color:var(--mut);padding:4px 0">Koi item nahi hai — upar tag tap karein ya "+ Custom Item" dabayein.</div>';
+      return;
+    }
+    box.innerHTML=ev.items.map(function(it,idx){
+      return '<div style="display:grid;grid-template-columns:1fr 96px 32px;gap:6px;margin-bottom:6px;align-items:center">'+
+        '<input type="text" data-itn="'+idx+'" value="'+esc(it.name||'')+'" placeholder="Item naam likhein" style="padding:8px 10px;font-size:13px">'+
+        '<input type="number" data-itp="'+idx+'" value="'+(+(it.price||0)||0)+'" placeholder="₹" style="padding:8px 10px;font-size:13px">'+
+        '<button type="button" data-itdel="'+idx+'" style="padding:6px 0;border-radius:8px;color:var(--red);font-weight:800">×</button>'+
+      '</div>';
+    }).join('');
+  };
+  openSh(
+    '<h2>'+(initialMode==='quote'?'Quotation &amp; Share':'Final Bill Builder')+'</h2>'+
+    '<p class="hint">Har item ka naam aur price khud likhein — quick tags se turant row add karein.</p>'+
+    '<div class="g2">'+
+      '<div><label style="margin-top:0">Client Name</label><input id="eb_name" value="'+esc(ev.clientName||'')+'" placeholder="Optional"></div>'+
+      '<div><label style="margin-top:0">Phone</label><input id="eb_phone" value="'+esc(ev.clientPhone||'')+'" placeholder="Optional"></div>'+
+    '</div>'+
+    '<div class="g2">'+
+      '<div><label>Event Address</label><input id="eb_addr" value="'+esc(ev.clientAddr||'')+'" placeholder="Optional"></div>'+
+      '<div><label>Event Date</label><input id="eb_date" type="date" value="'+esc(ev.eventDate||'')+'"></div>'+
+    '</div>'+
+    '<label>Decoration Summary</label><input id="eb_decor" value="'+esc(ev.decorSummary||'')+'" placeholder="Optional">'+
+    '<label>Balloon Decoration</label><input id="eb_balloon" value="'+esc(ev.balloonNote||'')+'" placeholder="Optional">'+
+    '<div style="background:var(--bg);padding:10px;border-radius:12px;margin-top:10px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+
+        '<b style="font-size:12.5px">Bill / Quote Items (Custom Naam + Price)</b>'+
+        '<button type="button" id="ebAddCustomRowBtn" style="padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700">+ Custom Item</button>'+
+      '</div>'+
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">'+
+        quickTags.map(function(qt){
+          return '<button type="button" data-qtag="'+esc(qt)+'" style="padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--sf);border:1px solid var(--sep)">+ '+esc(qt)+'</button>';
+        }).join('')+
+      '</div>'+
+      '<div id="ebItemsList"></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px">'+
+        '<span>Items Total: <b id="ebItemsSumLbl">₹'+calcEvItemsSum(ev).toLocaleString('en-IN')+'</b></span>'+
+        '<button type="button" id="ebApplySumBtn" style="padding:4px 9px;border-radius:8px;font-size:11.5px">Set as Total</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="g2">'+
+      '<div><label>Budget / Total (₹)</label><input id="eb_bud" type="number" value="'+(+(ev.budget||0)||0)+'"></div>'+
+      '<div><label>Costing (₹)</label><input id="eb_cst" type="number" value="'+(+(ev.costing||0)||0)+'"></div>'+
+    '</div>'+
+    '<div class="g2">'+
+      '<div><label>Received / Paid (₹)</label><input id="eb_paid" type="number" value="'+(+(ev.paid||0)||0)+'"></div>'+
+      '<div><label>Bill Note</label><input id="eb_note" value="'+esc(ev.billNote||'')+'" placeholder="Optional note"></div>'+
+    '</div>'+
+    '<div style="background:var(--bg);padding:10px;border-radius:12px;margin-top:10px">'+
+      '<div style="font-size:12px;font-weight:800;margin-bottom:6px">Bill Fields Toggle (Kya-Kya Bill Me Rakhein)</div>'+
+      '<div class="g2">'+
+        chk('name','Client Name')+chk('phone','Phone')+
+        chk('addr','Event Address')+chk('date','Event Date')+
+        chk('decor','Decor Summary')+chk('balloon','Balloon Decor')+
+        chk('items','Items List')+chk('budget','Budget / Total')+
+        chk('paid','Advance / Paid')+chk('due','Balance Due')+chk('note','Bill Note')+
+      '</div>'+
+    '</div>'+
+    '<div class="g2" style="margin-top:12px">'+
+      '<button type="button" id="ebSaveOnlyBtn">Save Changes</button>'+
+      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">Send Quotation (WA)</button>'+
+    '</div>'+
+    '<div class="g2" style="margin-top:8px">'+
+      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">Share Final Bill (WA)</button>'+
+      '<button type="button" style="margin:0" id="ebPrintBtn">Print / Save Bill</button>'+
+    '</div>'
+  );
+  renderRows();
+  function readRowsFromDom(){
+    var nextItems=[];
+    document.querySelectorAll('#ebItemsList [data-itn]').forEach(function(inp){
+      var idx=+inp.dataset.itn;
+      var pEl=document.querySelector('#ebItemsList [data-itp="'+idx+'"]');
+      nextItems.push({name:inp.value||'',price:+(pEl&&pEl.value)||0});
+    });
+    ev.items=nextItems;
+    var sEl=document.getElementById('ebItemsSumLbl');
+    if(sEl)sEl.textContent='₹'+calcEvItemsSum(ev).toLocaleString('en-IN');
+  }
+  var shEl=document.getElementById('sh');
+  if(shEl){
+    shEl.addEventListener('input',function(e){
+      if(e.target&&(e.target.hasAttribute('data-itn')||e.target.hasAttribute('data-itp')))readRowsFromDom();
+    });
+  }
+  document.getElementById('ebAddCustomRowBtn').onclick=function(){
+    readRowsFromDom();ev.items.push({name:'',price:0});renderRows();
+  };
+  document.querySelectorAll('#sh [data-qtag]').forEach(function(qb){
+    qb.onclick=function(){
+      readRowsFromDom();ev.items.push({name:qb.dataset.qtag,price:0});renderRows();
+    };
+  });
+  var applySumBtn=document.getElementById('ebApplySumBtn');
+  if(applySumBtn)applySumBtn.onclick=function(){
+    readRowsFromDom();
+    var bEl=document.getElementById('eb_bud');
+    if(bEl)bEl.value=String(calcEvItemsSum(ev));
+  };
+  var itListEl=document.getElementById('ebItemsList');
+  if(itListEl)itListEl.onclick=function(e){
+    var del=e.target.closest('[data-itdel]');
+    if(!del)return;
+    readRowsFromDom();
+    ev.items.splice(+del.dataset.itdel,1);
+    renderRows();
+  };
+  function syncFromModal(){
+    readRowsFromDom();
+    ev.clientName=(document.getElementById('eb_name').value||'').trim();
+    ev.clientPhone=(document.getElementById('eb_phone').value||'').trim();
+    ev.clientAddr=(document.getElementById('eb_addr').value||'').trim();
+    ev.eventDate=(document.getElementById('eb_date').value||'').trim();
+    ev.decorSummary=(document.getElementById('eb_decor').value||'').trim();
+    ev.balloonNote=(document.getElementById('eb_balloon').value||'').trim();
+    ev.budget=+(document.getElementById('eb_bud').value||0)||0;
+    ev.costing=+(document.getElementById('eb_cst').value||0)||0;
+    ev.paid=+(document.getElementById('eb_paid').value||0)||0;
+    ev.billNote=(document.getElementById('eb_note').value||'').trim();
+    document.querySelectorAll('#sh [data-bopt]').forEach(function(cb){
+      ev.billOpts[cb.dataset.bopt]=cb.checked;
+    });
+    save();renderEventMode();
+  }
+  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
+  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'quote'));};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'bill'));};
+  document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();window.print();};
+}
 function renderEventMode(){
   var wrap=document.getElementById('eventModeWrap');
   if(!wrap)return;
+  var br=getEvBrand();
   var allEvs=Array.isArray(S.events)?S.events:[];
   var mEvs=allEvs.filter(function(x){
     var ed=String(x.eventDate||'');
-    return !evMonth || ed.indexOf(evMonth)===0;
+    var mOk=!evMonth || ed.indexOf(evMonth)===0;
+    if(!mOk)return false;
+    var mm=calcEvMetrics(x);
+    if(evPayFilter==='due')return mm.due>0;
+    if(evPayFilter==='paid')return mm.due<=0;
+    return true;
   }).slice().sort(function(a,b){return String(a.eventDate||'').localeCompare(String(b.eventDate||''))});
 
   var totB=0,totC=0,totP=0,totD=0;
@@ -950,11 +1147,24 @@ function renderEventMode(){
   wrap.innerHTML=
     '<div class="card">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-        '<div><h2 style="margin:0">Monthly Event Dashboard</h2><small style="color:var(--mut)">Sirf outside decoration events · Koi field compulsory nahi</small></div>'+
+        '<div><h2 style="margin:0">'+esc(br.name)+' · Event Mode</h2><small style="color:var(--mut)">Monthly chart, quotations, custom items &amp; bills · Koi field compulsory nahi</small></div>'+
         '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
           '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:7px 10px;font-size:12.5px">'+
+          '<button type="button" id="evProfToggleBtn" style="padding:8px 11px;border-radius:10px;font-size:12px">Event Profile</button>'+
           '<button type="button" class="pri" style="margin:0;padding:8px 12px;font-size:12px" id="copyEvLinkBtn">Client Form Link</button>'+
         '</div>'+
+      '</div>'+
+      '<div id="evProfBox" style="display:none;margin-top:12px;padding:12px;border-radius:14px;background:var(--bg)">'+
+        '<div style="font-size:12.5px;font-weight:800;margin-bottom:6px">Event Business Profile (Blank chhodne par Cafe name/details use honge)</div>'+
+        '<div class="g2">'+
+          '<div><label style="margin-top:0">Event Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
+          '<div><label style="margin-top:0">Event Contact / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'" placeholder="Optional"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Event Office / Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'" placeholder="Optional"></div>'+
+          '<div><label>Bill Footer Line</label><input id="ep_foot" value="'+esc((S.evProfile&&S.evProfile.footer)||'Thank you!')+'"></div>'+
+        '</div>'+
+        '<button type="button" class="pri" style="margin-top:8px;padding:8px 14px;font-size:12.5px" id="epSaveBtn">Save Event Profile</button>'+
       '</div>'+
       '<div class="g2" style="margin-top:10px">'+
         '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Month Budget</small><div style="font-size:17px;font-weight:800">₹'+totB.toLocaleString('en-IN')+'</div></div>'+
@@ -962,8 +1172,16 @@ function renderEventMode(){
         '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Received</small><div style="font-size:17px;font-weight:800;color:var(--green)">₹'+totP.toLocaleString('en-IN')+'</div></div>'+
         '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Balance Due</small><div style="font-size:17px;font-weight:800;color:var(--red)">₹'+totD.toLocaleString('en-IN')+'</div></div>'+
       '</div>'+
+      '<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px">'+
+        '<span>Net Margin: <b style="color:'+(totB-totC>=0?'var(--green)':'var(--red)')+'">₹'+(totB-totC).toLocaleString('en-IN')+'</b></span>'+
+        '<div style="display:flex;gap:5px">'+
+          '<button type="button" data-evpf="all" style="padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:700;'+(evPayFilter==='all'?'background:var(--blue);color:#fff;border:0':'')+'">All</button>'+
+          '<button type="button" data-evpf="due" style="padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:700;'+(evPayFilter==='due'?'background:var(--blue);color:#fff;border:0':'')+'">Due Pending</button>'+
+          '<button type="button" data-evpf="paid" style="padding:4px 9px;border-radius:8px;font-size:11.5px;font-weight:700;'+(evPayFilter==='paid'?'background:var(--blue);color:#fff;border:0':'')+'">Paid</button>'+
+        '</div>'+
+      '</div>'+
       '<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:12px">'+
-        '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Visual Overview ('+esc(evMonth||'All')+')</div>'+
+        '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Visual Chart ('+esc(evMonth||'All')+')</div>'+
         '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Budget</span><b>₹'+totB.toLocaleString('en-IN')+'</b></div>'+
         '<div style="height:7px;border-radius:99px;background:var(--sf);margin-bottom:8px"><div style="height:100%;width:'+bPct+'%;border-radius:99px;background:var(--blue)"></div></div>'+
         '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Costing</span><b>₹'+totC.toLocaleString('en-IN')+'</b></div>'+
@@ -974,7 +1192,7 @@ function renderEventMode(){
       '</div>'+
     '</div>'+
     '<div class="card">'+
-      '<h2>Quick Event Entry (Optional Fields)</h2>'+
+      '<h2>Quick Event / Quotation Entry (Optional Fields)</h2>'+
       '<div class="g2">'+
         '<div><label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional"></div>'+
         '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
@@ -986,24 +1204,37 @@ function renderEventMode(){
       '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
       '<label>Balloon Decoration</label><input id="ev_bal" placeholder="Arch, garland, helium, colors…">'+
       '<div class="g2">'+
-        '<div><label>Budget Given (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
+        '<div><label>Budget / Quotation (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
         '<div><label>Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
       '</div>'+
-      '<label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0">'+
-      '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
+      '<div class="g2">'+
+        '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
+        '<div><label>Bill / Quote Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
+      '</div>'+
+      '<div class="g2">
+        <div><label>Material / Vendor Cost Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights, labor…"></div>
+        <div><label>Quote / Revision Note</label><input id="ev_rev" placeholder="v1 / client call update…"></div>
+      </div>
+      <button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
     '</div>'+
     '<div class="card">'+
-      '<h2>Date-Wise Events ('+mEvs.length+')</h2>'+
+      '<h2>Date-Wise Events &amp; Bills ('+mEvs.length+')</h2>'+
       (mEvs.length?mEvs.map(function(ev){
         var m=calcEvMetrics(ev);
+        var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
         return '<div style="border-top:1px dashed var(--sep);padding:10px 0;font-size:13px">'+
           '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(ev.eventDate||'No Date')+' · '+esc(ev.clientName||'Client')+'</b><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
           (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+'</div>':'')+
           (ev.decorSummary?'<div style="margin-top:3px">Decor: '+esc(ev.decorSummary)+'</div>':'')+
           (ev.balloonNote?'<div style="color:var(--mut);font-size:12px">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
-          '<div style="margin-top:4px;font-size:12px">Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></div>'+
-          '<div style="display:flex;gap:8px;margin-top:8px">'+
-            '<button type="button" data-evpaid="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">+ Add Paid</button>'+
+          (itList.length?'<div style="margin-top:4px;font-size:12px;color:var(--mut)">Items: '+itList.map(function(x){return esc(x.name)+' ₹'+(+(x.price||0)||0)}).join(' · ')+'</div>':'')+
+          (ev.costNotes?'<div style="color:var(--mut);font-size:12px">Cost Breakup: '+esc(ev.costNotes)+'</div>':'')+
+          (ev.revNote?'<div style="color:var(--blue);font-size:12px">Revision: '+esc(ev.revNote)+'</div>':'')+
+          '<div style="margin-top:4px;font-size:12px">Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Margin: <b style="color:'+(m.profit>=0?'var(--green)':'var(--red)')+'">₹'+m.profit.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></div>'+
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+            '<button type="button" data-evquote="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">Quotation / Items / Edit</button>'+
+            '<button type="button" data-evbill="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;background:var(--green);color:#fff;border:0">Final Bill</button>'+
+            '<button type="button" data-evpaid="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">+ Paid</button>'+
             '<button type="button" data-evdel="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;color:var(--red)">Delete</button>'+
           '</div>'+
         '</div>';
@@ -1012,6 +1243,21 @@ function renderEventMode(){
 
   var mp=document.getElementById('evMonthPick');
   if(mp)mp.onchange=function(){evMonth=this.value;renderEventMode()};
+  var ptBtn=document.getElementById('evProfToggleBtn');
+  if(ptBtn)ptBtn.onclick=function(){
+    var box=document.getElementById('evProfBox');
+    if(box)box.style.display=(box.style.display==='none'?'block':'none');
+  };
+  var epSave=document.getElementById('epSaveBtn');
+  if(epSave)epSave.onclick=function(){
+    S.evProfile={
+      name:(document.getElementById('ep_name').value||'').trim(),
+      phone:(document.getElementById('ep_phone').value||'').trim(),
+      addr:(document.getElementById('ep_addr').value||'').trim(),
+      footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!'
+    };
+    save();renderEventMode();toast('Event business profile saved');
+  };
   document.getElementById('copyEvLinkBtn').onclick=function(){
     if(navigator.clipboard)navigator.clipboard.writeText(shareEvUrl).catch(function(){});
     toast('Shareable Client Event Link copied!');
@@ -1027,11 +1273,22 @@ function renderEventMode(){
       balloonNote:(document.getElementById('ev_bal').value||'').trim(),
       budget:+(document.getElementById('ev_bud').value||0)||0,
       costing:+(document.getElementById('ev_cst').value||0)||0,
-      paid:+(document.getElementById('ev_pd').value||0)||0
+      paid:+(document.getElementById('ev_pd').value||0)||0,
+      billNote:(document.getElementById('ev_nt').value||'').trim(),
+      costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
+      revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
+      items:[],
+      billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
     };
     S.events.unshift(item);save();renderEventMode();toast('Event saved');
   };
   wrap.onclick=async function(e){
+    var pf=e.target.closest('[data-evpf]');
+    if(pf){evPayFilter=pf.dataset.evpf;renderEventMode();return;}
+    var eq=e.target.closest('[data-evquote]');
+    if(eq){openEventBillModal(eq.dataset.evquote,'quote');return;}
+    var eb=e.target.closest('[data-evbill]');
+    if(eb){openEventBillModal(eb.dataset.evbill,'bill');return;}
     var dp=e.target.closest('[data-evpaid]');
     if(dp){
       var v=await ask({t:'Add Received Amount',p:'Kitna paisa aur mila? (₹)',f:'number',v:'500',ok:'Add'});
@@ -1050,8 +1307,9 @@ function renderEventMode(){
 function applyDashMode(){
   var bar=document.getElementById('modeSwitchBar');
   var evWrap=document.getElementById('eventModeWrap');
+  var mainApp=document.getElementById('app');
   var cBtn=document.getElementById('modeCafeBtn'),eBtn=document.getElementById('modeEventBtn');
-  if(!bar||!evWrap||!cBtn||!eBtn)return;
+  if(!bar||!evWrap||!mainApp||!cBtn||!eBtn)return;
   bar.style.display='flex';
   var isEv=(dashMode==='event');
   cBtn.style.background=isEv?'var(--bg)':'var(--blue)';
@@ -1059,10 +1317,7 @@ function applyDashMode(){
   eBtn.style.background=isEv?'var(--blue)':'var(--bg)';
   eBtn.style.color=isEv?'#fff':'var(--tx)';
   evWrap.style.display=isEv?'block':'none';
-  Array.prototype.forEach.call(document.getElementById('app').children,function(ch){
-    if(ch.id==='modeSwitchBar'||ch.id==='eventModeWrap')return;
-    ch.style.display=isEv?'none':'';
-  });
+  mainApp.style.display=isEv?'none':'';
   if(isEv)renderEventMode();
 }
 

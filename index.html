@@ -1399,8 +1399,10 @@ body.search-focus-mode .site-foot{
       var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
       var cInfo=rec.cafe||{};
       var tmStr=fmtTime(rec.start_m||1080);
-      var invTxt='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(cInfo.name||'Party Venue')+'*'+(cInfo.area?' ('+cInfo.area+')':'')+'\nDate: *'+rec.date+'*\nTime: *'+tmStr+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*';
+      var mapHref=(cInfo.loc&&String(cInfo.loc).trim())?String(cInfo.loc).trim():('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((cInfo.name||'')+' '+(cInfo.addr||cInfo.area||cInfo.city||'')));
+      var invTxt='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(cInfo.name||'Party Venue')+'*'+(cInfo.area?' ('+cInfo.area+')':'')+'\nDate: *'+rec.date+'*\nTime: *'+tmStr+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*\nMap: '+mapHref;
       var waInv='https://wa.me/?text='+encodeURIComponent(invTxt);
+      var payLogHtml='<div style="padding:4px 0;border-bottom:1px dashed var(--sep);font-size:12px;color:var(--mut)">Payment Log: Advance ₹'+adv.toLocaleString('en-IN')+' recorded · Remaining ₹'+bal.toLocaleString('en-IN')+'</div>';
       return '<div style="margin-top:'+(idx>0?'14px':'0')+'">'+
         '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:12px;font-size:13px">'+
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Booking #'+(idx+1)+' · '+esc((rec.status||'pending').toUpperCase())+'</b><span style="font-size:11.5px;color:var(--mut)">'+esc(cInfo.name||'')+'</span></div>'+
@@ -1409,19 +1411,47 @@ body.search-focus-mode .site-foot{
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Room &amp; Package: <b>'+esc(rec.room)+' · '+esc(rec.package_name)+'</b></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Total Bill: <b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Advance Paid: <b style="color:var(--ok)">₹'+adv.toLocaleString('en-IN')+'</b></div>'+
-          '<div style="padding:4px 0">Balance Due: <b style="color:var(--wn)">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Balance Due: <b style="color:var(--wn)">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
+          payLogHtml+
         '</div>'+
         '<div style="background:var(--sf2);border:1px solid var(--cb);border-radius:14px;padding:12px;margin-top:8px;text-align:center">'+
           '<div style="font-size:11px;font-weight:800;color:var(--cb);text-transform:uppercase">Invitation Card Ready</div>'+
           '<div style="font-size:15px;font-weight:800;margin:3px 0">'+esc(rec.occasion||'Celebration')+' · '+esc(cInfo.name||'')+'</div>'+
           '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' · '+esc(tmStr)+' · '+esc(rec.room||'')+'</div>'+
-          '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
-            '<a class="btn-cb" style="padding:8px 13px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">Share Invite on WhatsApp</a>'+
-            '<button type="button" class="btn-s" onclick="window.print()">Print Bill &amp; Invite</button>'+
+          '<div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
+            '<a class="btn-cb" style="padding:8px 12px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">WhatsApp Invite</a>'+
+            '<a class="btn-s" style="padding:8px 12px;border-radius:10px" href="'+esc(mapHref)+'" target="_blank" rel="noopener">Open Maps</a>'+
+            '<button type="button" class="btn-s" onclick="window.print()">Print</button>'+
+          '</div>'+
+          '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--sep);text-align:left">'+
+            '<div style="font-size:11.5px;font-weight:700;margin-bottom:5px">Quick Feedback / Rating</div>'+
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+              '<select id="fb_rate_'+idx+'" style="width:auto;padding:6px 8px;font-size:12px"><option value="5">★ 5</option><option value="4">★ 4</option><option value="3">★ 3</option><option value="2">★ 2</option><option value="1">★ 1</option></select>'+
+              '<input id="fb_txt_'+idx+'" type="text" placeholder="Feedback note (optional)" style="flex:1;min-width:140px;padding:6px 9px;font-size:12px">'+
+              '<button type="button" class="btn-s" data-fbsub="'+idx+'" style="padding:6px 10px;font-size:12px">Send</button>'+
+            '</div>'+
+            '<div id="fb_msg_'+idx+'" style="font-size:11.5px;margin-top:4px"></div>'+
           '</div>'+
         '</div>'+
       '</div>';
     }).join('');
+
+  out.querySelectorAll('[data-fbsub]').forEach(function(fbBtn){
+    fbBtn.onclick=async function(){
+      var i=+fbBtn.dataset.fbsub;
+      var rt=+(document.getElementById('fb_rate_'+i)&&document.getElementById('fb_rate_'+i).value)||5;
+      var cm=(document.getElementById('fb_txt_'+i)&&document.getElementById('fb_txt_'+i).value||'').trim();
+      var mEl=document.getElementById('fb_msg_'+i);
+      if(!sb){if(mEl)mEl.innerHTML='<span class="okmsg">Feedback noted</span>';return;}
+      try{
+        var r=await sb.rpc('public_submit_event_feedback',{p_phone:digits,p_otp:otpVal,p_rating:rt,p_comment:cm});
+        if(mEl)mEl.innerHTML=(r.error||!(r.data&&r.data.ok))?'<span class="err">Submit nahi ho paya</span>':'<span class="okmsg">✓ Feedback saved!</span>';
+      }catch(e){
+        if(mEl)mEl.innerHTML='<span class="err">Network error</span>';
+      }
+    };
+  });
+
   }
   document.getElementById('idxDoTrackBtn').onclick=executeTrackQuery;
   (function(){
