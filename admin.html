@@ -178,7 +178,14 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
             <section class="bn-panel" id="bnPanel">
         <div class="bn-head">
           <div>
-            <h2 style="margin:0;font-size:17px">BookMyShow Style Banners</h2>
+            <div style="width:100%;margin-bottom:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--sep)">
+  <div style="font-size:13px;font-weight:800;margin-bottom:6px">Admin Broadcast / Platform Note</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="admBroadcastInp" type="text" placeholder="e.g. Surat onboarding live — new cafes get trial access..." style="flex:1;min-width:200px">
+    <button class="btn pri" id="admBroadcastSave">Save Note</button>
+  </div>
+</div>
+<h2 style="margin:0;font-size:17px">BookMyShow Style Banners</h2>
             <small style="color:var(--mut)">Joining fees, cafe ads ya offers — image optional hai, bina image ke layout auto-adjust hoga.</small>
           </div>
           <button class="btn pri" id="addBnBtn">+ Add Banner</button>
@@ -498,6 +505,13 @@ $('L').onclick=async function(e){
   if(st==='blocked'){if(!(await ask({t:'Block '+b.dataset.n+'?',p:'Data safe rahega, par app access band ho jayega.',ok:'Block',dg:1})))return}
   r=await sb.rpc('admin_set',{p_cafe:id,p_status:st,p_days:days});if(r.error){toast(r.error.message);return}
   await load();toast(st==='blocked'?'Cafe blocked':'+'+days+' days added');
+};
+var bInp=document.getElementById('admBroadcastInp');
+if(bInp)bInp.value=localStorage.getItem('pr_adm_broadcast')||'';
+var bBtn=document.getElementById('admBroadcastSave');
+if(bBtn)bBtn.onclick=function(){
+  localStorage.setItem('pr_adm_broadcast',(bInp&&bInp.value||'').trim());
+  toast('Admin broadcast note saved');
 };
 sb.auth.getSession().then(function(r){if(r.data.session)load()});
 </script>

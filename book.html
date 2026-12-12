@@ -93,12 +93,28 @@ main{max-width:560px;margin:0 auto;padding:14px 16px 24px}
 .wa-btn{display:block;width:100%;background:var(--green);color:#fff;padding:14px;border-radius:14px;font-weight:700;text-decoration:none;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80}
 #toast.s{opacity:1}
+
+.top-tabs{display:flex;gap:8px;margin-bottom:14px}
+.top-tab{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--sep);background:var(--sf);font-size:13.5px;font-weight:700;cursor:pointer;color:var(--tx)}
+.top-tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wa-quick-hdr{background:#16A34A;color:#fff;text-decoration:none;padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.bill-box{background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:13px;margin-top:12px;font-size:13.5px}
+.bill-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--sep)}
+.bill-row:last-child{border-bottom:0;font-weight:800;font-size:14.5px}
+.invite-card{background:linear-gradient(135deg,#EFF6FF,#EEF2FF);color:#0F172A;border:2px solid #2563EB;border-radius:18px;padding:18px;margin-top:14px;text-align:center}
+.invite-card h3{margin:4px 0;font-size:21px;font-weight:800;color:#1D4ED8}
+.invite-meta{font-size:13px;color:#334155;margin:6px 0;line-height:1.55}
+.st-pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800;text-transform:uppercase}
+.st-confirmed,.st-active,.st-approved{background:#DCFCE7;color:#15803D}
+.st-pending{background:#FEF3C7;color:#B45309}
+.st-cancelled,.st-rejected{background:#FEE2E2;color:#B91C1C}
+
 </style>
 </head>
 <body>
 <header>
   <div class="hbrand" id="hdBrand"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><h1 id="cName">Party Room</h1><small id="cAddr">Online Slot &amp; Price Check</small></div></div>
-  <a id="cMap" class="map-btn" href="#" target="_blank" rel="noopener" style="display:none">Maps</a>
+  <div style="display:flex;gap:6px;align-items:center"><a id="cWaQuick" class="wa-quick-hdr" href="#" target="_blank" rel="noopener" style="display:none">WhatsApp</a><a id="cMap" class="map-btn" href="#" target="_blank" rel="noopener" style="display:none">Maps</a></div>
 </header>
 
 <main id="app"><div class="card" style="text-align:center;padding:40px 16px;color:var(--mut)">Loading slots &amp; packages…</div></main>
@@ -221,10 +237,32 @@ function renderPage(){
     '<div class="g2"><div><label>Occasion</label><select id="b_occ"><option>Birthday</option><option>Anniversary</option><option>Kitty / Get-together</option><option>Baby shower</option><option>Proposal</option><option>Other</option></select></div><div><label>Guests Count</label><input id="b_guests" type="number" placeholder="e.g. 12"></div></div>'+
     '<label>Cake / Decor Note (Optional)</label><textarea id="b_note" rows="2" placeholder="Cake flavour, name on cake, balloon colors…"></textarea></div>';
 
+  var waNum0=String(D.owner_wa||'').replace(/\D/g,'');if(waNum0.length===10)waNum0='91'+waNum0;
+  var waQ=document.getElementById('cWaQuick');
+  if(waQ&&waNum0){
+    waQ.style.display='inline-block';
+    waQ.href='https://wa.me/'+waNum0+'?text='+encodeURIComponent('Namaste '+D.cafe+'! Mujhe '+dlabel(sel.date)+' ke slot aur availability ke baare me jaankari chahiye.');
+  }
+  var tabsHtml='<div class="top-tabs"><button type="button" class="top-tab on" id="tabBookMode">Book Slot</button><button type="button" class="top-tab" id="tabTrackMode">Track Status · Bill · Invite</button></div>';
+  var trackPanelHtml='<div id="trackPanel" style="display:none"><div class="card"><h2>Track Booking (Mobile + Date)</h2><p class="pkg-d" style="margin:0 0 10px">Privacy ke liye apna 10-digit mobile number aur booking date daalein — match hone par Status, Bill aur Invitation Card khulega.</p>'+
+    '<div class="g2"><div><label style="margin-top:0">Mobile Number *</label><input id="tr_phone" type="tel" placeholder="10-digit mobile number"></div><div><label style="margin-top:0">Booking Date *</label><input id="tr_date" type="date" value="'+esc(sel.date)+'"></div></div>'+
+    '<button type="button" class="est-btn" style="width:100%;margin-top:12px" id="doTrackBtn">Check Status &amp; Bill</button>'+
+    '<div id="trackResult" style="margin-top:12px"></div></div></div>';
   var rulesCard=D.rules?'<div class="card"><h2>Booking Rules &amp; Policy</h2><p class="pkg-d" style="margin:0">'+esc(D.rules)+'</p></div>':'';
-  document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard+rulesCard;
+  document.getElementById('app').innerHTML=tabsHtml+'<div id="bookFormWrap">'+gal+pkgs+slotCard+formCard+rulesCard+'</div>'+trackPanelHtml;
   document.getElementById('estBar').style.display='block';
   applyPkgDurationLock();renderSlots();
+  document.getElementById('tabBookMode').onclick=function(){
+    this.classList.add('on');document.getElementById('tabTrackMode').classList.remove('on');
+    document.getElementById('bookFormWrap').style.display='block';document.getElementById('trackPanel').style.display='none';
+    document.getElementById('estBar').style.display='block';
+  };
+  document.getElementById('tabTrackMode').onclick=function(){
+    this.classList.add('on');document.getElementById('tabBookMode').classList.remove('on');
+    document.getElementById('bookFormWrap').style.display='none';document.getElementById('trackPanel').style.display='block';
+    document.getElementById('estBar').style.display='none';
+  };
+  document.getElementById('doTrackBtn').onclick=runCustomerTrack;
 
   var pl=document.getElementById('pkgList');
   if(pl)pl.onclick=function(e){var el=e.target.closest('[data-p]');if(!el)return;sel.pkg=el.dataset.p;pl.querySelectorAll('.pkg').forEach(function(x){x.classList.toggle('on',x.dataset.p===sel.pkg)});applyPkgDurationLock();renderSlots()};
@@ -265,6 +303,59 @@ document.getElementById('subBtn').onclick=async function(){
   document.getElementById('estBar').style.display='none';
   document.getElementById('app').innerHTML='<div class="card done"><div class="done-ic">✓</div><h2>Booking Request Sent!</h2><p style="color:var(--mut)">'+(savedToDb?'Aapki request <b>'+esc(D.cafe)+'</b> ke system me pahunch gayi hai. Jaldi hi confirmation mil jayega.':'Instant confirmation ke liye neeche WhatsApp par bhej dein.')+'</p><div style="background:var(--bg);border-radius:14px;padding:12px;text-align:left;font-size:13.5px;margin-top:12px"><b>'+dlabel(sel.date)+' · '+t12(sel.start)+'</b><br>Room: '+esc(rObj?rObj.name:'Room')+' · Est. ₹'+tot+'</div><a class="wa-btn" href="'+waUrl+'" target="_blank" rel="noopener">Confirm on WhatsApp</a></div>';
 };
+
+
+async function runCustomerTrack(){
+  var phRaw=document.getElementById('tr_phone').value.trim();
+  var dtVal=document.getElementById('tr_date').value;
+  var digits=phRaw.replace(/\D/g,'');
+  if(digits.length>10)digits=digits.slice(-10);
+  var out=document.getElementById('trackResult');
+  if(digits.length<10||!dtVal){
+    out.innerHTML='<div class="bill-box" style="color:#DC2626">Kripya sahi 10-digit mobile number aur booking date chunein.</div>';
+    return;
+  }
+  out.innerHTML='<div class="bill-box">Checking status…</div>';
+  var rec=null;
+  if(sb&&CID){
+    try{
+      var r=await sb.rpc('public_track_booking',{p_cafe:CID,p_phone:digits,p_date:dtVal});
+      if(!r.error&&r.data&&r.data.found)rec=r.data;
+      else if(!r.error&&r.data&&r.data.message){
+        out.innerHTML='<div class="bill-box">'+esc(r.data.message)+'</div>';
+        return;
+      }
+    }catch(e){}
+  }
+  if(!rec){
+    out.innerHTML='<div class="bill-box">Is mobile number ('+esc(digits)+') aur date ('+esc(dtVal)+') ke saath koi booking record nahi mila.</div>';
+    return;
+  }
+  var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
+  var stLow=String(rec.status||'pending').toLowerCase();
+  var stClass=(stLow==='confirmed'||stLow==='active'||stLow==='approved')?'st-confirmed':((stLow==='cancelled'||stLow==='rejected')?'st-cancelled':'st-pending');
+  var inviteMsg='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(rec.cafe&&rec.cafe.name||D.cafe)+'*'+((rec.cafe&&rec.cafe.area)?' ('+rec.cafe.area+')':'')+'\nDate: *'+dlabel(rec.date)+'*\nTime: *'+t12(rec.start_m||1080)+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*';
+  var waInvUrl='https://wa.me/?text='+encodeURIComponent(inviteMsg);
+  out.innerHTML=
+    '<div class="bill-box">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>Booking Status</b><span class="st-pill '+stClass+'">'+esc(rec.status||'pending')+'</span></div>'+
+      '<div class="bill-row"><span>Guest</span><b>'+esc(rec.customer_name||'Guest')+'</b></div>'+
+      '<div class="bill-row"><span>Date &amp; Time</span><b>'+dlabel(rec.date)+' · '+t12(rec.start_m||1080)+'</b></div>'+
+      '<div class="bill-row"><span>Room &amp; Package</span><b>'+esc(rec.room)+' · '+esc(rec.package_name)+'</b></div>'+
+      '<div class="bill-row"><span>Total Bill</span><b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
+      '<div class="bill-row"><span>Advance Paid</span><b style="color:#15803D">₹'+adv.toLocaleString('en-IN')+'</b></div>'+
+      '<div class="bill-row"><span>Balance Due</span><b style="color:#B45309">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
+    '</div>'+
+    '<div class="invite-card" id="inviteCardBox">'+
+      '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2563EB">Digital Invitation Card</div>'+
+      '<h3>'+esc(rec.occasion||'Celebration')+' Invitation</h3>'+
+      '<div class="invite-meta">Hosted by <b>'+esc(rec.customer_name||'Guest')+'</b><br>Venue: <b>'+esc((rec.cafe&&rec.cafe.name)||D.cafe)+'</b>'+((rec.cafe&&rec.cafe.area)?' ('+esc(rec.cafe.area)+')':'')+'<br><b>'+dlabel(rec.date)+'</b> · <b>'+t12(rec.start_m||1080)+'</b> ('+((+(rec.dur_m||120))/60)+'h)<br>Room: <b>'+esc(rec.room)+'</b></div>'+
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
+        '<a class="wa-btn" style="margin-top:0" href="'+waInvUrl+'" target="_blank" rel="noopener">Share Invite on WhatsApp</a>'+
+        '<button type="button" class="est-btn" style="padding:10px 14px;font-size:13px" onclick="window.print()">Print / Save Bill &amp; Invite</button>'+
+      '</div>'+
+    '</div>';
+}
 
 async function init(){
   if(typeof CFG==='undefined'||typeof supabase==='undefined'||!CID){

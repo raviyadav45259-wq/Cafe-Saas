@@ -388,6 +388,9 @@ body.search-focus-mode .biz-sec{
             <label class="lbl" for="citySel">Select City</label>
             <select id="citySel">
               <option value="Surat" selected>Surat</option>
+              <option value="Ahmedabad">Ahmedabad</option>
+              <option value="Gandhinagar">Gandhinagar</option>
+              <option value="Vadodara">Vadodara</option>
               <option value="All">All Cities</option>
             </select>
           </div>
@@ -471,9 +474,12 @@ body.search-focus-mode .biz-sec{
         <b id="deckHeading">Suggestions</b>
         <small id="deckSub">Swipe left / right, scroll karein, ya cafes tick karke compare karein</small>
       </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-        <button type="button" class="btn-s" id="viewModeSwipeBtn" style="background:var(--cb);color:#fff">Swipe View</button>
-        <button type="button" class="btn-s" id="viewModeScrollBtn">Scroll View</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn-s" id="chipAllBtn" style="background:var(--cb);color:#fff">All</button>
+        <button type="button" class="btn-s" id="chipFeatBtn">★ Featured</button>
+        <button type="button" class="btn-s" id="chipLowBtn">₹ Low–High</button>
+        <button type="button" class="btn-s" id="viewModeSwipeBtn" style="background:var(--cb);color:#fff">Swipe</button>
+        <button type="button" class="btn-s" id="viewModeScrollBtn">Scroll</button>
         <button type="button" class="btn-s" id="editStepsBtn">← Nayi Search</button>
       </div>
     </div>
@@ -676,7 +682,7 @@ body.search-focus-mode .biz-sec{
     'Hazira':['Pal','Adajan','Piplod','Vesu']
   };
 
-  var selArea='',CAFES=[],DECK=[],deckIdx=0,CMP_IDS=[],scrollMode=false,PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1,deckVisible=false;
+  var selArea='',CAFES=[],DECK=[],deckIdx=0,CMP_IDS=[],scrollMode=false,quickChip='all',PROMO_LIST=[],bmsIdx=0,bmsTimer=null,curStep=1,deckVisible=false;
   var sb=(typeof CFG!=='undefined'&&typeof supabase!=='undefined')?supabase.createClient(CFG.url,CFG.key):null;
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -959,11 +965,14 @@ body.search-focus-mode .biz-sec{
       base=base.filter(function(c){return String(c.area||'').toLowerCase().indexOf(typedArea)>=0});
     }
 
+    if(quickChip==='feat'){
+      base=base.filter(function(c){return !!c.featured});
+    }
     function sortList(arr){
       arr.sort(function(a,b){
         var fa=a.featured?1:0,fb=b.featured?1:0;
         if(fa!==fb)return fb-fa;
-        if(srt==='low')return (+a.min_price||0)-(+b.min_price||0);
+        if(srt==='low'||quickChip==='low')return (+a.min_price||0)-(+b.min_price||0);
         if(srt==='high')return (+b.min_price||0)-(+a.min_price||0);
         return 0;
       });
@@ -1114,7 +1123,8 @@ body.search-focus-mode .biz-sec{
         '<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:6px">Packages &amp; Description</div>'+pkgs+'</div>'+
         (addList?'<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px">Add-on Pricing</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+addList+'</div></div>':'')+
         (c.rules?'<p style="font-size:12.5px;color:var(--mut);background:var(--bg);border:1px solid var(--sep);border-radius:10px;padding:9px 11px;margin:0 0 12px"><b>Rules &amp; Policy:</b> '+esc(c.rules)+'</p>':'')+
-        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'+
+        '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">'+
+        '<a class="btn-s" style="padding:11px 14px;border-radius:11px;background:#16A34A;color:#fff" href="https://wa.me/'+esc(String(c.owner_wa||'').replace(/\D/g,''))+('?text='+encodeURIComponent('Namaste '+c.cafe+' ('+(c.area||'')+')! Mujhe '+dt+' ke party room slots aur package ki jaankari chahiye.'))+'" target="_blank" rel="noopener">WhatsApp Inquiry</a>'+
         '<a class="btn-bk" style="padding:11px 18px;border-radius:11px" href="'+bookHref+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot →</a></div>';
       document.getElementById('cmpModal').classList.add('open');return;
     }
@@ -1235,6 +1245,22 @@ body.search-focus-mode .biz-sec{
     var dm=e.target.closest('a[data-demo="1"]');
     if(dm){e.preventDefault();openModalById('registerCafeModal')}
   });
+
+
+  function setQuickChip(ch){
+    quickChip=ch;
+    ['chipAllBtn','chipFeatBtn','chipLowBtn'].forEach(function(id,i){
+      var map=['all','feat','low'],el=document.getElementById(id);
+      if(!el)return;
+      var on=(map[i]===ch);
+      el.style.background=on?'var(--cb)':'var(--sf2)';
+      el.style.color=on?'#fff':'var(--tx)';
+    });
+    buildDeck();
+  }
+  document.getElementById('chipAllBtn').onclick=function(){setQuickChip('all')};
+  document.getElementById('chipFeatBtn').onclick=function(){setQuickChip('feat')};
+  document.getElementById('chipLowBtn').onclick=function(){setQuickChip('low')};
 
   document.getElementById('viewModeSwipeBtn').onclick=function(){
     scrollMode=false;
