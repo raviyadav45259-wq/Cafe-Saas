@@ -1,286 +1,798 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Party Room Diary — Cafe Booking &amp; Management</title>
-<meta name="description" content="Party rooms, decoration packages, live slot timeline, WhatsApp billing aur online booking requests ek hi jagah.">
+<title>Surat Party Rooms — Search, Compare &amp; Book</title>
+<meta name="description" content="Surat ke party rooms aur cafes ko state, city, area, occasion aur date ke hisaab se search, compare aur direct book karein.">
 <meta name="theme-color" content="#F2F2F7">
 <style>
 :root{
-  --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--sep:rgba(60,60,67,.14);
-  --tx:#000000;--mut:#6E6E73;--blue:#007AFF;--indigo:#5856D6;
-  --green:#34C759;--orange:#FF9500;--red:#FF3B30;
-  --glass:rgba(255,255,255,.82);--sh:0 6px 24px rgba(0,0,0,.06);
-  --sp:cubic-bezier(.32,.72,0,1);
+  --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--sep:rgba(60,60,67,.16);
+  --tx:#000000;--mut:#6E6E73;--ac:#007AFF;--ac2:#5856D6;--pk:#FF2D55;
+  --ok:#248A3D;--okbg:rgba(52,199,89,.14);--wn:#C93400;--wnbg:rgba(255,149,0,.15);
+  --glass:rgba(255,255,255,.84);--sh:0 8px 28px rgba(0,0,0,.07);
+  --sp:cubic-bezier(.22,1,.36,1);
 }
-@media(prefers-color-scheme:dark){
-  :root{
-    --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--sep:rgba(84,84,88,.45);
-    --tx:#FFFFFF;--mut:#98989D;--blue:#0A84FF;--indigo:#5E5CE6;
-    --green:#30D158;--orange:#FF9F0A;--red:#FF453A;
-    --glass:rgba(28,28,30,.84);--sh:0 10px 32px rgba(0,0,0,.45);
-  }
+:root[data-theme="dark"]{
+  --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--sep:rgba(84,84,88,.45);
+  --tx:#FFFFFF;--mut:#98989D;--ac:#0A84FF;--ac2:#5E5CE6;--pk:#FF375F;
+  --ok:#30D158;--okbg:rgba(48,209,88,.16);--wn:#FF9F0A;--wnbg:rgba(255,159,10,.16);
+  --glass:rgba(28,28,30,.84);--sh:0 12px 34px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
-  font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  transition:background .25s ease,color .2s ease;
 }
 a{color:inherit;text-decoration:none}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;transition:transform .15s var(--sp),opacity .15s}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;transition:transform .16s var(--sp),background .2s,border-color .2s,box-shadow .2s;touch-action:manipulation}
 button:active{transform:scale(.96)}
+input,select{width:100%;padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
 
-.nav{
+/* Header */
+header{
   position:sticky;top:0;z-index:40;background:var(--glass);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
   border-bottom:1px solid var(--sep);
 }
-.nav-in{max-width:1040px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16.5px;letter-spacing:-.02em;margin-right:auto}
-.nlinks{display:none;gap:22px;font-size:14px;font-weight:500;color:var(--mut)}
-@media(min-width:760px){.nlinks{display:flex}}
-.nlinks a:hover{color:var(--tx)}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:8px 14px;font-weight:600;font-size:13.5px;background:var(--sf2)}
-.btn.pri{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,122,255,.28)}
+.nav{max-width:1140px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.city-pill{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--okbg);color:var(--ok)}
+.nav-acts{display:flex;gap:7px;align-items:center}
+.btn-s{background:var(--sf2);padding:8px 13px;border-radius:99px;font-size:12.5px;font-weight:600}
+.btn-p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;padding:8px 15px;border-radius:99px;font-size:12.5px;font-weight:700;box-shadow:0 4px 16px rgba(0,122,255,.3)}
 
-.hero{max-width:1040px;margin:0 auto;padding:52px 18px 34px;text-align:center}
-.pill{display:inline-block;padding:5px 13px;border-radius:99px;background:rgba(0,122,255,.12);color:var(--blue);font-size:12.5px;font-weight:600;margin-bottom:14px}
-.hero h1{font-size:clamp(34px,6.2vw,56px);line-height:1.06;letter-spacing:-.035em;margin:0 auto;max-width:760px;font-weight:800}
-.hero h1 span{background:linear-gradient(135deg,var(--blue),var(--indigo));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{color:var(--mut);max-width:580px;margin:16px auto 26px;font-size:16.5px}
-.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.hero-cta .btn{padding:13px 22px;border-radius:14px;font-size:15px}
+main{max-width:1140px;margin:0 auto;padding:18px 18px 86px}
 
-.sec{max-width:1040px;margin:0 auto;padding:28px 18px}
-.sec-hd{text-align:center;margin-bottom:22px}
-.sec-hd h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.025em;margin:0 0 6px}
-.sec-hd p{color:var(--mut);margin:0;font-size:14.5px}
+/* Lively Hero Showcase */
+.hero{
+  background:var(--sf);border:1px solid var(--sep);border-radius:26px;padding:22px;
+  box-shadow:var(--sh);margin-bottom:14px;display:grid;gap:18px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,122,255,.18),transparent 70%);pointer-events:none;
+}
+@media(min-width:860px){.hero{grid-template-columns:1.25fr .75fr;align-items:center;padding:26px}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ac);background:rgba(0,122,255,.12);padding:4px 11px;border-radius:99px;margin-bottom:8px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,4.4vw,40px);line-height:1.08;letter-spacing:-.03em;font-weight:700}
+.hero p{margin:0;color:var(--mut);font-size:14.5px;max-width:580px}
 
-.bva{display:grid;gap:14px}
-@media(min-width:760px){.bva{grid-template-columns:1fr 1fr}}
-.bcard{background:var(--sf);border:1px solid var(--sep);border-radius:22px;padding:22px;box-shadow:var(--sh)}
-.bcard.after{border-color:rgba(0,122,255,.35);background:linear-gradient(180deg,rgba(0,122,255,.04),var(--sf))}
-.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:12px}
-.tag.old{background:rgba(255,59,48,.13);color:var(--red)}
-.tag.new{background:rgba(52,199,89,.15);color:var(--green)}
-.bcard h3{margin:0 0 12px;font-size:19px}
-.bcard ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:14.5px}
-.bcard li{display:flex;gap:8px;align-items:flex-start}
-.bcard.before li::before{content:"✕";color:var(--red);font-weight:700}
-.bcard.after li::before{content:"✓";color:var(--green);font-weight:700}
+.vibe-box{
+  background:var(--bg);border:1px solid var(--sep);border-radius:20px;padding:14px;
+  display:grid;gap:10px;position:relative;z-index:1;
+}
+.vibe-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.vibe-pills{display:flex;flex-wrap:wrap;gap:6px}
+.vpill{background:var(--sf);border:1px solid var(--sep);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:600}
+.vpill.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.vibe-tip{font-size:12.5px;color:var(--tx);font-weight:600;background:var(--sf);padding:9px 12px;border-radius:12px;border:1px solid var(--sep)}
 
-.roi{background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:24px;box-shadow:var(--sh);max-width:760px;margin:0 auto}
-.sl-row{margin-bottom:18px}
-.sl-top{display:flex;justify-content:space-between;font-weight:600;font-size:14.5px;margin-bottom:8px}
-.sl-top span:last-child{color:var(--blue);font-weight:700}
-input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
-.roi-out{display:grid;gap:10px;margin-top:16px}
-@media(min-width:640px){.roi-out{grid-template-columns:repeat(3,1fr)}}
-.rbox{background:var(--bg);border-radius:16px;padding:15px;text-align:center}
-.rbox small{display:block;font-size:12px;color:var(--mut);font-weight:600}
-.rbox b{display:block;font-size:24px;letter-spacing:-.02em;margin-top:4px;color:var(--green)}
-.rbox.hi{background:var(--blue);color:#fff}
-.rbox.hi small{color:rgba(255,255,255,.85)}
-.rbox.hi b{color:#fff}
+/* Filter & Search Bar */
+.filter-panel{
+  background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:15px;
+  box-shadow:var(--sh);margin-bottom:14px;display:grid;gap:12px;
+}
+.f-row{display:grid;gap:10px}
+@media(min-width:820px){
+  .f-row.loc-f{grid-template-columns:150px 150px 1.25fr 1fr}
+  .f-row.mid-f{grid-template-columns:1fr 175px auto auto}
+}
+.fld-lbl{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:5px;letter-spacing:.02em}
+.area-combo{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:520px){.area-combo{grid-template-columns:1fr 1fr}}
 
-.fgrid{display:grid;gap:12px}
-@media(min-width:720px){.fgrid{grid-template-columns:repeat(3,1fr)}}
-.fcard{background:var(--sf);border:1px solid var(--sep);border-radius:20px;padding:18px;box-shadow:var(--sh)}
-.fcard h3{margin:0 0 6px;font-size:16.5px}
-.fcard p{margin:0;font-size:13.8px;color:var(--mut)}
+/* Date Picker + 2-Month Limit */
+.date-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 13px;border-radius:12px;background:var(--bg);border:1px solid var(--sep);
+  font-size:14.5px;font-weight:600;text-align:left;
+}
+.date-btn:hover{border-color:var(--ac)}
+.date-btn small{color:var(--ac);font-size:11.5px;font-weight:700}
 
-footer{border-top:1px solid var(--sep);padding:24px 18px;text-align:center;color:var(--mut);font-size:13px;margin-top:32px}
-footer a{margin:0 10px;color:var(--tx);font-weight:500}
+.cal-pop{background:var(--bg);border:1px solid var(--sep);border-radius:18px;padding:14px;display:none}
+.cal-pop.open{display:block;animation:fadeIn .2s var(--sp)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-top b{font-size:15px}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{background:var(--sf);border:1px solid var(--sep);padding:6px 12px;border-radius:10px;font-size:12.5px;font-weight:700}
+.cal-nav button:disabled{opacity:.35;cursor:not-allowed}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal-wd{font-size:11px;font-weight:700;color:var(--mut);padding:4px 0}
+.cal-d{padding:8px 0;border-radius:10px;background:var(--sf);border:1px solid transparent;font-size:13.5px;font-weight:600}
+.cal-d.sel{background:var(--ac);color:#fff}
+.cal-d.td{border-color:var(--ac)}
+.cal-d:disabled{opacity:.28;cursor:not-allowed}
+.cal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--sep);font-size:12px;color:var(--mut)}
 
-.auth-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
-.auth-ov.s{display:flex;animation:fadeIn .2s ease}
-.abox{width:100%;max-width:410px;background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;animation:popIn .25s var(--sp)}
-.close-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:var(--sf2);font-size:18px;display:grid;place-items:center}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);padding:3px;border-radius:11px;margin-bottom:14px}
-.seg button{border:0;background:none;padding:8px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--mut)}
-.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.fld{position:relative;margin-bottom:10px}
-.fld input{width:100%;padding:12px 14px;border:1px solid var(--sep);border-radius:12px;background:var(--bg);outline:none}
-.fld input:focus{border-color:var(--blue)}
-.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);font-size:12.5px;font-weight:600;padding:4px 6px}
-.go{width:100%;margin-top:6px;padding:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
-@keyframes fadeIn{from{opacity:0}}@keyframes popIn{from{transform:scale(.94) translateY(14px);opacity:0}}
+.act-btns{display:flex;gap:8px;align-items:flex-end}
+.btn-search{background:var(--ac);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,122,255,.25)}
+.btn-reset{background:var(--sf2);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:600}
+
+/* Compare Strip */
+.cmp-strip{
+  background:rgba(0,122,255,.1);border:1px solid rgba(0,122,255,.32);
+  border-radius:16px;padding:10px 14px;margin-bottom:14px;display:none;
+  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.cmp-strip.show{display:flex}
+
+.sec-hdr{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:4px 2px;margin-top:4px}
+.sec-hdr h2{margin:0;font-size:17.5px;letter-spacing:-.015em}
+.sec-hdr small{color:var(--mut);font-size:12.5px;font-weight:600}
+
+/* Cafe Grid & Rich Cards */
+.grid{display:grid;gap:15px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+.card{
+  background:var(--sf);border:1px solid var(--sep);border-radius:24px;overflow:hidden;
+  box-shadow:var(--sh);display:flex;flex-direction:column;
+  transition:transform .22s var(--sp),border-color .22s,box-shadow .22s;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 14px 36px rgba(0,122,255,.12)}
+.card.feat{border-color:var(--ac)}
+.card.near{border-color:rgba(255,149,0,.45)}
+
+.cover{height:164px;background:linear-gradient(135deg,#007AFF22,#5856D622);position:relative;overflow:hidden;display:grid;place-items:center}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .45s var(--sp)}
+.card:hover .cover img{transform:scale(1.04)}
+.cover-art{text-align:center;padding:12px}
+.cover-art b{display:block;font-size:34px;letter-spacing:-.03em;color:var(--ac)}
+.cover-art small{font-size:11.5px;font-weight:700;color:var(--mut)}
+
+.b-area{position:absolute;top:10px;left:10px;background:var(--glass);backdrop-filter:blur(10px);padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid var(--sep)}
+.b-feat{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;box-shadow:0 4px 12px rgba(0,122,255,.35)}
+.b-price{position:absolute;bottom:10px;right:10px;background:var(--sf);padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ok);border:1px solid var(--sep)}
+
+.cbody{padding:15px;flex:1;display:flex;flex-direction:column}
+.cbody h3{margin:0 0 4px;font-size:18.5px;letter-spacing:-.015em}
+.meta{font-size:12.5px;color:var(--mut);margin-bottom:9px}
+
+.room-strip{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.rchip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--sep)}
+
+.pkg-mini{background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:9px 11px;font-size:12.5px;margin-bottom:10px}
+.pkg-mini div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--sep)}
+.pkg-mini div:last-child{border:0}
+.pkg-mini span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-mini b{color:var(--tx);white-space:nowrap}
+
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tg{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--sf2);color:var(--mut)}
+.tg.ok{background:var(--okbg);color:var(--ok)}
+.tg.wn{background:var(--wnbg);color:var(--wn)}
+
+.cfoot{margin-top:auto;display:grid;grid-template-columns:auto 1fr 1fr;gap:7px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:4px;background:var(--sf2);padding:9px 10px;border-radius:11px;font-size:12px;font-weight:600}
+.btn-sec{background:var(--sf2);padding:10px;border-radius:11px;font-size:12.5px;font-weight:600;text-align:center}
+.btn-book{background:var(--ac);color:#fff;padding:10px;border-radius:11px;font-size:12.5px;font-weight:700;text-align:center}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal-box{width:100%;max-width:720px;max-height:88vh;overflow:auto;background:var(--sf);border:1px solid var(--sep);border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.cmp-table th,.cmp-table td{padding:10px;border-bottom:1px solid var(--sep);text-align:left;vertical-align:top}
+.cmp-table th{color:var(--mut);font-size:11.5px;text-transform:uppercase}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);padding:3px;border-radius:11px;margin-bottom:12px}
+.tabs button{background:none;padding:8px;border-radius:8.5px;font-size:13px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:var(--sf);color:var(--tx)}
+.err{color:#FF3B30;font-size:12.5px;min-height:18px;margin:6px 0}
+.okmsg{color:var(--ok);font-size:12.5px;min-height:18px;margin:6px 0}
+.empty{grid-column:1/-1;text-align:center;padding:40px 18px;background:var(--sf);border:1px solid var(--sep);border-radius:22px;color:var(--mut)}
 </style>
 </head>
 <body>
-
-<nav class="nav">
-  <div class="nav-in">
-    <a class="brand" href="#"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><span>Party Room Diary</span></a>
-    <div class="nlinks">
-      <a href="#bva">Before vs After</a>
-      <a href="#roi">Munafa Calculator</a>
-      <a href="#feats">Features</a>
+<header>
+  <div class="nav">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 36 36" fill="none" width="30" height="30"><rect width="36" height="36" rx="10" fill="url(#mg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><defs><linearGradient id="mg" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg>
+      <span>Surat Party Rooms</span>
+      <span class="city-pill" id="hdrCity">Gujarat · Surat</span>
+    </a>
+    <div class="nav-acts">
+      <button type="button" class="btn-s" id="themeBtn" aria-label="Theme">🌓</button>
+      <button type="button" class="btn-s" id="openAuthBtn">Owner Login</button>
+      <button type="button" class="btn-p" id="openListBtn">List Your Cafe</button>
     </div>
-    <button type="button" class="btn" id="topLoginBtn">Login</button>
-    <button type="button" class="btn pri" id="topStartBtn">Start Now</button>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="pill">Cafe &amp; Party Room Operating System</div>
-  <h1>Register Chhodo, <span>Party Bookings</span> Badhao.</h1>
-  <p>Private rooms, decoration packages, live slot timeline, UPI/Cash hisaab, WhatsApp billing aur online booking requests — sab ek hi clean iOS-style app me.</p>
-  <div class="hero-cta">
-    <button type="button" class="btn pri" id="heroStartBtn">Cafe Account Kholo</button>
-    <a class="btn" href="#roi">Munafa Calculate Karo</a>
   </div>
 </header>
 
-<section class="sec" id="bva">
-  <div class="sec-hd">
-    <h2>Before vs. After</h2>
-    <p>Purani register diary aur smart Party Room Diary me farq dekhiye</p>
-  </div>
-  <div class="bva">
-    <div class="bcard before">
-      <span class="tag old">BEFORE · Register &amp; Calls</span>
-      <h3>Roz Ki Purani Dikkat</h3>
-      <ul>
-        <li>Same slot par double booking ya confusion ka dar</li>
-        <li>WhatsApp chats me advance, baaki paisa aur date kho jana</li>
-        <li>Har inquiry par baar-baar rate aur slot samjhana</li>
-        <li>Party khatam hone par billing aur baaki payment bhool jana</li>
-        <li>Mahine ke end me asli profit aur kharch ka hisaab na milna</li>
-      </ul>
+<main>
+  <section class="hero">
+    <div>
+      <div class="hero-tag">✦ Hyperlocal Celebration Discovery</div>
+      <h1>Party rooms &amp; cafes —<br>area, vibe aur date ke hisaab se book karein.</h1>
+      <p>State aur city chunein, area dropdown se ya type karke search karein (pehle usi area ke cafes, phir 3–4 nazdeeki areas ke options), packages compare karein aur direct slot book karein.</p>
     </div>
-    <div class="bcard after">
-      <span class="tag new">AFTER · Party Room Diary</span>
-      <h3>Smart &amp; Tension-Free System</h3>
-      <ul>
-        <li>Visual slot timeline se ek nazar me free aur booked slots</li>
-        <li>Advance, Cash/UPI aur Baaki payment ka crystal-clear hisaab</li>
-        <li>Public booking link par live slots, photos aur price estimator</li>
-        <li>1-tap WhatsApp confirm, reminder, review aur PDF receipt</li>
-        <li>Daily, monthly profit, expense aur top packages ki live report</li>
-      </ul>
+    <div class="vibe-box">
+      <div class="vibe-hd"><span>Quick Celebration Vibe</span><span>Tap to filter</span></div>
+      <div class="vibe-pills" id="vibePills">
+        <button type="button" class="vpill on" data-q="">All Vibes</button>
+        <button type="button" class="vpill" data-q="Balloon">Birthday</button>
+        <button type="button" class="vpill" data-q="Anniversary">Anniversary</button>
+        <button type="button" class="vpill" data-q="Proposal">Proposal</button>
+        <button type="button" class="vpill" data-q="Cake">Cake + Decor</button>
+      </div>
+      <div class="vibe-tip" id="vibeTip">Tip: Cmp box tick karke 2–4 cafes ke prices, rooms aur timings ek saath compare karein.</div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="sec" id="roi">
-  <div class="sec-hd">
-    <h2>ROI / Munafa Calculator</h2>
-    <p>Apne cafe ke hisaab se slider badal kar dekhein mahine me kitna extra munafa ban sakta hai</p>
-  </div>
-  <div class="roi">
-    <div class="sl-row">
-      <div class="sl-top"><span>Mahine me lagbhag parties</span><span id="vParties">35 parties</span></div>
-      <input type="range" id="sParties" min="10" max="150" step="5" value="35">
+  <div class="filter-panel">
+    <div class="f-row loc-f">
+      <div>
+        <label class="fld-lbl" for="stateSel">Select State</label>
+        <select id="stateSel">
+          <option value="Gujarat" selected>Gujarat</option>
+          <option value="All">All States</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld-lbl" for="citySel">Select City</label>
+        <select id="citySel">
+          <option value="Surat" selected>Surat</option>
+          <option value="All">All Cities</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld-lbl">Select Area or Type to Search</label>
+        <div class="area-combo">
+          <select id="areaSel" aria-label="Select Area"></select>
+          <input id="areaTypeInput" type="search" placeholder="Area type karein (e.g. Vesu, Adajan)">
+        </div>
+      </div>
+      <div>
+        <label class="fld-lbl">Booking Date (Max 2 Months)</label>
+        <button type="button" class="date-btn" id="datePickerBtn">
+          <span id="dateBtnText">Select Date</span>
+          <small>Choose ▾</small>
+        </button>
+      </div>
     </div>
-    <div class="sl-row">
-      <div class="sl-top"><span>Average 1 party booking value</span><span id="vAvg">₹2,500</span></div>
-      <input type="range" id="sAvg" min="1000" max="10000" step="250" value="2500">
-    </div>
-    <div class="sl-row">
-      <div class="sl-top"><span>Missed / repeat recovery boost</span><span id="vBoost">15%</span></div>
-      <input type="range" id="sBoost" min="5" max="40" step="5" value="15">
-    </div>
-    <div class="roi-out">
-      <div class="rbox"><small>Current Monthly Revenue</small><b id="oCur" style="color:var(--tx)">₹87,500</b></div>
-      <div class="rbox"><small>Extra Monthly Gain</small><b id="oExtra">+₹13,125</b></div>
-      <div class="rbox hi"><small>Saal Ka Extra Munafa</small><b id="oYear">+₹1,57,500</b></div>
-    </div>
-  </div>
-</section>
 
-<section class="sec" id="feats">
-  <div class="sec-hd">
-    <h2>Sab Zaroori Tools Ek Saath</h2>
-    <p>Counter, staff aur owner — teeno ke liye seamless workflow</p>
-  </div>
-  <div class="fgrid">
-    <div class="fcard"><h3>Live Slot &amp; Party Timer</h3><p>Har room ka timeline, safai gap warning aur room me chal rahi party ka live countdown timer.</p></div>
-    <div class="fcard"><h3>Public Booking Link</h3><p>Client khud package photo, details aur live price estimator dekh kar booking request bhej sakta hai.</p></div>
-    <div class="fcard"><h3>Instant Apple Alerts</h3><p>Naya online booking request aate hi app me top notification banner aur sound ke saath alert.</p></div>
-    <div class="fcard"><h3>UPI QR &amp; PDF Receipt</h3><p>Cafe logo, UPI QR code, advance aur balance ke saath clean PDF bill aur invite card.</p></div>
-    <div class="fcard"><h3>Cash vs. UPI Hisaab</h3><p>Roz ka cash/UPI collection, kharch aur recurring bills ka accurate breakdown.</p></div>
-    <div class="fcard"><h3>Owner vs. Staff Mode</h3><p>PIN se owner settings lock karein aur staff ko sirf daily counter operations dein.</p></div>
-  </div>
-</section>
+    <div class="cal-pop" id="calPop">
+      <div class="cal-top">
+        <b id="calMonthLbl">Month Year</b>
+        <div class="cal-nav">
+          <button type="button" id="calPrevBtn">‹ Prev</button>
+          <button type="button" id="calNextBtn">Next ›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-foot">
+        <span id="calWindowNote">Booking allowed up to 2 months ahead</span>
+        <button type="button" class="btn-s" id="calTodayBtn" style="padding:5px 10px;font-size:11.5px">Today</button>
+      </div>
+    </div>
 
-<footer>
-  <div>Party Room Diary</div>
-  <div style="margin-top:8px"><a href="privacy.html">Privacy</a><a href="book.html">Public Slot View</a></div>
-</footer>
+    <div class="f-row mid-f">
+      <div>
+        <label class="fld-lbl" for="qInput">Search Cafe / Package</label>
+        <input id="qInput" type="search" placeholder="Cafe naam ya package likhein (e.g. Balloon, Cake, Proposal)">
+      </div>
+      <div>
+        <label class="fld-lbl" for="sortSel">Sort By</label>
+        <select id="sortSel">
+          <option value="pop">Top Pick &amp; Recommended</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+        </select>
+      </div>
+      <div class="act-btns">
+        <button type="button" class="btn-search" id="searchBtn">Search</button>
+        <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
 
-<div class="auth-ov" id="authOv">
-  <div class="abox">
-    <button type="button" class="close-x" id="authClose" aria-label="Close">×</button>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><b style="font-size:17px">Party Room Diary</b><br><small style="color:var(--mut)">Login ya Naya Cafe Account</small></div></div>
-    <div class="seg">
-      <button id="mt2" class="on">Login</button>
-      <button id="mt1">Naya Register</button>
+  <div class="cmp-strip" id="cmpBar">
+    <span id="cmpTxt" style="font-size:13px;font-weight:700">0 cafes selected</span>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn-s" id="clearCmpBtn">Clear</button>
+      <button type="button" class="btn-p" id="openCmpBtn">Compare Selected</button>
     </div>
-    <div id="mreg" style="display:none">
-      <div class="fld"><input id="mcn" placeholder="Cafe ka naam (jaise: Party Palace)"></div>
-      <div class="fld"><input id="mph" type="tel" placeholder="WhatsApp number"></div>
+  </div>
+
+  <section class="grid" id="cafeGrid">
+    <div class="empty">Party rooms load ho rahe hain…</div>
+  </section>
+</main>
+
+<div class="modal-bg" id="cmpModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:19px">Room &amp; Package Details</h2>
+      <button type="button" class="btn-s" id="closeCmpBtn">Close</button>
     </div>
-    <div class="fld"><input id="mem" type="email" placeholder="Email address" autocomplete="username"></div>
-    <div class="fld">
-      <input id="mpw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
-      <button type="button" class="eye" id="mEye">Show</button>
+    <div id="cmpBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="authModal">
+  <div class="modal-box" style="max-width:390px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <b style="font-size:17px">Cafe Owner Account</b>
+      <button type="button" class="btn-s" id="closeAuthBtn">Close</button>
     </div>
-    <button class="go" id="mgo">Login Karo</button>
-    <p id="mmsg" style="margin:10px 0 0;font-size:13.5px;font-weight:600;color:var(--red);min-height:18px" role="alert"></p>
-    <a id="mopen" href="app.html" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:rgba(52,199,89,.15);color:var(--green);font-weight:600;text-align:center">Aap pehle se login hain — App Kholo →</a>
+    <div class="tabs">
+      <button type="button" class="on" id="tabIn">Owner Sign In</button>
+      <button type="button" id="tabUp">Onboard Cafe</button>
+    </div>
+    <div id="formIn">
+      <div style="margin-bottom:10px"><input id="li_em" type="email" placeholder="Owner Email" autocomplete="email"></div>
+      <div style="margin-bottom:10px"><input id="li_pw" type="password" placeholder="Password" autocomplete="current-password"></div>
+      <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doLogin">Open Cafe Dashboard</button>
+      <div class="err" id="li_err"></div>
+    </div>
+    <div id="formUp" style="display:none">
+      <div style="margin-bottom:10px"><input id="su_nm" type="text" placeholder="Cafe / Party Room Name"></div>
+      <div style="margin-bottom:10px"><input id="su_ph" type="tel" placeholder="WhatsApp Number (10 digits)"></div>
+      <div style="margin-bottom:10px"><input id="su_em" type="email" placeholder="Email address"></div>
+      <div style="margin-bottom:10px"><input id="su_pw" type="password" placeholder="Create password (8+ chars)"></div>
+      <button type="button" class="btn-p" style="width:100%;padding:12px;border-radius:12px" id="doSignup">Register Cafe</button>
+      <div class="err" id="su_err"></div>
+      <div class="okmsg" id="su_ok"></div>
+    </div>
   </div>
 </div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-var $=function(id){return document.getElementById(id)};
-function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
-function calcROI(){
-  var p=+$('sParties').value,a=+$('sAvg').value,b=+$('sBoost').value;
-  $('vParties').textContent=p+' parties';
-  $('vAvg').textContent=fmt(a);
-  $('vBoost').textContent=b+'%';
-  var cur=p*a,ex=cur*(b/100);
-  $('oCur').textContent=fmt(cur);
-  $('oExtra').textContent='+'+fmt(ex);
-  $('oYear').textContent='+'+fmt(ex*12);
-}
-$('sParties').oninput=calcROI;$('sAvg').oninput=calcROI;$('sBoost').oninput=calcROI;calcROI();
+(function(){
+  var savedTh=localStorage.getItem('pr_theme');
+  if(savedTh)document.documentElement.setAttribute('data-theme',savedTh);
+  document.getElementById('themeBtn').onclick=function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var nx=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',nx);
+    localStorage.setItem('pr_theme',nx);
+  };
 
-var sb=supabase.createClient(CFG.url,CFG.key),mmode='l';
-function setMMode(m){mmode=m;$('mt1').className=m==='r'?'on':'';$('mt2').className=m==='l'?'on':'';$('mreg').style.display=m==='r'?'block':'none';$('mgo').textContent=m==='r'?'Account Banao':'Login Karo';$('mmsg').textContent=''}
-function openAuth(m){setMMode(m);$('authOv').className='auth-ov s';setTimeout(function(){(m==='r'?$('mcn'):$('mem')).focus()},80)}
-$('topLoginBtn').onclick=function(){openAuth('l')};
-$('topStartBtn').onclick=function(){openAuth('r')};
-$('heroStartBtn').onclick=function(){openAuth('r')};
-$('authClose').onclick=function(){$('authOv').className='auth-ov'};
-$('authOv').onclick=function(e){if(e.target.id==='authOv')$('authOv').className='auth-ov'};
-$('mt1').onclick=function(){setMMode('r')};$('mt2').onclick=function(){setMMode('l')};
-$('mEye').onclick=function(){var p=$('mpw');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'};
-sb.auth.getSession().then(function(r){if(r.data.session)$('mopen').style.display='block'});
-$('mgo').onclick=async function(){
-  var e=$('mem').value.trim(),p=$('mpw').value,m=$('mmsg'),b=$('mgo');m.textContent='';
-  if(!e||p.length<6){m.textContent='Email aur 6+ akshar ka password likho';return}
-  b.disabled=true;b.textContent='Please wait…';
-  try{
-    var r;
-    if(mmode==='r'){
-      if(!$('mcn').value.trim()){m.textContent='Cafe ka naam likho';b.disabled=false;setMMode('r');return}
-      r=await sb.auth.signUp({email:e,password:p,options:{data:{cafe_name:$('mcn').value.trim(),phone:$('mph').value.trim()}}});
-      if(!r.error&&!r.data.session){m.style.color='var(--green)';m.textContent='Email par aaye link se verify karo, phir Login karo.';b.disabled=false;setMMode('l');return}
-    }else r=await sb.auth.signInWithPassword({email:e,password:p});
-    if(r.error){m.style.color='var(--red)';m.textContent=r.error.message;b.disabled=false;setMMode(mmode);return}
-    var a=mmode==='l'?await sb.rpc('admin_list'):{error:1};
-    location.href=a.error?'app.html':'admin.html';
-  }catch(err){m.textContent='Network error, dobara try karo';b.disabled=false;setMMode(mmode)}
-};
-$('mpw').onkeydown=function(e){if(e.key==='Enter')$('mgo').click()};
+  var SURAT_AREAS=[
+    'All Areas','Vesu','Adajan','Piplod','Pal','Citylight','Ghod Dod Road',
+    'Althan','VIP Road','Bharthana','Katargam','Varachha','Udhna','Pandesara',
+    'Majura Gate','Ring Road','Athwa','Nanpura','Rander','Jahangirpura','Amroli',
+    'Punagam','Parvat Patiya','Dindoli','Sachin','Hazira'
+  ];
+  var NEARBY_SURAT={
+    'Vesu':['Piplod','Althan','VIP Road','Citylight','Bharthana'],
+    'Adajan':['Pal','Rander','Jahangirpura','Athwa','Nanpura'],
+    'Piplod':['Vesu','Citylight','Ghod Dod Road','Athwa','VIP Road'],
+    'Pal':['Adajan','Jahangirpura','Rander','Piplod','Athwa'],
+    'Citylight':['Piplod','Vesu','Ghod Dod Road','Althan','Athwa'],
+    'Ghod Dod Road':['Athwa','Citylight','Piplod','Majura Gate','Nanpura'],
+    'Althan':['Vesu','Bharthana','VIP Road','Citylight','Pandesara'],
+    'VIP Road':['Vesu','Althan','Bharthana','Piplod','Citylight'],
+    'Bharthana':['Vesu','Althan','VIP Road','Piplod'],
+    'Katargam':['Amroli','Varachha','Rander','Ring Road','Nanpura'],
+    'Varachha':['Punagam','Parvat Patiya','Katargam','Ring Road','Amroli'],
+    'Udhna':['Pandesara','Majura Gate','Ring Road','Althan','Dindoli'],
+    'Pandesara':['Udhna','Althan','Dindoli','Sachin','Vesu'],
+    'Majura Gate':['Ghod Dod Road','Ring Road','Nanpura','Athwa','Udhna'],
+    'Ring Road':['Majura Gate','Nanpura','Varachha','Udhna','Parvat Patiya'],
+    'Athwa':['Ghod Dod Road','Nanpura','Majura Gate','Piplod','Adajan'],
+    'Nanpura':['Athwa','Majura Gate','Ring Road','Adajan','Ghod Dod Road'],
+    'Rander':['Adajan','Pal','Jahangirpura','Katargam','Amroli'],
+    'Jahangirpura':['Pal','Adajan','Rander','Amroli'],
+    'Amroli':['Katargam','Jahangirpura','Rander','Varachha'],
+    'Punagam':['Varachha','Parvat Patiya','Dindoli','Ring Road'],
+    'Parvat Patiya':['Varachha','Punagam','Ring Road','Udhna','Dindoli'],
+    'Dindoli':['Udhna','Pandesara','Parvat Patiya','Punagam','Sachin'],
+    'Sachin':['Pandesara','Dindoli','Udhna','Althan'],
+    'Hazira':['Pal','Adajan','Piplod','Vesu']
+  };
+
+  var selArea='All Areas',CAFES=[],CMP_IDS=[];
+  var sb=(typeof CFG!=='undefined'&&typeof supabase!=='undefined')?supabase.createClient(CFG.url,CFG.key):null;
+
+  var VIBE_TIPS={
+    '':'Tip: Cmp box tick karke 2–4 cafes ke prices, rooms aur timings ek saath compare karein.',
+    'Balloon':'Birthday setups ke liye packages, room timings aur free slots check karein.',
+    'Anniversary':'Couple & family anniversary themes aur decoration options dekhein.',
+    'Proposal':'Private rooms aur special proposal decor packages compare karein.',
+    'Cake':'Cake & decor bundle packages wale cafes turant filter karein.'
+  };
+  document.getElementById('vibePills').onclick=function(e){
+    var b=e.target.closest('button[data-q]');if(!b)return;
+    var qv=b.dataset.q;
+    document.querySelectorAll('#vibePills .vpill').forEach(function(x){x.classList.toggle('on',x===b)});
+    document.getElementById('qInput').value=qv;
+    document.getElementById('vibeTip').textContent=VIBE_TIPS[qv]||VIBE_TIPS[''];
+    drawCafes();
+  };
+
+  function pad2(n){return (n<10?'0':'')+n}
+  function toYmd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+  function fromYmd(s){var p=String(s||'').split('-');return new Date(+p[0]||2026,(+p[1]||1)-1,+p[2]||1)}
+
+  var nowD=new Date();
+  var minDateObj=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate());
+  var maxDateObj=new Date(nowD.getFullYear(),nowD.getMonth()+2,nowD.getDate());
+  var minYmd=toYmd(minDateObj),maxYmd=toYmd(maxDateObj);
+  var selDate=minYmd;
+  var viewYM={y:minDateObj.getFullYear(),m:minDateObj.getMonth()};
+
+  function fmtDateLabel(ys){
+    var d=fromYmd(ys);
+    return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  }
+  function updDateBtn(){
+    document.getElementById('dateBtnText').textContent=fmtDateLabel(selDate);
+  }
+  updDateBtn();
+
+  function renderCalendar(){
+    var y=viewYM.y,m=viewYM.m;
+    var first=new Date(y,m,1);
+    document.getElementById('calMonthLbl').textContent=first.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+
+    var minYM=minDateObj.getFullYear()*12+minDateObj.getMonth();
+    var maxYM=maxDateObj.getFullYear()*12+maxDateObj.getMonth();
+    var curYM=y*12+m;
+    document.getElementById('calPrevBtn').disabled=(curYM<=minYM);
+    document.getElementById('calNextBtn').disabled=(curYM>=maxYM);
+
+    var daysInM=new Date(y,m+1,0).getDate();
+    var startOff=(first.getDay()+6)%7;
+    var html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(w){return '<div class="cal-wd">'+w+'</div>'}).join('');
+    for(var i=0;i<startOff;i++)html+='<div></div>';
+    for(var d=1;d<=daysInM;d++){
+      var ds=y+'-'+pad2(m+1)+'-'+pad2(d);
+      var dis=(ds<minYmd||ds>maxYmd);
+      var isSel=(ds===selDate);
+      var isTd=(ds===minYmd);
+      html+='<button type="button" class="cal-d'+(isSel?' sel':'')+(isTd?' td':'')+'" data-ds="'+ds+'"'+(dis?' disabled':'')+'>'+d+'</button>';
+    }
+    document.getElementById('calGrid').innerHTML=html;
+  }
+
+  document.getElementById('datePickerBtn').onclick=function(){
+    var pop=document.getElementById('calPop');
+    var willOpen=!pop.classList.contains('open');
+    pop.classList.toggle('open',willOpen);
+    if(willOpen){
+      var sd=fromYmd(selDate);
+      viewYM={y:sd.getFullYear(),m:sd.getMonth()};
+      renderCalendar();
+    }
+  };
+  document.getElementById('calPrevBtn').onclick=function(){viewYM.m--;if(viewYM.m<0){viewYM.m=11;viewYM.y--}renderCalendar()};
+  document.getElementById('calNextBtn').onclick=function(){viewYM.m++;if(viewYM.m>11){viewYM.m=0;viewYM.y++}renderCalendar()};
+  document.getElementById('calTodayBtn').onclick=function(){
+    selDate=minYmd;updDateBtn();viewYM={y:minDateObj.getFullYear(),m:minDateObj.getMonth()};
+    renderCalendar();document.getElementById('calPop').classList.remove('open');loadCafes();
+  };
+  document.getElementById('calGrid').onclick=function(e){
+    var b=e.target.closest('button[data-ds]');if(!b||b.disabled)return;
+    selDate=b.dataset.ds;updDateBtn();renderCalendar();
+    document.getElementById('calPop').classList.remove('open');
+    loadCafes();
+  };
+
+  var areaSelEl=document.getElementById('areaSel');
+  var areaTypeEl=document.getElementById('areaTypeInput');
+  function populateAreaOptions(list){
+    var cur=selArea;
+    areaSelEl.innerHTML=list.map(function(a){
+      return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+esc(a)+'</option>';
+    }).join('');
+  }
+  populateAreaOptions(SURAT_AREAS);
+
+  areaSelEl.onchange=function(){
+    selArea=this.value||'All Areas';
+    if(selArea!=='All Areas')areaTypeEl.value=selArea;
+    else areaTypeEl.value='';
+    drawCafes();
+  };
+
+  areaTypeEl.oninput=function(){
+    var typed=this.value.trim();
+    if(!typed){
+      populateAreaOptions(SURAT_AREAS);
+      selArea='All Areas';
+      areaSelEl.value='All Areas';
+      drawCafes();
+      return;
+    }
+    var low=typed.toLowerCase();
+    var matches=SURAT_AREAS.filter(function(a){return a==='All Areas'||a.toLowerCase().indexOf(low)>=0});
+    populateAreaOptions(matches.length?matches:['All Areas']);
+    var exactMatch=SURAT_AREAS.find(function(a){return a!=='All Areas'&&a.toLowerCase()===low});
+    if(exactMatch){
+      selArea=exactMatch;
+      areaSelEl.value=exactMatch;
+    }else if(matches.length>1){
+      selArea=matches[1];
+      areaSelEl.value=matches[1];
+    }
+    drawCafes();
+  };
+
+  function updHeaderLoc(){
+    var st=document.getElementById('stateSel').value;
+    var ct=document.getElementById('citySel').value;
+    var sLbl=(st==='All')?'All States':st;
+    var cLbl=(ct==='All')?'All Cities':ct;
+    document.getElementById('hdrCity').textContent=sLbl+' · '+cLbl;
+  }
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmtTime(m){
+    m=((+m||0)%1440+1440)%1440;
+    var h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM';
+    h=h%12||12;return h+':'+(mi<10?'0':'')+mi+' '+ap;
+  }
+
+  function sampleSuratCafes(){
+    return [
+      {id:'demo-vesu',cafe:'Velvet Lounge Surat',state:'Gujarat',city:'Surat',area:'Vesu',featured:1,addr:'VIP Road, Vesu, Surat',min_price:1800,max_price:4200,open_m:600,close_m:1380,rooms:[{name:'Royal Suite'},{name:'Candle Deck'}],packages:[{name:'Birthday Balloon Decor',price:1800,dur:120},{name:'Anniversary Couple Setup',price:3200,dur:180}],gallery:[],busy:[]},
+      {id:'demo-adajan',cafe:'Aura Celebration Hub',state:'Gujarat',city:'Surat',area:'Adajan',featured:0,addr:'LP Savani Road, Adajan, Surat',min_price:1500,max_price:3500,open_m:660,close_m:1380,rooms:[{name:'Party Hall A'},{name:'Mini Theater'}],packages:[{name:'Starter Cake + Balloon',price:1500,dur:120},{name:'Premium Celebration',price:3500,dur:180}],gallery:[],busy:[]},
+      {id:'demo-piplod',cafe:'Skyline Vibe Cafe',state:'Gujarat',city:'Surat',area:'Piplod',featured:0,addr:'Dumas Road, Piplod, Surat',min_price:2200,max_price:4800,open_m:600,close_m:1410,rooms:[{name:'Glass Room'},{name:'Rooftop Pod'}],packages:[{name:'Neon Bash',price:2200,dur:120},{name:'Grand Proposal Decor',price:4800,dur:180}],gallery:[],busy:[]}
+    ];
+  }
+
+  async function loadCafes(){
+    updHeaderLoc();
+    if(!sb){CAFES=sampleSuratCafes();drawCafes();return}
+    var cityVal=document.getElementById('citySel').value;
+    var r=await sb.rpc('marketplace_cafes_view',{p_city:cityVal,p_area:null,p_date:selDate||null});
+    if(!r.error&&r.data&&Array.isArray(r.data.cafes)&&r.data.cafes.length){
+      CAFES=r.data.cafes;
+    }else if(!r.error&&r.data&&Array.isArray(r.data.cafes)){
+      CAFES=[];
+    }else{
+      CAFES=sampleSuratCafes();
+    }
+    drawCafes();
+  }
+
+  function freeSlotCount(c,dt){
+    var rms=(c.rooms||[]).length||1;
+    var busy=(c.busy||[]).filter(function(b){return b.date===dt});
+    var op=+c.open_m||600,cl=+c.close_m||1380,totalSlots=0;
+    for(var m=op;m+120<=cl;m+=120){totalSlots+=rms}
+    return Math.max(0,totalSlots-busy.length);
+  }
+
+  function getAreaRank(cafeArea, selectedArea){
+    if(selectedArea==='All Areas')return 0;
+    var ca=String(cafeArea||'').trim().toLowerCase();
+    var sa=String(selectedArea||'').trim().toLowerCase();
+    if(ca===sa)return 0;
+    var near=NEARBY_SURAT[selectedArea]||[];
+    for(var i=0;i<near.length;i++){
+      if(ca===near[i].toLowerCase())return i+1;
+    }
+    return 99;
+  }
+
+  function renderCard(c,dt,isNearby){
+    var img=(Array.isArray(c.gallery)&&c.gallery[0])?c.gallery[0]:(c.logo||'');
+    var freeCnt=freeSlotCount(c,dt);
+    var checked=CMP_IDS.indexOf(c.id)>=0;
+    var isDemo=String(c.id).indexOf('demo-')===0;
+    var isFeat=!!c.featured;
+    var bookHref=isDemo?'#book-demo':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(dt);
+    var rms=(c.rooms||[]).slice(0,3);
+    var rmHtml=rms.length
+      ? '<div class="room-strip">'+rms.map(function(r){return '<span class="rchip">'+esc(r.name)+'</span>'}).join('')+'</div>'
+      : '';
+    var pkgs=(c.packages||[]).slice(0,2);
+    var pkgHtml=pkgs.length
+      ? '<div class="pkg-mini">'+pkgs.map(function(p){return '<div><span>'+esc(p.name)+' ('+((+p.dur||120)/60)+'h)</span><b>₹'+esc(p.price)+'</b></div>'}).join('')+'</div>'
+      : '<div class="pkg-mini"><div><span>Custom Room Packages</span><b>Available</b></div></div>';
+
+    return '<article class="card'+(isFeat?' feat':(isNearby?' near':''))+'">'+
+      '<div class="cover">'+(img?'<img src="'+esc(img)+'" alt="'+esc(c.cafe)+'">':'<div class="cover-art"><b>'+esc((c.cafe||'C').charAt(0))+'</b><small>'+esc(c.area||'Surat')+' Party Room</small></div>')+
+      '<span class="b-area">'+esc(c.area||'Surat')+(isNearby?' · Nearby':' · '+esc(c.city||'Surat'))+'</span>'+
+      (isFeat?'<span class="b-feat">★ Top Pick</span>':'')+
+      '<span class="b-price">'+(c.min_price?'From ₹'+c.min_price:'Custom Rate')+'</span></div>'+
+      '<div class="cbody"><h3>'+esc(c.cafe)+'</h3>'+
+      '<div class="meta">'+esc(c.addr||(c.area+', Surat'))+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</div>'+
+      rmHtml+pkgHtml+
+      '<div class="tags"><span class="tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="tg">'+((c.packages||[]).length||0)+' Packages</span><span class="tg '+(freeCnt>0?'ok':'wn')+'">'+freeCnt+' Slots Free</span></div>'+
+      '<div class="cfoot"><label class="chk"><input type="checkbox" class="cmp-ck" data-id="'+esc(c.id)+'"'+(checked?' checked':'')+' style="width:auto;margin:0">Cmp</label>'+
+      '<button type="button" class="btn-sec" data-detail="'+esc(c.id)+'">Details</button>'+
+      '<a class="btn-book" href="'+bookHref+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
+  }
+
+  function drawCafes(){
+    var stVal=document.getElementById('stateSel').value;
+    var typedArea=areaTypeEl.value.trim().toLowerCase();
+    var q=document.getElementById('qInput').value.trim().toLowerCase();
+    var srt=document.getElementById('sortSel').value;
+    var dt=selDate;
+
+    var base=CAFES.filter(function(c){
+      if(stVal!=='All'&&String(c.state||'Gujarat').toLowerCase()!==stVal.toLowerCase())return false;
+      if(!q)return true;
+      var hay=[c.cafe,c.area,c.city,c.addr,(c.packages||[]).map(function(p){return p.name}).join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(q)>=0;
+    });
+
+    if(typedArea&&selArea==='All Areas'){
+      base=base.filter(function(c){
+        return String(c.area||'').toLowerCase().indexOf(typedArea)>=0;
+      });
+    }
+
+    function sortList(arr){
+      arr.sort(function(a,b){
+        var fa=a.featured?1:0,fb=b.featured?1:0;
+        if(fa!==fb)return fb-fa;
+        if(srt==='low')return (+a.min_price||0)-(+b.min_price||0);
+        if(srt==='high')return (+b.min_price||0)-(+a.min_price||0);
+        return 0;
+      });
+      return arr;
+    }
+
+    var grid=document.getElementById('cafeGrid');
+    if(selArea==='All Areas'){
+      var allSorted=sortList(base.slice());
+      if(!allSorted.length){
+        grid.innerHTML='<div class="empty"><b>Koi cafe match nahi hua.</b><br><small>Area ya search keyword badal kar try karein.</small></div>';
+        return;
+      }
+      grid.innerHTML='<div class="sec-hdr"><h2>Available Cafes ('+allSorted.length+')</h2><small>'+esc(fmtDateLabel(dt))+'</small></div>'+allSorted.map(function(c){return renderCard(c,dt,false)}).join('');
+      return;
+    }
+
+    var exact=[],nearby=[];
+    base.forEach(function(c){
+      var rk=getAreaRank(c.area,selArea);
+      if(rk===0)exact.push(c);
+      else if(rk<=4)nearby.push({cafe:c,rank:rk});
+    });
+
+    sortList(exact);
+    nearby.sort(function(a,b){
+      if(srt==='low')return (+a.cafe.min_price||0)-(+b.cafe.min_price||0);
+      if(srt==='high')return (+b.cafe.min_price||0)-(+a.cafe.min_price||0);
+      return a.rank-b.rank;
+    });
+
+    var nearAreas=(NEARBY_SURAT[selArea]||[]).slice(0,4);
+    if(!exact.length&&!nearby.length){
+      grid.innerHTML='<div class="empty"><b>'+esc(selArea)+' aur aas-paas ('+esc(nearAreas.join(', '))+') me abhi koi cafe match nahi hua.</b><br><small>All Areas select karke sabhi cafes dekhein.</small></div>';
+      return;
+    }
+
+    var html='';
+    if(exact.length){
+      html+='<div class="sec-hdr"><h2>Top Matches in '+esc(selArea)+' ('+exact.length+')</h2><small>'+esc(fmtDateLabel(dt))+'</small></div>';
+      html+=exact.map(function(c){return renderCard(c,dt,false)}).join('');
+    }else{
+      html+='<div class="empty" style="padding:16px"><b>'+esc(selArea)+'</b> me abhi direct listing nahi hai — neeche nazdeeki areas (<b>'+esc(nearAreas.join(', '))+'</b>) ke options dikhaye gaye hain:</div>';
+    }
+
+    if(nearby.length){
+      html+='<div class="sec-hdr" style="margin-top:10px"><h2>Nearby Areas Suggestions ('+esc(nearAreas.join(' · '))+')</h2><small>'+nearby.length+' cafes nearby</small></div>';
+      html+=nearby.map(function(x){return renderCard(x.cafe,dt,true)}).join('');
+    }
+    grid.innerHTML=html;
+  }
+
+  function updCmpBar(){
+    var bar=document.getElementById('cmpBar');
+    bar.classList.toggle('show',CMP_IDS.length>0);
+    document.getElementById('cmpTxt').textContent=CMP_IDS.length+' cafe'+(CMP_IDS.length>1?'s':'')+' selected for comparison';
+  }
+
+  document.getElementById('cafeGrid').addEventListener('change',function(e){
+    var ck=e.target.closest('.cmp-ck');if(!ck)return;
+    var id=ck.dataset.id;
+    if(ck.checked){
+      if(CMP_IDS.length>=4){ck.checked=false;return}
+      if(CMP_IDS.indexOf(id)<0)CMP_IDS.push(id);
+    }else{
+      CMP_IDS=CMP_IDS.filter(function(x){return x!==id});
+    }
+    updCmpBar();
+  });
+
+  document.getElementById('cafeGrid').addEventListener('click',function(e){
+    var det=e.target.closest('button[data-detail]');
+    if(det){
+      var c=CAFES.find(function(x){return String(x.id)===det.dataset.detail});
+      if(!c)return;
+      var pkgs=(c.packages||[]).map(function(p){return '<li><b>'+esc(p.name)+'</b> — ₹'+esc(p.price)+' ('+((+p.dur||120)/60)+'h)'+(p.desc?' · <span style="color:var(--mut)">'+esc(p.desc)+'</span>':'')+'</li>'}).join('')||'<li>Custom packages available</li>';
+      document.getElementById('cmpBody').innerHTML='<p style="color:var(--mut);margin:8px 0"><b>'+esc(c.cafe)+'</b> · '+esc(c.area)+', '+esc(c.city)+'</p><p style="font-size:13.5px">'+(esc(c.addr)||'')+' · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p><ul style="padding-left:18px;font-size:13.5px">'+pkgs+'</ul>'+(c.rules?'<p style="font-size:12.5px;color:var(--mut)"><b>Rules:</b> '+esc(c.rules)+'</p>':'');
+      document.getElementById('cmpModal').classList.add('open');
+      return;
+    }
+    var dm=e.target.closest('a[data-demo="1"]');
+    if(dm){e.preventDefault();openAuth('up')}
+  });
+
+  document.getElementById('openCmpBtn').onclick=function(){
+    var picks=CAFES.filter(function(c){return CMP_IDS.indexOf(String(c.id))>=0});
+    if(!picks.length)return;
+    var rows='<tr><th>Feature</th>'+picks.map(function(c){return '<th>'+esc(c.cafe)+'</th>'}).join('')+'</tr>'+
+      '<tr><td>Area</td>'+picks.map(function(c){return '<td><b>'+esc(c.area||'Surat')+'</b></td>'}).join('')+'</tr>'+
+      '<tr><td>Starting Price</td>'+picks.map(function(c){return '<td style="color:var(--ok);font-weight:700">'+(c.min_price?'₹'+c.min_price:'On Request')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Rooms</td>'+picks.map(function(c){return '<td>'+((c.rooms||[]).map(function(r){return esc(r.name)}).join(', ')||'Standard')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+p.price+')'}).join(', ')||'Custom')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Timings</td>'+picks.map(function(c){return '<td>'+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Book</td>'+picks.map(function(c){return '<td><a class="btn-book" style="display:inline-block;padding:7px 12px" href="book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(selDate)+'">Book Slot</a></td>'}).join('')+'</tr>';
+    document.getElementById('cmpBody').innerHTML='<div style="overflow-x:auto"><table class="cmp-table">'+rows+'</table></div>';
+    document.getElementById('cmpModal').classList.add('open');
+  };
+
+  document.getElementById('closeCmpBtn').onclick=function(){document.getElementById('cmpModal').classList.remove('open')};
+  document.getElementById('cmpModal').onclick=function(e){if(e.target.id==='cmpModal')this.classList.remove('open')};
+  document.getElementById('clearCmpBtn').onclick=function(){CMP_IDS=[];updCmpBar();drawCafes()};
+  document.getElementById('searchBtn').onclick=function(){loadCafes()};
+  document.getElementById('qInput').onkeydown=function(e){if(e.key==='Enter')loadCafes()};
+  document.getElementById('sortSel').onchange=drawCafes;
+  document.getElementById('stateSel').onchange=function(){updHeaderLoc();drawCafes()};
+  document.getElementById('citySel').onchange=function(){updHeaderLoc();loadCafes()};
+  document.getElementById('resetBtn').onclick=function(){
+    document.getElementById('stateSel').value='Gujarat';
+    document.getElementById('citySel').value='Surat';
+    updHeaderLoc();
+    selArea='All Areas';
+    areaTypeEl.value='';
+    populateAreaOptions(SURAT_AREAS);
+    areaSelEl.value='All Areas';
+    document.querySelectorAll('#vibePills .vpill').forEach(function(x,idx){x.classList.toggle('on',idx===0)});
+    document.getElementById('vibeTip').textContent=VIBE_TIPS[''];
+    selDate=minYmd;updDateBtn();
+    document.getElementById('qInput').value='';
+    document.getElementById('sortSel').value='pop';
+    loadCafes();
+  };
+
+  var authM=document.getElementById('authModal');
+  function openAuth(mode){
+    authM.classList.add('open');
+    var isUp=(mode==='up');
+    document.getElementById('tabIn').classList.toggle('on',!isUp);
+    document.getElementById('tabUp').classList.toggle('on',isUp);
+    document.getElementById('formIn').style.display=isUp?'none':'block';
+    document.getElementById('formUp').style.display=isUp?'block':'none';
+  }
+  document.getElementById('openAuthBtn').onclick=function(){openAuth('in')};
+  document.getElementById('openListBtn').onclick=function(){openAuth('up')};
+  document.getElementById('closeAuthBtn').onclick=function(){authM.classList.remove('open')};
+  authM.onclick=function(e){if(e.target===authM)authM.classList.remove('open')};
+  document.getElementById('tabIn').onclick=function(){openAuth('in')};
+  document.getElementById('tabUp').onclick=function(){openAuth('up')};
+
+  document.getElementById('doLogin').onclick=async function(){
+    var err=document.getElementById('li_err');err.textContent='';
+    if(!sb){err.textContent='Config missing';return}
+    var r=await sb.auth.signInWithPassword({email:document.getElementById('li_em').value.trim(),password:document.getElementById('li_pw').value});
+    if(r.error){err.textContent=r.error.message;return}
+    location.href='app.html';
+  };
+  document.getElementById('doSignup').onclick=async function(){
+    var err=document.getElementById('su_err'),ok=document.getElementById('su_ok');
+    err.textContent='';ok.textContent='';
+    if(!sb){err.textContent='Config missing';return}
+    var nm=document.getElementById('su_nm').value.trim(),ph=document.getElementById('su_ph').value.trim(),em=document.getElementById('su_em').value.trim(),pw=document.getElementById('su_pw').value;
+    if(!nm||!em||pw.length<8){err.textContent='Cafe name, email aur 8+ char password zaroori hai.';return}
+    var r=await sb.auth.signUp({email:em,password:pw,options:{data:{cafe_name:nm,phone:ph}}});
+    if(r.error){err.textContent=r.error.message;return}
+    if(r.data&&r.data.session){location.href='app.html';return}
+    ok.textContent='Account ban gaya! Email verify karke Owner Sign In karein.';
+  };
+
+  loadCafes();
+})();
 </script>
 </body>
 </html>

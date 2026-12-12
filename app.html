@@ -329,6 +329,12 @@ function ensure(){
   if(!S.cat)S.cat=def.cat;if(!Array.isArray(S.cat.items))S.cat.items=[];
 }
 function save(){
+  if(typeof TEL!=='undefined'){
+    TEL.lastSeenAt=Date.now();
+    TEL.lastActionAt=Date.now();
+    S.telemetry=Object.assign({},TEL,{counts:Object.assign({},TEL.counts)});
+    try{localStorage.setItem(TEL_KEY+(UID||'local'),JSON.stringify(TEL))}catch(e){}
+  }
   try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
   clearTimeout(svT);
   svT=setTimeout(function(){
@@ -669,7 +675,7 @@ function vSet(){
   var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button></div>';
   var R=S.rcp,C=S.cat;
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
-  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><div class="g2"><div><label style="margin-top:0">Opening Time</label><input id="s_open" type="time" value="'+fmtClockVal(whOpen())+'"></div><div><label style="margin-top:0">Closing Time</label><input id="s_close" type="time" value="'+fmtClockVal(whClose())+'"></div></div><label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div><label>Booking Rules &amp; Cancellation Policy (Public Page par dikhega)</label><textarea id="s_rules" rows="3" placeholder="e.g. Slot lock karne ke liye 30% advance zaroori hai. 24 ghante pehle cancel karne par advance refundable hai. Time ke baad extra hour charge lagega.">'+esc(S.rules||'')+'</textarea></div>'+
+  if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><div class="g2"><div><label style="margin-top:0">State</label><select id="s_state"><option'+(S.state==='Gujarat'||!S.state?' selected':'')+'>Gujarat</option><option'+(S.state==='Maharashtra'?' selected':'')+'>Maharashtra</option><option'+(S.state==='Rajasthan'?' selected':'')+'>Rajasthan</option></select></div><div><label style="margin-top:0">City</label><select id="s_city"><option'+(S.city==='Surat'||(!S.city&&'Surat'==='Surat')?' selected':'')+'>Surat</option><option'+(S.city==='Ahmedabad'||(!S.city&&'Ahmedabad'==='Surat')?' selected':'')+'>Ahmedabad</option><option'+(S.city==='Vadodara'||(!S.city&&'Vadodara'==='Surat')?' selected':'')+'>Vadodara</option><option'+(S.city==='Rajkot'||(!S.city&&'Rajkot'==='Surat')?' selected':'')+'>Rajkot</option><option'+(S.city==='Mumbai'||(!S.city&&'Mumbai'==='Surat')?' selected':'')+'>Mumbai</option></select></div><div><label style="margin-top:0">Area (e.g. Vesu, Adajan)</label><input id="s_area" value="'+esc(S.area||'Vesu')+'" placeholder="Vesu, Adajan, Piplod…"></div></div><div class="grow" style="padding:10px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Show on Marketplace<small>OFF rakhne par sirf aapka direct booking link chalega</small></div><div class="sw'+(S.marketplace===false?'':' on')+'" data-a="togMarket"></div></div><div class="grow" style="padding:10px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Featured / Sponsored Top Pick<small>Marketplace me sabse upar priority highlight</small></div><div class="sw'+(S.featured?' on':'')+'" data-a="togFeatured"></div></div><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><div class="g2"><div><label style="margin-top:0">Opening Time</label><input id="s_open" type="time" value="'+fmtClockVal(whOpen())+'"></div><div><label style="margin-top:0">Closing Time</label><input id="s_close" type="time" value="'+fmtClockVal(whClose())+'"></div></div><label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div><label>Booking Rules &amp; Cancellation Policy (Public Page par dikhega)</label><textarea id="s_rules" rows="3" placeholder="e.g. Slot lock karne ke liye 30% advance zaroori hai. 24 ghante pehle cancel karne par advance refundable hai. Time ke baad extra hour charge lagega.">'+esc(S.rules||'')+'</textarea></div>'+
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
     '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
     '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
@@ -922,6 +928,9 @@ document.addEventListener('change',function(e){
   else if(id==='f_pkg'){var p=pkg(t.value);if(p){document.getElementById('f_total').value=p.price;if(p.dur){var fd=document.getElementById('f_dur');if(fd)fd.value=String(p.dur);checkSlotUI()}updNet()}}
   else if(id==='s_cafe'){S.cafe=t.value.trim()||'Mera Cafe';save();render()}
   else if(id==='s_loc'){S.loc=t.value.trim();save();toast('Saved')}
+  else if(id==='s_state'){S.state=t.value;save();toast('State saved')}
+  else if(id==='s_city'){S.city=t.value;save();toast('City saved')}
+  else if(id==='s_area'){S.area=t.value.trim()||'Vesu';save();toast('Area saved')}
   else if(id==='s_gap'){S.gap=Math.max(0,+t.value||0);save();toast('Saved')}
   else if(id==='s_open'){var pv=parseClockVal(t.value);if(pv!==null){S.openM=pv;save();render();toast('Opening time updated')}}
   else if(id==='s_close'){var pv2=parseClockVal(t.value);if(pv2!==null){S.closeM=pv2;save();render();toast('Closing time updated')}}
@@ -930,7 +939,7 @@ document.addEventListener('change',function(e){
   else if(id==='s_own'){S.owner=t.value.trim();save();toast('Saved')}
   else if(id==='s_rfp'){S.refund=Math.min(100,Math.max(0,+t.value||0));save();toast('Saved')}
   else if(id==='s_pin'){S.pin=t.value.trim();save();toast('PIN Saved')}
-  else if(id==='s_rules'){S.rules=t.value.trim();save();toast('Booking rules saved')}
+  else if(id==='s_rules'){markAct('Updated booking rules','settings');S.rules=t.value.trim();save();toast('Booking rules saved')}
   else if(id==='bc_txt'){S.bc=t.value;save()}
   else if(id.indexOf('t_')===0&&S.tpl){S.tpl[id.slice(2)]=t.value;save();toast('Template Saved')}
   else if(id.indexOf('rs_')===0){R.show[id.slice(3)]=t.checked?1:0;save()}
@@ -974,6 +983,8 @@ document.addEventListener('click',function(e){
   else if(a==='setSub'){setSub=i;render();window.scrollTo(0,0)}
   else if(a==='setBack'){setSub=null;render();window.scrollTo(0,0)}
   else if(a==='togPubGap'){S.pubGap=S.pubGap?0:1;save();render();toast(S.pubGap?'Public page par gap ON':'Public page par back-to-back ON')}
+  else if(a==='togMarket'){S.marketplace=(S.marketplace===false)?true:false;save();render();toast(S.marketplace?'Marketplace listing ON':'Direct-only mode ON')}
+  else if(a==='togFeatured'){S.featured=S.featured?0:1;save();render();toast(S.featured?'Featured Top Pick ON':'Featured OFF')}
   else if(a==='staffToggle'){
     if(!staffMode){
       if(!S.pin){toast('Pehle Settings > Payment & Security me Owner PIN set karo');tab='set';setSub='pay';render();return}
@@ -999,7 +1010,7 @@ document.addEventListener('click',function(e){
     document.getElementById('f_disc').value=(+val('f_disc')||0)+dsc;
     var nn=document.getElementById('f_note');nn.value+=(nn.value?', ':'')+'[Coupon '+code+']';updNet();toast('₹'+dsc+' discount applied');
   }
-  else if(a==='sv'){
+  else if(a==='sv'){markAct('Saved booking','bookings');
     var nm=val('f_name').trim();if(!nm){toast('Customer name likho');return}
     var d=val('f_date'),rm=val('f_room'),st=tmin(val('f_time')),du=+val('f_dur')||120;
     if(hardClashOf(d,rm,st,du,editId)){toast('Slot conflict — select a free slot');return}
@@ -1026,11 +1037,11 @@ document.addEventListener('click',function(e){
       '</div>');
   }
   else if(a==='ed'&&b){editId=b.id;openBookingForm()}
-  else if(a==='wc'&&b){sendWA(b.phone,fillTpl(S.tpl.c,b))}
+  else if(a==='wc'&&b){markAct('Sent WA confirm','waSent');sendWA(b.phone,fillTpl(S.tpl.c,b))}
   else if(a==='wr'&&b){sendWA(b.phone,fillTpl(S.tpl.r,b));closeSh()}
   else if(a==='wp'&&b){sendWA(b.phone,fillTpl(S.tpl.p,b));closeSh()}
   else if(a==='wv'&&b){sendWA(b.phone,fillTpl(S.tpl.v,b));closeSh()}
-  else if(a==='rpdf'&&b){closeSh();sendReceipt(b)}
+  else if(a==='rpdf'&&b){markAct('Generated receipt PDF','pdfs');closeSh();sendReceipt(b)}
   else if(a==='inv'&&b){openInviteStudio(b)}
   else if(a==='sc'&&b){saveContact(b.name,b.phone)}
   else if(a==='bill'&&b){
@@ -1057,7 +1068,7 @@ document.addEventListener('click',function(e){
   /* Leads */
   else if(a==='lp'){lper=i;render()}
   else if(a==='lf'){lf=i;render()}
-  else if(a==='la'||a==='las'){
+  else if(a==='la'||a==='las'){markAct('Added lead','leads');
     var ln=val('l_name').trim();if(!ln){toast('Name likho');return}
     var nl={id:uid(),name:ln,phone:val('l_phone').trim(),occ:val('l_occ'),src:val('l_src'),date:ymd(new Date()),sent:0};
     S.leads.push(nl);if(a==='las'){nl.sent=1;nl.last=nl.date;sendWA(nl.phone,lmsg(nl))}save();render();toast('Lead saved');
@@ -1077,7 +1088,7 @@ document.addEventListener('click',function(e){
   else if(a==='at'){accTab=i;render()}
   else if(a==='mp'){acm=mshift(acm,-1);render()}
   else if(a==='mn'){acm=mshift(acm,1);render()}
-  else if(a==='rep'){makeReportPdf(acm)}
+  else if(a==='rep'){markAct('Generated monthly PDF','pdfs');makeReportPdf(acm)}
   else if(a==='ex'){var am=+val('x_amt');if(!(am>0)){toast('Amount likho');return}var d2=val('x_date')||ymd(new Date());S.exp.push({id:uid(),date:d2,cat:val('x_cat'),amt:am,mode:val('x_mode')||'Cash',note:val('x_note').trim()});acm=d2.slice(0,7);save();render();toast('Expense added')}
   else if(a==='xd'){snapUndo();S.exp=S.exp.filter(function(x){return x.id!==i});save();render()}
   else if(a==='rad'){var ra=+val('r_amt');if(!(ra>0)){toast('Amount likho');return}S.rec.push({id:uid(),cat:val('r_cat'),amt:ra,mode:val('r_mode')||'UPI',note:val('r_note').trim()});save();render();toast('Fixed expense added')}
@@ -1303,12 +1314,74 @@ function renderWiz(){
 
 var savedTheme=localStorage.getItem('pr_theme');if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
 
+
+/* Client Activity & Telemetry Tracker (v24) */
+var TEL_KEY='pr_tel_v24_';
+var TEL={
+  lastSeenAt:0,lastActionAt:0,lastAction:'Opened App',
+  todayDate:ymd(new Date()),todayActiveSec:0,totalActiveSec:0,sessionsCount:1,
+  counts:{bookings:0,leads:0,waSent:0,pdfs:0,settings:0}
+};
+function loadTel(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(TEL_KEY+(UID||'local'))||'null');
+    if(raw&&typeof raw==='object'){
+      TEL=Object.assign({},TEL,raw);
+      TEL.counts=Object.assign({bookings:0,leads:0,waSent:0,pdfs:0,settings:0},raw.counts||{});
+      var td=ymd(new Date());
+      if(TEL.todayDate!==td){TEL.todayDate=td;TEL.todayActiveSec=0}
+      TEL.sessionsCount=(+TEL.sessionsCount||0)+1;
+    }
+  }catch(e){}
+  TEL.lastSeenAt=Date.now();
+  persistTel(false);
+}
+function persistTel(pushRemote){
+  try{localStorage.setItem(TEL_KEY+(UID||'local'),JSON.stringify(TEL))}catch(e){}
+  if(S){S.telemetry=Object.assign({},TEL,{counts:Object.assign({},TEL.counts)})}
+  if(pushRemote&&sb&&UID){
+    sb.from('cafe_data').upsert({
+      cafe_id:UID,
+      data:Object.assign({},S,{openM:whOpen(),closeM:whClose(),telemetry:S.telemetry}),
+      updated_at:new Date().toISOString()
+    }).then(function(){}).catch(function(){});
+  }
+}
+function markAct(label,cat){
+  var now=Date.now(),td=ymd(new Date());
+  if(TEL.todayDate!==td){TEL.todayDate=td;TEL.todayActiveSec=0}
+  TEL.lastSeenAt=now;TEL.lastActionAt=now;
+  if(label)TEL.lastAction=label;
+  if(cat&&TEL.counts[cat]!==undefined)TEL.counts[cat]=(+TEL.counts[cat]||0)+1;
+  persistTel(false);
+}
+setInterval(function(){
+  if(document.visibilityState!=='visible')return;
+  var now=Date.now(),td=ymd(new Date());
+  if(TEL.todayDate!==td){TEL.todayDate=td;TEL.todayActiveSec=0}
+  if(now-(TEL.lastSeenAt||now)<=120000){
+    TEL.todayActiveSec=(+TEL.todayActiveSec||0)+5;
+    TEL.totalActiveSec=(+TEL.totalActiveSec||0)+5;
+    TEL.lastSeenAt=now;
+    persistTel(false);
+  }
+},5000);
+document.addEventListener('visibilitychange',function(){
+  var now=Date.now();
+  TEL.lastSeenAt=now;
+  if(document.visibilityState==='hidden')persistTel(true);
+});
+window.addEventListener('pagehide',function(){
+  TEL.lastSeenAt=Date.now();
+  persistTel(true);
+});
+
 async function boot(){
   if(typeof CFG==='undefined'||typeof supabase==='undefined'){
     document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
     try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
     if(!S||!S.rooms)S=emptyState('My Cafe');
-    ensure();render();return;
+    ensure();loadTel();render();return;
   }
   sb=supabase.createClient(CFG.url,CFG.key);
   var s=(await sb.auth.getSession()).data.session;

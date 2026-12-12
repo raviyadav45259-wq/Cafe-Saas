@@ -70,6 +70,13 @@ input:focus,select:focus{border-color:var(--blue)}
 .mfl button{white-space:nowrap;border:1px solid var(--sep);background:var(--sf);border-radius:99px;padding:7px 14px;color:var(--mut);font-weight:600;font-size:13px}
 .mfl button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 
+.act-box{margin-top:10px;background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px 12px;font-size:12px}
+.act-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:4px}
+.act-pill{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(10,132,255,.14);color:var(--blue)}
+.act-pill.idle{background:rgba(255,159,10,.15);color:var(--orange)}
+.act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;color:var(--mut)}
+.act-grid b{display:block;color:var(--tx);font-size:13px}
+
 #L{display:grid;gap:12px}@media(min-width:820px){#L{grid-template-columns:1fr 1fr}}
 .c{background:var(--sf);border:1px solid var(--sep);border-radius:18px;padding:16px}
 .hd{display:flex;gap:12px;align-items:center}
@@ -190,7 +197,47 @@ function ask(o){
   });
 }
 function setFilter(f){F=f;document.querySelectorAll('[data-f]').forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});draw()}
+
+function relTime(ts){
+  if(!ts)return 'Never';
+  var diff=Math.max(0,Math.floor((Date.now()-ts)/1000));
+  if(diff<60)return diff+'s ago';
+  if(diff<3600)return Math.floor(diff/60)+'m ago';
+  if(diff<86400)return Math.floor(diff/3600)+'h ago';
+  return Math.floor(diff/86400)+'d ago';
+}
+function fmtMins(sec){
+  var s=+sec||0;
+  if(s<60)return s+'s';
+  return Math.floor(s/60)+'m';
+}
+function getTel(c){
+  var d=(c&&c.data&&typeof c.data==='object')?c.data:{};
+  var t=(d.telemetry&&typeof d.telemetry==='object')?d.telemetry:{};
+  var kCnt=Array.isArray(d.bookings)?d.bookings.length:+(c.booking_count||0);
+  var lCnt=Array.isArray(d.leads)?d.leads.length:0;
+  var counts=t.counts||{};
+  var td=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  var todaySec=(t.todayDate===td)?+(t.todayActiveSec||0):0;
+  return {
+    lastSeen:+t.lastSeenAt||0,
+    todaySec:todaySec,
+    totalSec:+(t.totalActiveSec||0),
+    sessions:+(t.sessionsCount||0),
+    lastAction:t.lastAction||(kCnt>0?'Active bookings':'No activity yet'),
+    bookings:Math.max(kCnt,+(counts.bookings||0)),
+    leads:Math.max(lCnt,+(counts.leads||0)),
+    waAndPdf:(+(counts.waSent||0))+(+(counts.pdfs||0)),
+    settings:+(counts.settings||0)
+  };
+}
+
 function isActiveCafe(c){
+  var tl=getTel(c);
+  if(tl.todaySec>0||tl.bookings>0||tl.leads>0||tl.settings>0)return true;
+  return false;
+}
+function _legacyIsActiveCafe(c){
   var bc=+(c.booking_count||0);
   if(bc>0)return true;
   if(c.data&&Array.isArray(c.data.bookings)&&c.data.bookings.length>0)return true;
@@ -209,13 +256,18 @@ function draw(){
   if(!rows.length){$('L').innerHTML='<div class="em">'+(DATA.length?'No cafes match this filter.':'No cafes registered yet.')+'</div>';return}
   $('L').innerHTML=rows.map(function(c){
     var x=info(c),nm=c.name||'Cafe',pct=x.live?Math.min(100,x.d/30*100):0,w=wa(c.phone),
-    acBadge=isActiveCafe(c)?'Active ('+(c.booking_count||(c.data&&c.data.bookings?c.data.bookings.length:0))+')':'Inactive',
+    tl=getTel(c),
+    locMeta=((c.data&&c.data.area)?c.data.area:'Surat')+' · '+((c.data&&c.data.city)?c.data.city:'Surat'),
+    acBadge=isActiveCafe(c)?'Active':'Dormant',
     txt=!x.live?(c.status==='blocked'?'Blocked':'Expired ('+ed(c)+')'):x.d+' din baaki ('+ed(c)+' tak)',
     lbl=!x.live?'Off':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
-    return '<article class="c '+x.k+'"><div class="hd"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+'</h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+
+    return '<article class="c '+x.k+'"><div class="hd"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+' <small style="font-size:11.5px;color:var(--mut);font-weight:600">· '+esc(locMeta)+'</small></h3><div class="ct">'+esc(c.email)+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(c.phone)+' · WhatsApp</a>':esc(c.phone||''))+'</div></div><span class="pl">'+lbl+'</span></div>'+
     '<div class="mt"><div><i style="width:'+pct+'%"></i></div><p><span>'+txt+'</span><span>'+(c.created_at?new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')+'</span></p></div>'+
     '<div class="ac"><button '+i+' data-s="trial" data-d="7">+7d Demo</button><button class="p" '+i+' data-s="active" data-d="30">+30d Plan</button><button '+i+' data-s="active" data-d="365">+1 Year</button></div>'+
-    '<div class="ac2"><button '+i+' data-cd="1">Custom Days</button><button '+i+' data-pw="1">Reset Password</button><button '+i+' data-rn="1">Renewal Msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button><button class="dg" style="margin-left:4px" '+i+' data-del="1" data-n="'+esc(nm)+'">Delete</button></div></article>';
+    '<div class="act-box"><div class="act-top"><span>Last Seen: '+relTime(tl.lastSeen)+'</span><span class="act-pill'+(isActiveCafe(c)?'':' idle')+'">'+acBadge+' · Today '+fmtMins(tl.todaySec)+'</span></div>'+
+    '<div style="color:var(--mut);font-size:11.5px">Action: <b style="color:var(--tx)">'+esc(tl.lastAction)+'</b> · Sessions: '+tl.sessions+'</div>'+
+    '<div class="act-grid"><div><b>'+tl.bookings+'</b>Bookings</div><div><b>'+tl.leads+'</b>Leads</div><div><b>'+(tl.waAndPdf+tl.settings)+'</b>WA/PDF/Set</div></div></div>'+
+    '<div class="ac2"><button '+i+' data-ft="1" style="color:var(--blue)">'+((c.data&&c.data.featured)?'★ Featured':'☆ Feature')+'</button><button '+i+' data-cd="1">Custom Days</button><button '+i+' data-pw="1">Reset Password</button><button '+i+' data-rn="1">Renewal Msg</button><button class="dg" '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button><button class="dg" style="margin-left:4px" '+i+' data-del="1" data-n="'+esc(nm)+'">Delete</button></div></article>';
   }).join('');
 }
 async function load(){var r=await sb.rpc('admin_list');if(r.error){$('m').textContent='Admin access nahi hai.';return false}$('lg').classList.add('hide');$('dash').classList.remove('hide');DATA=r.data||[];stats();draw();return true}
@@ -232,6 +284,15 @@ $('L').onclick=async function(e){
   var b=e.target.closest('button');if(!b)return;
   var r,days=+b.dataset.d,st=b.dataset.s,id=b.dataset.i;
   if(b.dataset.rn){renew(id);return}
+  if(b.dataset.ft){
+    var cfObj=DATA.find(function(x){return x.id===id})||{};
+    var curD=(cfObj.data&&typeof cfObj.data==='object')?Object.assign({},cfObj.data):{};
+    var nextFt=curD.featured?0:1;
+    curD.featured=nextFt;
+    var up=await sb.from('cafe_data').upsert({cafe_id:id,data:curD,updated_at:new Date().toISOString()});
+    if(up.error){toast(up.error.message);return}
+    await load();toast(nextFt?'Marked as Featured Top Pick':'Removed Featured tag');return;
+  }
   if(b.dataset.del){
     var cf=await ask({t:'Permanent Delete: '+b.dataset.n+'?',p:'Is cafe ka User ID, Login, Bookings aur saara data hamesha ke liye delete ho jayega. Confirm karne ke liye DELETE likhein:',f:'text',ph:'Type DELETE',ok:'Delete Forever',dg:1});
     if(cf===null)return;
