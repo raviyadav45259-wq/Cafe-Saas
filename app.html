@@ -256,7 +256,7 @@ nav button.on{color:var(--blue)}
   </div>
 </header>
 
-<div id="modeSwitchBar" style="display:none;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:8px;margin-bottom:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+<div id="modeSwitchBar" style="display:flex;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:8px;margin-bottom:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
   <div style="display:flex;gap:6px;flex:1;min-width:220px">
     <button type="button" id="modeCafeBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--blue);color:#fff;cursor:pointer">Cafe Mode</button>
     <button type="button" id="modeEventBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--bg);color:var(--tx);cursor:pointer">Event Mode</button>
@@ -1309,16 +1309,13 @@ function applyDashMode(){
   var evWrap=document.getElementById('eventModeWrap');
   var mainApp=document.getElementById('app');
   var cBtn=document.getElementById('modeCafeBtn'),eBtn=document.getElementById('modeEventBtn');
-  if(!bar||!evWrap||!mainApp||!cBtn||!eBtn)return;
-  bar.style.display='flex';
+  if(bar)bar.style.display='flex';
   var isEv=(dashMode==='event');
-  cBtn.style.background=isEv?'var(--bg)':'var(--blue)';
-  cBtn.style.color=isEv?'var(--tx)':'#fff';
-  eBtn.style.background=isEv?'var(--blue)':'var(--bg)';
-  eBtn.style.color=isEv?'#fff':'var(--tx)';
-  evWrap.style.display=isEv?'block':'none';
-  mainApp.style.display=isEv?'none':'';
-  if(isEv)renderEventMode();
+  if(cBtn){cBtn.style.background=isEv?'var(--bg)':'var(--blue)';cBtn.style.color=isEv?'var(--tx)':'#fff';}
+  if(eBtn){eBtn.style.background=isEv?'var(--blue)':'var(--bg)';eBtn.style.color=isEv?'#fff':'var(--tx)';}
+  if(evWrap)evWrap.style.display=isEv?'block':'none';
+  if(mainApp)mainApp.style.display=isEv?'none':'';
+  if(isEv&&typeof renderEventMode==='function')renderEventMode();
 }
 
 function render(){
@@ -1921,7 +1918,19 @@ async function boot(){
     ensure();render();toast('Loaded from local cache');
   }
 }
+
+(function initModeBarImmediate(){
+  var mc=document.getElementById('modeCafeBtn'),me=document.getElementById('modeEventBtn'),qg=document.getElementById('quickGuideBtn');
+  if(mc)mc.onclick=function(){dashMode='cafe';if(typeof applyDashMode==='function')applyDashMode();};
+  if(me)me.onclick=function(){dashMode='event';if(typeof applyDashMode==='function')applyDashMode();};
+  if(qg)qg.onclick=function(){
+    if(typeof openSh==='function'){
+      openSh('<h2>Easy Guide</h2><p class="hint"><b>Cafe Mode:</b> Room slots, packages aur bookings chalayein.<br><b>Event Mode:</b> Monthly chart, date-wise events, budget, costing, advance/due aur shareable client link.<br><b>Approve Request:</b> Approve karte hi 4-digit OTP aur tracking link WhatsApp ke liye taiyar hota hai.</p>');
+    }
+  };
+})();
 boot();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
