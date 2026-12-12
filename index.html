@@ -572,9 +572,7 @@ body.search-focus-mode .site-foot{
     </div>
     <div style="display:grid;gap:9px">
       <div><label class="lbl" for="idx_tr_phone">Mobile Number *</label><input id="idx_tr_phone" type="tel" placeholder="10-digit mobile"></div>
-      <div><label class="lbl" for="idx_tr_date">Booking Date *</label><input id="idx_tr_date" type="date"></div>
       <div><label class="lbl" for="idx_tr_otp">4-Digit OTP *</label><input id="idx_tr_otp" type="tel" maxlength="6" placeholder="WhatsApp confirmation OTP"></div>
-      <div><label class="lbl" for="idx_tr_time">Slot Time (Optional)</label><input id="idx_tr_time" type="time"></div>
     </div>
     <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:12px" id="idxDoTrackBtn">Check Status, Bill &amp; Invite</button>
     <div id="idxTrackOut" style="margin-top:12px"></div>
@@ -1344,34 +1342,25 @@ body.search-focus-mode .site-foot{
 
 
   function openTrackModal(){
-    var dtEl=document.getElementById('idx_tr_date');
-    if(dtEl&&!dtEl.value)dtEl.value=selDate||minYmd;
     document.getElementById('idxTrackOut').innerHTML='';
     openModalById('trackBookingModal');
   }
 
   async function executeTrackQuery(){
     var phRaw=document.getElementById('idx_tr_phone').value.trim();
-    var dtVal=document.getElementById('idx_tr_date').value;
     var otpVal=document.getElementById('idx_tr_otp').value.replace(/\D/g,'').trim();
-    var tmRaw=document.getElementById('idx_tr_time').value;
-    var startFilter=null;
-    if(tmRaw&&tmRaw.indexOf(':')>0){
-      var parts=tmRaw.split(':');
-      startFilter=(parseInt(parts[0],10)||0)*60+(parseInt(parts[1],10)||0);
-    }
     var digits=phRaw.replace(/\D/g,'');
     if(digits.length>10)digits=digits.slice(-10);
     var out=document.getElementById('idxTrackOut');
-    if(digits.length<10||!dtVal||otpVal.length<4){
-      out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);color:#DC2626;font-size:13px">Kripya 10-digit mobile number, booking date aur 4-digit Tracking OTP daalein.</div>';
+    if(digits.length<10||otpVal.length<4){
+      out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);color:#DC2626;font-size:13px">Kripya 10-digit mobile number aur 4-digit Tracking OTP daalein.</div>';
       return;
     }
     out.innerHTML='<div style="padding:10px;border-radius:12px;background:var(--bg);font-size:13px">Verifying OTP &amp; checking status…</div>';
     var list=[];
     if(sb){
       try{
-        var r=await sb.rpc('public_track_booking_any',{p_phone:digits,p_date:dtVal,p_otp:otpVal,p_start_m:startFilter});
+        var r=await sb.rpc('public_track_booking_any',{p_phone:digits,p_otp:otpVal});
         if(!r.error&&r.data){
           if(Array.isArray(r.data.bookings)&&r.data.bookings.length)list=r.data.bookings;
           else if(r.data.found)list=[r.data];
@@ -1379,7 +1368,7 @@ body.search-focus-mode .site-foot{
       }catch(e){}
     }
     if(!list.length){
-      out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Mobile number, date ya OTP match nahi hua. Kripya WhatsApp confirmation me bheja gaya OTP check karein.</div>';
+      out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Mobile number ya OTP match nahi hua. Kripya WhatsApp confirmation me bheja gaya OTP check karein.</div>';
       return;
     }
     out.innerHTML=list.map(function(rec,idx){
@@ -1416,9 +1405,8 @@ body.search-focus-mode .site-foot{
     if(qp.get('track')==='1'||qp.get('otp')||qp.get('phone')){
       openTrackModal();
       if(qp.get('phone'))document.getElementById('idx_tr_phone').value=qp.get('phone');
-      if(qp.get('date'))document.getElementById('idx_tr_date').value=qp.get('date');
       if(qp.get('otp'))document.getElementById('idx_tr_otp').value=qp.get('otp');
-      if(qp.get('phone')&&qp.get('date')&&qp.get('otp'))setTimeout(executeTrackQuery,250);
+      if(qp.get('phone')&&qp.get('otp'))setTimeout(executeTrackQuery,250);
     }
   })();
 
