@@ -580,15 +580,14 @@ body.search-focus-mode .site-foot{
 </div>
 
 
-<div class="modal-bg" id="eventClientModal">
-  <div class="modal-box" style="max-width:480px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div><b style="font-size:17px">Event Decor Details</b><div id="evCafeLbl" style="font-size:12px;color:var(--mut)">Koi bhi field compulsory nahi hai</div></div>
-      <button type="button" class="btn-s" data-close="eventClientModal">Close</button>
-    </div>
-    <div style="display:grid;gap:8px">
-      <div><label class="lbl" for="ev_c_name">Client Name</label><input id="ev_c_name" type="text" placeholder="Naam (optional)"></div>
-      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Number (optional)"></div>
+<section id="eventClientPage" style="display:none;max-width:540px;margin:0 auto">
+  <div class="cust-hero" style="text-align:left">
+    <span class="opt-badge">Outside Event · Client Form</span>
+    <h1 style="margin-top:8px;font-size:22px">Event Decoration Details</h1>
+    <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Koi bhi field compulsory nahi hai — jo details dena chahein bharein.</p>
+    <div style="display:grid;gap:9px">
+      <div><label class="lbl" for="ev_c_name">Client / Bhai Name</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
+      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
       <div><label class="lbl" for="ev_c_addr">Event Address / Venue</label><input id="ev_c_addr" type="text" placeholder="Jahan decoration karna hai (optional)"></div>
       <div><label class="lbl" for="ev_c_date">Event Date</label><input id="ev_c_date" type="date"></div>
       <div><label class="lbl" for="ev_c_decor">Decoration Summary</label><input id="ev_c_decor" type="text" placeholder="Theme, stage, backdrop, lights…"></div>
@@ -598,10 +597,13 @@ body.search-focus-mode .site-foot{
         <div><label class="lbl" for="ev_c_paid">Advance / Paid (₹)</label><input id="ev_c_paid" type="number" placeholder="0"></div>
       </div>
     </div>
-    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:12px" id="evSendBtn">Send Event Details</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:12px;margin-top:14px" id="evSendBtn">Send Event Details</button>
     <div id="evSendOut" style="margin-top:10px"></div>
+    <div style="margin-top:12px;text-align:center">
+      <a href="index.html" style="font-size:12.5px;color:var(--mut);text-decoration:none">← Main Page</a>
+    </div>
   </div>
-</div>
+</section>
 
 <div class="modal-bg" id="adminLoginModal">
   <div class="modal-box" style="max-width:380px">
@@ -1502,9 +1504,13 @@ body.search-focus-mode .site-foot{
   (function(){
     var qp=new URLSearchParams(location.search);
     var evCid=qp.get('c')||'';
-    if(qp.get('event')==='1'&&evCid){
+    if(qp.get('event')==='1'){
+      Array.prototype.forEach.call(document.querySelectorAll('main > section, main > div.persp'),function(el){
+        if(el.id!=='eventClientPage')el.style.display='none';
+      });
+      var epPage=document.getElementById('eventClientPage');
+      if(epPage)epPage.style.display='block';
       document.getElementById('evSendOut').innerHTML='';
-      openModalById('eventClientModal');
     }
     var evBtn=document.getElementById('evSendBtn');
     if(evBtn)evBtn.onclick=async function(){
