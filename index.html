@@ -647,16 +647,26 @@ main{max-width:960px;margin:0 auto;padding:18px 18px 86px}
   function renderBanners(){
     var sec=document.getElementById('cbBannerSec'),st=document.getElementById('cbStage'),dt=document.getElementById('cbDots');
     if(!sec||!st||!dt)return;
-    var list=PROMO_LIST.filter(function(x){return x&&x.active!==false&&String(x.title||'').trim()});
+    var list=PROMO_LIST.filter(function(x){
+      return x&&x.active!==false&&(String(x.image_url||'').trim()||String(x.title||'').trim()||String(x.subtitle||'').trim());
+    });
     if(!list.length){sec.classList.remove('show');st.innerHTML='';dt.innerHTML='';clearInterval(bmsTimer);return}
     sec.classList.add('show');
     if(bmsIdx>=list.length)bmsIdx=0;
     st.innerHTML=list.map(function(b,i){
       var hasImg=!!(b.image_url&&String(b.image_url).trim());
       var href=String(b.cta_link||'').trim();
-      var ctaBtn=href?'<a class="cb-cta" href="'+esc(href)+'"'+(href.indexOf('http')===0?' target="_blank" rel="noopener"':'')+'>'+esc(b.cta_text||'Explore')+'</a>':'';
-      var copy='<div class="cb-txt"><span class="cb-tag">'+esc(b.badge||'Offer')+'</span><h2>'+esc(b.title)+'</h2>'+(b.subtitle?'<p>'+esc(b.subtitle)+'</p>':'')+'</div>'+ctaBtn;
-      if(hasImg)return '<div class="cb-slide with-img'+(i===bmsIdx?' active':'')+'"><img src="'+esc(b.image_url)+'" alt="'+esc(b.title)+'"><div class="cb-scrim">'+copy+'</div></div>';
+      var ctaTxt=String(b.cta_text||'').trim();
+      var ttlTxt=String(b.title||'').trim();
+      var subTxt=String(b.subtitle||'').trim();
+      var badTxt=String(b.badge||'').trim();
+      if(hasImg){
+        var imgTag='<img src="'+esc(b.image_url)+'" alt="'+esc(ttlTxt||'Banner')+'">';
+        var wrappedImg=href?'<a href="'+esc(href)+'"'+(href.indexOf('http')===0?' target="_blank" rel="noopener"':'')+' style="display:block">'+imgTag+'</a>':imgTag;
+        return '<div class="cb-slide with-img'+(i===bmsIdx?' active':'')+'">'+wrappedImg+'</div>';
+      }
+      var ctaBtn=(href&&ctaTxt)?'<a class="cb-cta" href="'+esc(href)+'"'+(href.indexOf('http')===0?' target="_blank" rel="noopener"':'')+'>'+esc(ctaTxt)+'</a>':'';
+      var copy='<div class="cb-txt">'+(badTxt?'<span class="cb-tag">'+esc(badTxt)+'</span>':'')+(ttlTxt&&ttlTxt!=='Banner'?'<h2>'+esc(ttlTxt)+'</h2>':'')+(subTxt?'<p>'+esc(subTxt)+'</p>':'')+'</div>'+ctaBtn;
       return '<div class="cb-slide'+(i===bmsIdx?' active':'')+'">'+copy+'</div>';
     }).join('');
     dt.innerHTML=list.length>1?list.map(function(_,i){
