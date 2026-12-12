@@ -1050,7 +1050,7 @@ body.search-focus-mode .biz-sec{
       '<div class="s-tags"><span class="s-tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="s-tg '+(!isDemo&&freeCnt>0?'ok':'wn')+'">'+(isDemo?'Sample Slot':freeCnt+' Slots Free')+'</span></div>'+
       '<div class="s-actions" style="grid-template-columns:auto 1fr 1.25fr">'+
       '<label class="cmp-chk" style="display:inline-flex;align-items:center;gap:4px;background:var(--sf2);padding:9px 10px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" class="deck-cmp-ck" data-id="'+esc(c.id)+'"'+(CMP_IDS.indexOf(String(c.id))>=0?' checked':'')+' style="width:auto;margin:0">Cmp</label>'+
-      '<button type="button" class="btn-det" data-detail="'+esc(c.id)+'">Details</button>'+
+      '<button type="button" class="btn-det" data-detail="'+esc(c.id)+'">More Details</button>'+
       '<a class="btn-bk" href="'+href+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
 
     renderScrollGrid();
@@ -1091,9 +1091,31 @@ body.search-focus-mode .biz-sec{
       var c=CAFES.find(function(x){return String(x.id)===det.dataset.detail});
       if(!c){var hit=DECK.find(function(x){return String(x.cafe.id)===det.dataset.detail});if(hit)c=hit.cafe}
       if(!c)return;
-      var pkgs=(c.packages||[]).map(function(p){return '<li><b>'+esc(p.name)+'</b> — ₹'+esc(p.price)+' ('+((+p.dur||120)/60)+'h)</li>'}).join('')||'<li>Room packages & add-ons available</li>';
-      document.getElementById('cmpTitle').textContent=c.cafe;
-      document.getElementById('cmpBody').innerHTML='<p style="color:var(--mut);margin:8px 0"><b>'+esc(c.area)+', '+esc(c.city)+'</b> · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p><p style="font-size:13.5px">'+(esc(c.addr)||'')+'</p><ul style="padding-left:18px;font-size:13.5px">'+pkgs+'</ul>'+(c.rules?'<p style="font-size:12.5px;color:var(--mut)"><b>Rules:</b> '+esc(c.rules)+'</p>':'');
+      var dt=selDate||minYmd;
+      var isDemo=String(c.id).indexOf('demo-')===0;
+      var bookHref=isDemo?'#book-demo':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(dt);
+      var pkgs=(c.packages||[]).map(function(p){
+        return '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px 12px;margin-bottom:8px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(p.name)+' ('+((+p.dur||120)/60)+'h)</b><b style="color:var(--ok)">₹'+esc(p.price)+'</b></div>'+
+          (p.desc?'<div style="font-size:12.5px;color:var(--mut);margin-top:4px;white-space:pre-line">'+esc(p.desc)+'</div>':'<div style="font-size:12px;color:var(--mut);margin-top:3px">Room slot package</div>')+
+        '</div>';
+      }).join('')||'<div style="font-size:13px;color:var(--mut);margin-bottom:8px">Custom room packages &amp; add-ons available during booking</div>';
+      var addList=(c.addons||[]).map(function(a){
+        return '<span style="font-size:12px;font-weight:600;background:var(--sf2);padding:5px 9px;border-radius:8px">'+esc(a.name)+' · ₹'+esc(a.price)+'</span>';
+      }).join('');
+      var roomsList=(c.rooms||[]).map(function(r){
+        return '<span style="font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--sep);padding:5px 9px;border-radius:8px">'+esc(r.name)+'</span>';
+      }).join('');
+      document.getElementById('cmpTitle').textContent=c.cafe+' — Full Details & Booking';
+      document.getElementById('cmpBody').innerHTML=
+        '<p style="color:var(--mut);margin:8px 0 4px"><b>'+esc(c.area)+', '+esc(c.city)+'</b> · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p>'+
+        (c.addr?'<p style="font-size:13px;margin:0 0 10px">'+esc(c.addr)+'</p>':'')+
+        (roomsList?'<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px">Rooms</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+roomsList+'</div></div>':'')+
+        '<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:6px">Packages &amp; Description</div>'+pkgs+'</div>'+
+        (addList?'<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px">Add-on Pricing</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+addList+'</div></div>':'')+
+        (c.rules?'<p style="font-size:12.5px;color:var(--mut);background:var(--bg);border:1px solid var(--sep);border-radius:10px;padding:9px 11px;margin:0 0 12px"><b>Rules &amp; Policy:</b> '+esc(c.rules)+'</p>':'')+
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'+
+        '<a class="btn-bk" style="padding:11px 18px;border-radius:11px" href="'+bookHref+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot →</a></div>';
       document.getElementById('cmpModal').classList.add('open');return;
     }
     var dm=e.target.closest('a[data-demo="1"]');
@@ -1148,7 +1170,7 @@ body.search-focus-mode .biz-sec{
         '<div class="s-tags"><span class="s-tg">'+((c.rooms||[]).length||1)+' Rooms</span><span class="s-tg '+(!isDemo&&freeCnt>0?'ok':'wn')+'">'+(isDemo?'Sample Slot':freeCnt+' Slots Free')+'</span></div>'+
         '<div class="s-actions" style="grid-template-columns:auto 1fr 1.25fr;margin-top:auto">'+
         '<label class="cmp-chk" style="display:inline-flex;align-items:center;gap:4px;background:var(--sf2);padding:9px 10px;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" class="deck-cmp-ck" data-id="'+esc(c.id)+'"'+(checked?' checked':'')+' style="width:auto;margin:0">Cmp</label>'+
-        '<button type="button" class="btn-det" data-detail="'+esc(c.id)+'">Details</button>'+
+        '<button type="button" class="btn-det" data-detail="'+esc(c.id)+'">More Details</button>'+
         '<a class="btn-bk" href="'+href+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot</a></div></div></article>';
     }).join('');
   }
@@ -1183,9 +1205,31 @@ body.search-focus-mode .biz-sec{
       var c=CAFES.find(function(x){return String(x.id)===det.dataset.detail});
       if(!c){var hit=DECK.find(function(x){return String(x.cafe.id)===det.dataset.detail});if(hit)c=hit.cafe}
       if(!c)return;
-      var pkgs=(c.packages||[]).map(function(p){return '<li><b>'+esc(p.name)+'</b> — ₹'+esc(p.price)+' ('+((+p.dur||120)/60)+'h)</li>'}).join('')||'<li>Room packages & add-ons available</li>';
-      document.getElementById('cmpTitle').textContent=c.cafe;
-      document.getElementById('cmpBody').innerHTML='<p style="color:var(--mut);margin:8px 0"><b>'+esc(c.area)+', '+esc(c.city)+'</b> · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p><p style="font-size:13.5px">'+(esc(c.addr)||'')+'</p><ul style="padding-left:18px;font-size:13.5px">'+pkgs+'</ul>'+(c.rules?'<p style="font-size:12.5px;color:var(--mut)"><b>Rules:</b> '+esc(c.rules)+'</p>':'');
+      var dt=selDate||minYmd;
+      var isDemo=String(c.id).indexOf('demo-')===0;
+      var bookHref=isDemo?'#book-demo':'book.html?c='+encodeURIComponent(c.id)+'&d='+encodeURIComponent(dt);
+      var pkgs=(c.packages||[]).map(function(p){
+        return '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px 12px;margin-bottom:8px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(p.name)+' ('+((+p.dur||120)/60)+'h)</b><b style="color:var(--ok)">₹'+esc(p.price)+'</b></div>'+
+          (p.desc?'<div style="font-size:12.5px;color:var(--mut);margin-top:4px;white-space:pre-line">'+esc(p.desc)+'</div>':'<div style="font-size:12px;color:var(--mut);margin-top:3px">Room slot package</div>')+
+        '</div>';
+      }).join('')||'<div style="font-size:13px;color:var(--mut);margin-bottom:8px">Custom room packages &amp; add-ons available during booking</div>';
+      var addList=(c.addons||[]).map(function(a){
+        return '<span style="font-size:12px;font-weight:600;background:var(--sf2);padding:5px 9px;border-radius:8px">'+esc(a.name)+' · ₹'+esc(a.price)+'</span>';
+      }).join('');
+      var roomsList=(c.rooms||[]).map(function(r){
+        return '<span style="font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--sep);padding:5px 9px;border-radius:8px">'+esc(r.name)+'</span>';
+      }).join('');
+      document.getElementById('cmpTitle').textContent=c.cafe+' — Full Details & Booking';
+      document.getElementById('cmpBody').innerHTML=
+        '<p style="color:var(--mut);margin:8px 0 4px"><b>'+esc(c.area)+', '+esc(c.city)+'</b> · '+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</p>'+
+        (c.addr?'<p style="font-size:13px;margin:0 0 10px">'+esc(c.addr)+'</p>':'')+
+        (roomsList?'<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px">Rooms</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+roomsList+'</div></div>':'')+
+        '<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:6px">Packages &amp; Description</div>'+pkgs+'</div>'+
+        (addList?'<div style="margin-bottom:10px"><div style="font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px">Add-on Pricing</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+addList+'</div></div>':'')+
+        (c.rules?'<p style="font-size:12.5px;color:var(--mut);background:var(--bg);border:1px solid var(--sep);border-radius:10px;padding:9px 11px;margin:0 0 12px"><b>Rules &amp; Policy:</b> '+esc(c.rules)+'</p>':'')+
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">'+
+        '<a class="btn-bk" style="padding:11px 18px;border-radius:11px" href="'+bookHref+'"'+(isDemo?' data-demo="1"':'')+'>Book Slot →</a></div>';
       document.getElementById('cmpModal').classList.add('open');return;
     }
     var dm=e.target.closest('a[data-demo="1"]');
@@ -1237,6 +1281,7 @@ body.search-focus-mode .biz-sec{
     }
     renderCompareTable(picks,true);
   };
+  document.getElementById('cmpBody').addEventListener('click',function(e){var dm=e.target.closest('a[data-demo="1"]');if(dm){e.preventDefault();document.getElementById('cmpModal').classList.remove('open');openModalById('registerCafeModal')}});
   document.getElementById('closeCmpBtn').onclick=function(){document.getElementById('cmpModal').classList.remove('open')};
   document.getElementById('cmpModal').onclick=function(e){if(e.target.id==='cmpModal')this.classList.remove('open')};
   document.getElementById('qInput').onkeydown=function(e){if(e.key==='Enter')openSwipeDeck()};
