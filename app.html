@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
+  --purple:#7C3AED;
   --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--sep:rgba(60,60,67,.14);
   --tx:#000000;--mut:#6E6E73;--blue:#007AFF;--green:#34C759;--orange:#FF9500;--red:#FF3B30;--indigo:#5856D6;
   --glass:rgba(255,255,255,.78);--sh:0 2px 12px rgba(0,0,0,.04);
@@ -258,7 +259,8 @@ nav button.on{color:var(--blue)}
 #evBottomDock button.on{background:var(--brandSoft);color:var(--brand)}
 #evBottomDock button.evfab{
   width:44px;height:44px;min-width:44px;border-radius:13px;padding:0;
-  background:var(--purple);color:#fff;font-size:22px;font-weight:700;justify-content:center;
+  background:linear-gradient(135deg,#7C3AED,#2563EB)!important;color:#fff!important;font-size:28px;line-height:1;font-weight:700;justify-content:center;
+  box-shadow:0 4px 12px rgba(37,99,235,.4);
 }
 
 </style>
@@ -1159,6 +1161,60 @@ function openEventBillModal(evId, initialMode){
   document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'bill');};
   document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();window.print();};
 }
+function openEvNewForm(){
+  var _d=(typeof date==='string'&&date)?date:new Date().toISOString().slice(0,10);
+  var html=
+      '<div class="card">'+
+        '<h2>New Event Entry (Optional Fields)</h2>'+
+        '<div class="g2">'+
+          '<div><label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional"></div>'+
+          '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
+          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':_d)+'"></div>'+
+        '</div>'+
+        '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
+        '<label>Balloon Decoration</label><input id="ev_bal" placeholder="Arch, garland, helium, colors…">'+
+        '<div class="g2">'+
+          '<div><label>Budget / Quote (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
+          '<div><label>Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
+          '<div><label>Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Cost Breakup Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights…"></div>'+
+          '<div><label>Revision Note</label><input id="ev_rev" placeholder="v1 / call note…"></div>'+
+        '</div>'+
+        '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
+      '</div>';
+  openSh(html);
+  var saveEvBtn=document.getElementById('evSaveBtn');
+  if(saveEvBtn)saveEvBtn.onclick=function(){
+    var item={
+      id:uid(),
+      clientName:(document.getElementById('ev_n')&&document.getElementById('ev_n').value||'').trim()||'Event Client',
+      clientPhone:(document.getElementById('ev_p')&&document.getElementById('ev_p').value||'').trim(),
+      clientAddr:(document.getElementById('ev_a')&&document.getElementById('ev_a').value||'').trim(),
+      eventDate:(document.getElementById('ev_d')&&document.getElementById('ev_d').value||'').trim(),
+      decorSummary:(document.getElementById('ev_dec')&&document.getElementById('ev_dec').value||'').trim(),
+      balloonNote:(document.getElementById('ev_bal')&&document.getElementById('ev_bal').value||'').trim(),
+      budget:+(document.getElementById('ev_bud')&&document.getElementById('ev_bud').value||0)||0,
+      costing:+(document.getElementById('ev_cst')&&document.getElementById('ev_cst').value||0)||0,
+      paid:+(document.getElementById('ev_pd')&&document.getElementById('ev_pd').value||0)||0,
+      billNote:(document.getElementById('ev_nt')&&document.getElementById('ev_nt').value||'').trim(),
+      costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
+      revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
+      items:[],
+      billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
+    };
+    S.events.unshift(item);save();closeSh();renderEventMode();toast('Event saved');
+  };
+  var f=document.getElementById('ev_n');if(f)setTimeout(function(){f.focus()},250);
+}
+
 function renderEventMode(){
   var wrap=document.getElementById('eventModeWrap');
   if(!wrap)return;
@@ -1249,32 +1305,6 @@ function renderEventMode(){
         '</div>'+
         '<div style="margin-top:10px;background:var(--bg);border-radius:14px;padding:12px">'+dayBarsHtml+'</div>'+
       '</div>'+
-      '<div class="card">'+
-        '<h2>New Event Entry (Optional Fields)</h2>'+
-        '<div class="g2">'+
-          '<div><label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional"></div>'+
-          '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
-          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':date)+'"></div>'+
-        '</div>'+
-        '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
-        '<label>Balloon Decoration</label><input id="ev_bal" placeholder="Arch, garland, helium, colors…">'+
-        '<div class="g2">'+
-          '<div><label>Budget / Quote (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
-          '<div><label>Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
-          '<div><label>Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Cost Breakup Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights…"></div>'+
-          '<div><label>Revision Note</label><input id="ev_rev" placeholder="v1 / call note…"></div>'+
-        '</div>'+
-        '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
-      '</div>'+
       '<div class="card"><h2>Date-Wise Events ('+mEvs.length+')</h2>'+listHtml+'</div>';
   }else if(evSubTab==='budget'){
     bodyHtml=
@@ -1330,7 +1360,6 @@ function renderEventMode(){
         '</div>'+
       '</div>'+
     '</div>'+
-    subTabBar+
     bodyHtml;
 
   var mp=document.getElementById('evMonthPick');
@@ -1350,27 +1379,6 @@ function renderEventMode(){
       footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!'
     };
     save();renderEventMode();toast('Event business profile saved');
-  };
-  var saveEvBtn=document.getElementById('evSaveBtn');
-  if(saveEvBtn)saveEvBtn.onclick=function(){
-    var item={
-      id:uid(),
-      clientName:(document.getElementById('ev_n')&&document.getElementById('ev_n').value||'').trim()||'Event Client',
-      clientPhone:(document.getElementById('ev_p')&&document.getElementById('ev_p').value||'').trim(),
-      clientAddr:(document.getElementById('ev_a')&&document.getElementById('ev_a').value||'').trim(),
-      eventDate:(document.getElementById('ev_d')&&document.getElementById('ev_d').value||'').trim(),
-      decorSummary:(document.getElementById('ev_dec')&&document.getElementById('ev_dec').value||'').trim(),
-      balloonNote:(document.getElementById('ev_bal')&&document.getElementById('ev_bal').value||'').trim(),
-      budget:+(document.getElementById('ev_bud')&&document.getElementById('ev_bud').value||0)||0,
-      costing:+(document.getElementById('ev_cst')&&document.getElementById('ev_cst').value||0)||0,
-      paid:+(document.getElementById('ev_pd')&&document.getElementById('ev_pd').value||0)||0,
-      billNote:(document.getElementById('ev_nt')&&document.getElementById('ev_nt').value||'').trim(),
-      costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
-      revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
-      items:[],
-      billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
-    };
-    S.events.unshift(item);save();renderEventMode();toast('Event saved');
   };
   wrap.onclick=async function(e){
     var et=e.target.closest('[data-evtab]');
@@ -2304,11 +2312,7 @@ async function boot(){
     if(!db)return;
     var act=db.dataset.evdock;
     if(act==='new'){
-      evSubTab='orders';
-      if(typeof renderEventMode==='function')renderEventMode();
-      syncEvDock();
-      var inp=document.getElementById('ev_n');
-      if(inp){inp.scrollIntoView({behavior:'smooth',block:'center'});inp.focus();}
+      if(typeof openEvNewForm==='function')openEvNewForm();
       return;
     }
     evSubTab=act;
