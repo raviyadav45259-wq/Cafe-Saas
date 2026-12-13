@@ -1589,9 +1589,9 @@ body.search-focus-mode .site-foot{
           payLogHtml+
         '</div>'+
         '<div style="background:var(--sf2);border:1px solid var(--cb);border-radius:16px;padding:14px;margin-top:10px;text-align:center">'+
-          '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--cb);text-transform:uppercase">Designer Invitation Card Ready</div>'+
-          '<div style="font-size:16px;font-weight:800;margin:4px 0">'+esc(rec.occasion||'Celebration')+' · '+esc(cInfo.name||'')+'</div>'+
-          '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' · '+esc(tmStr)+' · '+esc(rmDisp)+'</div>'+
+          '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--cb);text-transform:uppercase">Compact Designer Invitation Card</div>'+
+          '<div style="font-size:16px;font-weight:800;margin:4px 0">'+esc(rec.occasion||'Celebration')+' &middot; '+esc(cInfo.name||'')+'</div>'+
+          '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' &middot; '+esc(tmStr)+' &middot; '+esc(rmDisp)+'</div>'+
           '<div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
             '<a class="btn-cb" style="padding:8px 12px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">WhatsApp Invite</a>'+
             '<a class="btn-s" style="padding:8px 12px;border-radius:10px" href="'+esc(mapHref)+'" target="_blank" rel="noopener">Open Maps</a>'+
@@ -1599,25 +1599,24 @@ body.search-focus-mode .site-foot{
           '</div>'+
           '<div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--sep);text-align:left">'+
             '<div style="font-size:12px;font-weight:800;margin-bottom:4px">Guest Names ke Alag-Alag Invitation Cards Banayein</div>'+
-            '<div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">Har guest ka naam comma (,) ya nayi line me likhein — har naam ka alag invitation card image ban jayega:</div>'+
+            '<div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">Har guest ka naam comma (,) ya nayi line me likhein &mdash; har naam ka alag compact card image ban jayega:</div>'+
             '<textarea id="invGuestNames_'+idx+'" rows="2" placeholder="e.g. Rahul Sharma, Priya Verma, Aman Gupta" style="width:100%;padding:9px 11px;border-radius:11px;border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:13px;resize:vertical"></textarea>'+
             '<button type="button" class="btn-s" id="genGuestCardsBtn_'+idx+'" style="margin-top:8px;width:100%;background:var(--cb);color:#fff;font-weight:700;padding:9px 12px">Generate Guest Cards</button>'+
             '<div id="guestCardsGrid_'+idx+'" style="display:grid;gap:10px;margin-top:10px"></div>'+
           '</div>'+
-          '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--sep);text-align:left">'+
-            '<div style="font-size:11.5px;font-weight:700;margin-bottom:5px">Quick Feedback / Rating</div>'+
-            '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
-              '<select id="fb_rate_'+idx+'" style="width:auto;padding:6px 8px;font-size:12px"><option value="5">★ 5</option><option value="4">★ 4</option><option value="3">★ 3</option><option value="2">★ 2</option><option value="1">★ 1</option></select>'+
-              '<input id="fb_txt_'+idx+'" type="text" placeholder="Feedback note (optional)" style="flex:1;min-width:140px;padding:6px 9px;font-size:12px">'+
-              '<button type="button" class="btn-s" data-fbsub="'+idx+'" style="padding:6px 10px;font-size:12px">Send</button>'+
-            '</div>'+
-            '<div id="fb_msg_'+idx+'" style="font-size:11.5px;margin-top:4px"></div>'+
-          '</div>'+
-        '</div>'+
+        '</div>'
       '</div>';
     }).join('');
 
-  function drawRichInviteCanvas(item, guestName, cb){
+  function resolveCafeLogoSrc(cObj){
+    if(cObj&&cObj.logo&&String(cObj.logo).trim())return String(cObj.logo).trim();
+    if(window.D&&window.D.logo&&String(window.D.logo).trim())return String(window.D.logo).trim();
+    var hImg=document.querySelector('#hdBrand img, header img, .brand img');
+    if(hImg&&hImg.src&&!hImg.src.startsWith('data:image/svg+xml'))return hImg.src;
+    return '';
+  }
+
+  function drawCompactInviteCanvas(item, guestName, cb){
     var cObj=item.cafe||{};
     var vName=String(cObj.name||'Party Palace');
     var occName=String(item.occasion||'Celebration');
@@ -1626,105 +1625,126 @@ body.search-focus-mode .site-foot{
     var rmRaw=String(item.room||'');
     var rmClean=/^[a-z0-9]{8,}$/i.test(rmRaw.trim())?'Party Room':(rmRaw.trim()||'Party Room');
     var locStr=[cObj.area,cObj.city].filter(Boolean).join(', ');
-    var cv=document.createElement('canvas');
-    cv.width=840;cv.height=1080;
-    var g=cv.getContext('2d');
-    var bgGrad=g.createLinearGradient(0,0,840,1080);
-    bgGrad.addColorStop(0,'#0F172A');
-    bgGrad.addColorStop(0.55,'#1E1B4B');
-    bgGrad.addColorStop(1,'#111827');
-    g.fillStyle=bgGrad;
-    g.fillRect(0,0,840,1080);
-    var glow=g.createRadialGradient(420,260,30,420,260,360);
-    glow.addColorStop(0,'rgba(251,191,36,0.20)');
-    glow.addColorStop(1,'rgba(251,191,36,0)');
-    g.fillStyle=glow;
-    g.fillRect(0,0,840,1080);
-    g.strokeStyle='rgba(251,191,36,0.75)';
-    g.lineWidth=4;
-    g.strokeRect(34,34,772,1012);
-    g.strokeStyle='rgba(165,180,252,0.28)';
-    g.lineWidth=1.5;
-    g.strokeRect(48,48,744,984);
-    function finishDraw(imgEl){
-      var cx=420, cy=145, rad=52;
-      g.save();
-      g.beginPath();
-      g.arc(cx,cy,rad,0,Math.PI*2);
-      g.fillStyle='#FBBF24';
-      g.fill();
-      g.clip();
-      if(imgEl&&imgEl.width&&imgEl.height){
-        g.drawImage(imgEl,cx-rad,cy-rad,rad*2,rad*2);
-      }else{
-        g.fillStyle='#0F172A';
-        g.font='900 34px -apple-system,BlinkMacSystemFont,sans-serif';
-        g.textAlign='center';
-        g.textBaseline='middle';
-        g.fillText((vName.charAt(0)||'P').toUpperCase(),cx,cy+2);
-      }
-      g.restore();
-      g.beginPath();
-      g.arc(cx,cy,rad+3,0,Math.PI*2);
-      g.strokeStyle='#FDE68A';
-      g.lineWidth=2.5;
-      g.stroke();
+    var hasGuest=!!(guestName&&String(guestName).trim());
+    var gClean=hasGuest?String(guestName).trim().slice(0,26):'';
+    var logoSrc=resolveCafeLogoSrc(cObj);
+
+    var W=760;
+
+    function renderBody(logoImg){
+      var hasImg=!!(logoImg&&logoImg.width&&logoImg.height);
+      var logoH=hasImg?82:0;
+      var boxH=locStr?96:68;
+      var totalH=34+(hasImg?(logoH+14):0)+24+(hasGuest?42:0)+46+28+38+16+boxH+18+34;
+
+      var cv=document.createElement('canvas');
+      cv.width=W;cv.height=totalH;
+      var g=cv.getContext('2d');
+
+      var bg=g.createLinearGradient(0,0,W,totalH);
+      bg.addColorStop(0,'#13112B');
+      bg.addColorStop(0.5,'#231942');
+      bg.addColorStop(1,'#141229');
+      g.fillStyle=bg;
+      g.fillRect(0,0,W,totalH);
+
+      g.strokeStyle='rgba(251,191,36,0.75)';
+      g.lineWidth=3;
+      g.strokeRect(18,18,W-36,totalH-36);
+
+      var y=34;
       g.textAlign='center';
-      g.textBaseline='alphabetic';
-      g.fillStyle='#FBBF24';
-      g.font='800 18px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText('SPECIAL INVITATION',420,236);
-      var yCur=294;
-      if(guestName&&String(guestName).trim()){
-        g.fillStyle='#FFFFFF';
-        g.font='800 40px -apple-system,BlinkMacSystemFont,sans-serif';
-        g.fillText('Dear '+String(guestName).trim().slice(0,26)+',',420,yCur);
-        yCur+=52;
+      g.textBaseline='top';
+
+      if(hasImg){
+        var ratio=Math.min(180/logoImg.width, logoH/logoImg.height);
+        var dw=Math.max(40,Math.round(logoImg.width*ratio));
+        var dh=Math.max(36,Math.round(logoImg.height*ratio));
+        var lx=Math.round((W-dw)/2);
+        g.save();
+        g.beginPath();
+        g.roundRect(lx,y,dw,dh,12);
+        g.clip();
+        g.drawImage(logoImg,lx,y,dw,dh);
+        g.restore();
+        g.strokeStyle='rgba(251,191,36,0.65)';
+        g.lineWidth=2;
+        g.beginPath();
+        g.roundRect(lx,y,dw,dh,12);
+        g.stroke();
+        y+=dh+14;
       }
+
+      g.fillStyle='#FBBF24';
+      g.font='800 15px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('YOU ARE INVITED',W/2,y);
+      y+=24;
+
+      if(hasGuest){
+        g.fillStyle='#FFFFFF';
+        g.font='800 32px -apple-system,BlinkMacSystemFont,sans-serif';
+        g.fillText('Dear '+gClean+',',W/2,y);
+        y+=42;
+      }
+
       g.fillStyle='#FDE68A';
-      g.font='800 46px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText(occName.slice(0,26),420,yCur);
-      yCur+=54;
-      g.fillStyle='#E0E7FF';
-      g.font='600 23px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText('You are warmly invited to celebrate at',420,yCur);
-      yCur+=54;
+      g.font='800 36px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText(occName.slice(0,26),W/2,y);
+      y+=46;
+
+      g.fillStyle='#E2E8F0';
+      g.font='600 19px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('Celebration at',W/2,y);
+      y+=28;
+
       g.fillStyle='#FFFFFF';
-      g.font='900 36px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText(vName.slice(0,30),420,yCur);
-      yCur+=54;
+      g.font='900 28px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText(vName.slice(0,32),W/2,y);
+      y+=38;
+
+      var bx=60, bw=W-120;
       g.fillStyle='rgba(255,255,255,0.08)';
-      g.fillRect(110,yCur-26,620,136);
+      g.fillRect(bx,y,bw,boxH);
       g.strokeStyle='rgba(251,191,36,0.45)';
       g.lineWidth=1.5;
-      g.strokeRect(110,yCur-26,620,136);
+      g.strokeRect(bx,y,bw,boxH);
+
+      var by=y+13;
       g.fillStyle='#FBBF24';
-      g.font='700 23px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText('Date: '+dtStr+'   |   Time: '+tmStr2,420,yCur+12);
+      g.font='700 19px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('Date: '+dtStr+'  |  Time: '+tmStr2,W/2,by);
+      by+=27;
+
       g.fillStyle='#F8FAFC';
-      g.font='700 22px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText('Room: '+rmClean,420,yCur+52);
+      g.font='700 18px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('Room: '+rmClean,W/2,by);
+      by+=27;
+
       if(locStr){
         g.fillStyle='#CBD5E1';
-        g.font='600 20px -apple-system,BlinkMacSystemFont,sans-serif';
-        g.fillText(locStr.slice(0,44),420,yCur+88);
+        g.font='600 17px -apple-system,BlinkMacSystemFont,sans-serif';
+        g.fillText(locStr.slice(0,44),W/2,by);
       }
-      g.fillStyle='#FBBF24';
-      g.font='700 22px -apple-system,BlinkMacSystemFont,sans-serif';
-      g.fillText('Your presence will make our celebration special!',420,956);
+
+      y+=boxH+18;
+      g.fillStyle='#FDE68A';
+      g.font='700 18px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('Warmest wishes — see you there!',W/2,y);
+
       cb(cv.toDataURL('image/png'));
     }
-    var logoSrc=String(cObj.logo||(window.D&&window.D.logo)||'').trim();
+
     if(logoSrc){
       var im=new Image();
       if(logoSrc.indexOf('data:')!==0)im.crossOrigin='anonymous';
-      im.onload=function(){finishDraw(im);};
-      im.onerror=function(){finishDraw(null);};
+      im.onload=function(){renderBody(im);};
+      im.onerror=function(){renderBody(null);};
       im.src=logoSrc;
     }else{
-      finishDraw(null);
+      renderBody(null);
     }
   }
+
   function showInvitePreviewModal(urlPng, fname, titleLabel){
     var cmpTitleEl=document.getElementById('cmpTitle');
     var cmpBodyEl=document.getElementById('cmpBody');
@@ -1732,8 +1752,8 @@ body.search-focus-mode .site-foot{
     if(!cmpTitleEl||!cmpBodyEl||!cmpModalEl)return;
     cmpTitleEl.textContent=titleLabel||'Invitation Card Preview';
     cmpBodyEl.innerHTML=
-      '<p style="font-size:12.5px;color:var(--mut);margin:8px 0 10px">Card image neeche dikh rahi hai — aap ise save ya share kar sakte hain (iPhone me image par long-press karke Save to Photos bhi kar sakte hain):</p>'+
-      '<img src="'+urlPng+'" alt="Invitation Card" style="width:100%;max-height:440px;object-fit:contain;border-radius:14px;border:1px solid var(--sep);background:#0F172A">'+
+      '<p style="font-size:12.5px;color:var(--mut);margin:8px 0 10px">Compact invitation card taiyar hai (iPhone me image par long-press karke Save to Photos bhi kar sakte hain):</p>'+
+      '<img src="'+urlPng+'" alt="Invitation Card" style="width:100%;max-height:460px;object-fit:contain;border-radius:14px;border:1px solid var(--sep);background:#13112B">'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
         '<a class="btn-bk" style="flex:1;padding:10px 14px" href="'+urlPng+'" download="'+esc(fname)+'">Download PNG</a>'+
         '<button type="button" class="btn-s" id="invShareFileBtn" style="flex:1;padding:10px 14px;background:#16A34A;color:#fff">Share Image</button>'+
@@ -1756,6 +1776,7 @@ body.search-focus-mode .site-foot{
       var a=document.createElement('a');a.href=urlPng;a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},1000);
     };
   }
+
   out.querySelectorAll('[data-dl-inv]').forEach(function(dlBtn){
     dlBtn.onclick=function(){
       var i=+dlBtn.dataset.dlInv;
@@ -1763,11 +1784,12 @@ body.search-focus-mode .site-foot{
       if(!item)return;
       var occName=String(item.occasion||'Celebration');
       var fname='Invitation-'+occName.replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
-      drawRichInviteCanvas(item,'',function(urlPng){
+      drawCompactInviteCanvas(item,'',function(urlPng){
         showInvitePreviewModal(urlPng,fname,'Invitation Card Preview');
       });
     };
   });
+
   list.forEach(function(item,idx){
     var gBtn=document.getElementById('genGuestCardsBtn_'+idx);
     var gInp=document.getElementById('invGuestNames_'+idx);
@@ -1784,11 +1806,11 @@ body.search-focus-mode .site-foot{
       var cardsFrag=[];
       var completed=0;
       names.forEach(function(gNm,gIdx){
-        drawRichInviteCanvas(item,gNm,function(dataUrl){
+        drawCompactInviteCanvas(item,gNm,function(dataUrl){
           cardsFrag[gIdx]=
             '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px">'+
               '<div style="display:flex;align-items:center;gap:10px;min-width:0">'+
-                '<img src="'+dataUrl+'" alt="'+esc(gNm)+'" style="width:52px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--sep);flex:none">'+
+                '<img src="'+dataUrl+'" alt="'+esc(gNm)+'" style="width:52px;height:66px;object-fit:contain;border-radius:8px;border:1px solid var(--sep);background:#13112B;flex:none">'+
                 '<div style="min-width:0"><b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dear '+esc(gNm)+'</b><small style="color:var(--mut);font-size:11.5px">Personalized Invite Card</small></div>'+
               '</div>'+
               '<button type="button" class="btn-s" data-open-gcard="'+gIdx+'" style="padding:7px 11px;font-size:12px;background:var(--cb);color:#fff;flex:none">View / Save</button>'+
@@ -1801,7 +1823,7 @@ body.search-focus-mode .site-foot{
                 var k=+vBtn.dataset.openGcard;
                 var gNameFinal=names[k]||'Guest';
                 var fNameFinal='Invite-'+gNameFinal.replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
-                drawRichInviteCanvas(item,gNameFinal,function(uFinal){
+                drawCompactInviteCanvas(item,gNameFinal,function(uFinal){
                   showInvitePreviewModal(uFinal,fNameFinal,'Invite for '+gNameFinal);
                 });
               };
@@ -1811,7 +1833,6 @@ body.search-focus-mode .site-foot{
       });
     };
   });
-
   out.querySelectorAll('[data-fbsub]').forEach(function(fbBtn){
     fbBtn.onclick=async function(){
       var i=+fbBtn.dataset.fbsub;
