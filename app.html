@@ -1411,7 +1411,7 @@ function applyDashMode(){
   if(cBtn){cBtn.style.background=isEv?'var(--bg)':'var(--blue)';cBtn.style.color=isEv?'var(--tx)':'#fff';}
   if(eBtn){eBtn.style.background=isEv?'var(--purple)':'var(--bg)';eBtn.style.color=isEv?'#fff':'var(--tx)';}
   if(evWrap)evWrap.style.display=isEv?'block':'none';
-  if(mainApp)mainApp.style.display=isEv?'none':'';
+  if(mainApp){mainApp.style.display=isEv?'none':'block';}
   if(navEl)navEl.style.display=isEv?'none':'';
   if(trEl)trEl.style.display=isEv?'none':'';
   if(bcEl)bcEl.style.display=isEv?'none':'';
@@ -2233,7 +2233,10 @@ async function boot(){
 
     var dRes=await withTimeout(sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle(), 6000, {data:null});
     var d=dRes&&dRes.data?dRes.data:null;
-    if(d&&d.data&&typeof d.data==='object'){S=d.data}
+    if(d&&d.data){
+      if(typeof d.data==='string'){try{S=JSON.parse(d.data);}catch(pe){}}
+      else if(typeof d.data==='object'){S=d.data;}
+    }
     else if(!S||!Array.isArray(S.rooms)){S=emptyState((c&&c.name)||'My Cafe');save()}
     ensure();render();
     loadRequests(false);
