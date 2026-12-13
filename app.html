@@ -147,6 +147,10 @@ nav#nav button.fab{width:44px;height:44px;min-width:44px;border-radius:11px;padd
   <span id="netStatusTxt">Offline mode — changes locally save ho rahe hain aur sync honge.</span>
   <button type="button" id="netRetryBtn" style="padding:4px 10px;border-radius:8px;font-size:11.5px;background:var(--sf)">Sync Now</button>
 </div>
+<div id="dbSyncBar" style="max-width:980px;margin:8px auto 0;padding:7px 14px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px">
+  <span id="dbSyncTxt" style="color:var(--muted)">⏳ Connecting to Supabase…</span>
+  <button type="button" id="dbSyncNowBtn" style="padding:4px 10px;border-radius:8px;font-size:11.5px;background:var(--surface-2)">Refresh DB</button>
+</div>
 <div id="trial"></div>
 <div id="bc"></div>
 <header>
@@ -186,6 +190,7 @@ nav#nav button.fab{width:44px;height:44px;min-width:44px;border-radius:11px;padd
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+
 var K='pr_v4_',S=null,sb=null,UID=null,svT=null,tab='today',accTab='sum',setSub=null,editId=null,curLead=null,staffMode=false;
 var lper='m',lf='all',UNDO=null,utm=null,REQS=[],reqT=null;
 var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -242,19 +247,35 @@ function ensure(){
   if(!S.cat)S.cat=def.cat;if(!Array.isArray(S.cat.items))S.cat.items=[];
 }
 var dashMode='cafe',evMonth=(new Date().toISOString().slice(0,7)),evPayFilter='all';
+function setDbStatus(msg, tone){
+  var el=document.getElementById('dbSyncTxt');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.color=tone==='ok'?'var(--emerald)':tone==='err'?'var(--rose)':tone==='warn'?'var(--amber)':'var(--muted)';
+}
 function save(){
-  if(typeof TEL!=='undefined'){
-    TEL.lastSeenAt=Date.now();
-    TEL.lastActionAt=Date.now();
-    S.telemetry=Object.assign({},TEL,{counts:Object.assign({},TEL.counts)});
-    try{localStorage.setItem(TEL_KEY+(UID||'local'),JSON.stringify(TEL))}catch(e){}
-  }
-  try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
   clearTimeout(svT);
-  svT=setTimeout(function(){
+  svT=setTimeout(async function(){
     if(!sb||!UID)return;
-    sb.from('cafe_data').upsert({cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()}).then(function(r){if(r.error)toast('Sync error: '+r.error.message)});
-  },700);
+    setDbStatus('⏳ Saving to Supabase…','');
+    var payload=Object.assign({},S,{openM:whOpen(),closeM:whClose()});
+    try{
+      var rpcRes=await sb.rpc('owner_save_workspace',{p_data:payload});
+      if(!rpcRes.error&&rpcRes.data&&rpcRes.data.ok){
+        setDbStatus('✓ Live Supabase Synced · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');
+        return;
+      }
+      var upRes=await sb.from('cafe_data').upsert({cafe_id:UID,data:payload,updated_at:new Date().toISOString()});
+      if(upRes.error){
+        setDbStatus('⚠ DB Save Error: '+upRes.error.message,'err');
+        toast('Sync error: '+upRes.error.message);
+      }else{
+        setDbStatus('✓ Live Supabase Synced · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');
+      }
+    }catch(e){
+      setDbStatus('⚠ Network error while saving','err');
+    }
+  },250);
 }
 function snapUndo(){UNDO=JSON.stringify(S);var u=document.getElementById('undo');u.className='s';clearTimeout(utm);utm=setTimeout(function(){u.className=''},6000)}
 document.getElementById('undoBtn').onclick=function(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').className='';toast('Restored')};
@@ -1261,7 +1282,12 @@ function render(){
   sbBtn.textContent=staffMode?'Staff':'Owner';
   sbBtn.className='hbtn'+(staffMode?' staff-on':'');
   document.querySelectorAll('#nav [data-t]').forEach(function(b){b.className=b.dataset.t===tab?'on':''});
-  document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='leads'?vLeads():tab==='acc'?vAcc():vSet();
+  try{
+    document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='leads'?vLeads():tab==='acc'?vAcc():vSet();
+  }catch(err){
+    try{S=emptyState((S&&S.cafe)||'My Cafe');ensure();document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='leads'?vLeads():tab==='acc'?vAcc():vSet();}
+    catch(e2){document.getElementById('app').innerHTML='<div class="card empty"><h2>Display Reset</h2><p>Data format reset needed.</p><button type="button" class="pri" data-a="resetData">Reset Workspace</button></div>';}
+  }
   if(document.getElementById('wizOv').className==='s')renderWiz();
 }
 
@@ -1780,31 +1806,30 @@ function withTimeout(prom, ms, fallbackVal){
     new Promise(function(resolve){setTimeout(function(){resolve(fallbackVal)}, ms)})
   ]);
 }
-async function boot(){
-  var wOv=document.getElementById('wizOv');
-  if(wOv)wOv.className='';
-  if(typeof CFG==='undefined'||typeof supabase==='undefined'){
-    document.getElementById('trial').innerHTML='<span>Local Preview Mode (Live Supabase connects on GitHub)</span>';
-    try{S=JSON.parse(localStorage.getItem(K+'local'))}catch(e){}
-    if(!S||!S.rooms)S=emptyState('My Cafe');
-    ensure();loadTel();render();return;
-  }
+async function syncWorkspaceFromSupabase(){
+  if(!sb||!UID){setDbStatus('⚠ Not logged in to Supabase','warn');return;}
+  setDbStatus('⏳ Loading live data from Supabase…','');
   try{
-    sb=supabase.createClient(CFG.url,CFG.key);
-    var sRes=await withTimeout(sb.auth.getSession(), 8000, {data:{session:null}});
-    var s=sRes&&sRes.data?sRes.data.session:null;
-    if(!s){location.href='index.html';return}
-    UID=s.user.id;
-    try{S=JSON.parse(localStorage.getItem(K+UID))}catch(e){}
+    var c=null, serverData=null, dbErrMsg='';
+    var rpcLoad=await sb.rpc('owner_load_workspace');
+    if(rpcLoad&&!rpcLoad.error&&rpcLoad.data&&rpcLoad.data.ok){
+      c=rpcLoad.data.cafe||null;
+      serverData=rpcLoad.data.data||null;
+      if(Array.isArray(rpcLoad.data.requests))REQS=rpcLoad.data.requests;
+    }else{
+      var cRes=await sb.from('cafes').select('*').eq('id',UID).maybeSingle();
+      if(cRes&&cRes.error)dbErrMsg=cRes.error.message;
+      c=cRes&&cRes.data?cRes.data:null;
 
-    var admChk=await withTimeout(sb.from('admins').select('user_id').eq('user_id',UID).maybeSingle(), 4000, {data:null});
-    if(admChk&&admChk.data&&admChk.data.user_id){
-      location.href='admin.html';
-      return;
+      var dRes=await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle();
+      if(dRes&&dRes.error)dbErrMsg=(dbErrMsg?dbErrMsg+' | ':'')+dRes.error.message;
+      var d=dRes&&dRes.data?dRes.data:null;
+      if(d&&d.data){
+        if(typeof d.data==='string'){try{serverData=JSON.parse(d.data)}catch(e){}}
+        else if(typeof d.data==='object'){serverData=d.data}
+      }
     }
 
-    var cRes=await withTimeout(sb.from('cafes').select('*').eq('id',UID).maybeSingle(), 6000, {data:null});
-    var c=cRes&&cRes.data?cRes.data:null;
     if(c){
       var expDt=new Date(c.paid_until||c.trial_ends);
       var left=Math.ceil((expDt-new Date())/864e5);
@@ -1814,37 +1839,95 @@ async function boot(){
       var ok=['trial','active'].indexOf(c.status)>=0&&left>0;
       if(!ok){
         document.getElementById('app').innerHTML='<div class="card empty"><h2>Plan Expired</h2><p>Aapka data surakshit hai. Renew karne ke liye WhatsApp karein.</p><a class="pri" style="display:block;text-decoration:none" href="https://wa.me/'+(CFG.wa||'')+'">Renew on WhatsApp</a></div>';
-        document.getElementById('nav').style.display='none';return;
+        document.getElementById('nav').style.display='none';
+        setDbStatus('Plan expired','warn');
+        return;
       }
-    }else{
-      var trEl2=document.getElementById('trial');
-      if(trEl2)trEl2.innerHTML='<span>Cafe Session Active</span><button data-a="logout">Logout</button>';
     }
 
-    var dRes=await withTimeout(sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle(), 6000, {data:null});
-    var d=dRes&&dRes.data?dRes.data:null;
-    if(d&&d.data&&typeof d.data==='object'){S=d.data}
-    else if(!S||!Array.isArray(S.rooms)){S=emptyState((c&&c.name)||'My Cafe');save()}
-    ensure();render();
+    if(dbErrMsg&&(!serverData||typeof serverData!=='object')){
+      setDbStatus('⚠ Supabase Error: '+dbErrMsg,'err');
+      document.getElementById('app').innerHTML='<div class="card empty"><h2>Supabase Data Load Error</h2><p>'+esc(dbErrMsg)+'</p><button type="button" class="pri" onclick="syncWorkspaceFromSupabase()">Retry Load</button></div>';
+      return;
+    }
+
+    if(serverData&&typeof serverData==='object'&&Object.keys(serverData).length>0){
+      S=serverData;
+      if(!S.cafe&&c&&c.name)S.cafe=c.name;
+      ensure();render();
+      if(dashMode==='event')renderEventMode();
+      setDbStatus('✓ Live Supabase Data ('+(S.bookings.length)+' bookings · '+(S.events.length)+' events)','ok');
+    }else{
+      S=emptyState((c&&c.name)||'My Cafe');
+      ensure();render();
+      if(dashMode==='event')renderEventMode();
+      setDbStatus('✓ Connected to Supabase (0 records yet)','ok');
+      save();
+    }
     loadRequests(false);
+  }catch(err){
+    setDbStatus('⚠ Load failed: '+(err&&err.message?err.message:'Network error'),'err');
+  }
+}
+
+async function boot(){
+  var wOv=document.getElementById('wizOv');
+  if(wOv)wOv.className='';
+  var syncBtn=document.getElementById('dbSyncNowBtn');
+  if(syncBtn)syncBtn.onclick=function(){syncWorkspaceFromSupabase();};
+
+  if(typeof CFG==='undefined'||typeof supabase==='undefined'){
+    setDbStatus('⚠ config.js ya Supabase SDK missing hai','err');
+    document.getElementById('app').innerHTML='<div class="card empty"><h2>Configuration Missing</h2><p>config.js aur Supabase connection check karein.</p></div>';
+    return;
+  }
+  try{
+    sb=supabase.createClient(CFG.url,CFG.key);
+    setDbStatus('⏳ Checking session…','');
+    var sRes=await sb.auth.getSession();
+    var s=sRes&&sRes.data?sRes.data.session:null;
+    if(!s){
+      location.href='index.html';
+      return;
+    }
+    UID=s.user.id;
+    var trElInit=document.getElementById('trial');
+    if(trElInit)trElInit.innerHTML='<span>'+esc(s.user.email||UID.slice(0,8))+'</span><button data-a="logout">Logout</button>';
+
+    var admChk=await sb.from('admins').select('user_id').eq('user_id',UID).maybeSingle();
+    if(admChk&&admChk.data&&admChk.data.user_id){
+      location.href='admin.html';
+      return;
+    }
+
+    await syncWorkspaceFromSupabase();
+
     try{
-      sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
-        var nr=payload.new;if(!nr||nr.status!=='pending')return;
-        if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
-        showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
-        if(tab==='today')render();
-      }).subscribe();
+      sb.channel('live_'+UID)
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
+          var nr=payload.new;if(!nr||nr.status!=='pending')return;
+          if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
+          showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
+          if(tab==='today')render();
+        })
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'cafe_data',filter:'cafe_id=eq.'+UID},function(payload){
+          var nd=payload.new&&payload.new.data;
+          if(nd&&typeof nd==='object'){
+            S=nd;ensure();render();
+            if(dashMode==='event')renderEventMode();
+            setDbStatus('✓ Realtime Updated · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'ok');
+          }
+        })
+        .subscribe();
     }catch(e){}
     clearInterval(reqT);reqT=setInterval(function(){loadRequests(true)},30000);
-    withTimeout(sb.rpc('get_broadcast'), 5000, {data:[]}).then(function(r){
+    sb.rpc('get_broadcast').then(function(r){
       var m=r&&r.data&&r.data[0],e=document.getElementById('bc');
       if(!e||!m||!m.msg||localStorage.getItem('bc_seen')===m.updated_at)return;
       e.innerHTML='<span>'+esc(m.msg)+'</span><button data-a="bcx" data-i="'+esc(m.updated_at)+'">OK</button>';
     }).catch(function(){});
   }catch(err){
-    try{S=JSON.parse(localStorage.getItem(K+(UID||'local')))}catch(e){}
-    if(!S||!Array.isArray(S.rooms))S=emptyState('My Cafe');
-    ensure();render();toast('Loaded from local cache');
+    setDbStatus('⚠ Boot error: '+(err&&err.message?err.message:'Unknown'),'err');
   }
 }
 
@@ -1865,11 +1948,11 @@ async function boot(){
     if(!nb)return;
     var off=(typeof navigator!=='undefined'&&navigator.onLine===false);
     nb.style.display=off?'flex':'none';
-    if(off&&nt)nt.textContent='Internet connection nahi hai — data local me safe hai.';
+    if(off&&nt)nt.textContent='Internet connection nahi hai — live Supabase sync ke liye online aayein.';
   }
-  window.addEventListener('online',function(){updNetBar();if(typeof save==='function')save();if(typeof toast==='function')toast('Online — syncing data');});
+  window.addEventListener('online',function(){updNetBar();syncWorkspaceFromSupabase();});
   window.addEventListener('offline',updNetBar);
-  if(rb)rb.onclick=function(){if(typeof save==='function')save();if(typeof loadRequests==='function')loadRequests(false);if(typeof toast==='function')toast('Sync triggered');};
+  if(rb)rb.onclick=function(){syncWorkspaceFromSupabase();};
   updNetBar();
 })();
 
