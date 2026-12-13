@@ -1515,6 +1515,9 @@ function renderEventMode(){
           '<div><label>Event Office / Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'" placeholder="Optional"></div>'+
           '<div><label>Bill Footer Line</label><input id="ep_foot" value="'+esc((S.evProfile&&S.evProfile.footer)||'Thank you!')+'"></div>'+
         '</div>'+
+        '<label style="margin-top:10px">Event Logo (Optional — alag event brand logo)</label>'+
+        '<input id="ep_logo" type="file" accept="image/*" style="padding:6px;font-size:12px">'+
+        ((S.evProfile&&S.evProfile.logo)?'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="'+S.evProfile.logo+'" style="width:48px;height:48px;border-radius:11px;object-fit:cover;border:1px solid var(--sep)"><button type="button" id="epRemoveLogoBtn" style="padding:6px 10px;font-size:12px;color:var(--red)">Remove Logo</button></div>':'')+
         '<button type="button" class="pri" id="epSaveBtn">Save Event Profile</button>'+
       '</div>'+
       '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+(fb.rating||5)+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
@@ -1540,15 +1543,43 @@ function renderEventMode(){
     if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
     toast('Client Event Link copied!');
   };
+  var epRemLogo=document.getElementById('epRemoveLogoBtn');
+  if(epRemLogo)epRemLogo.onclick=function(){
+    S.evProfile=Object.assign({},S.evProfile||{},{logo:''});
+    save();renderEventMode();toast('Event logo removed');
+  };
   var epSave=document.getElementById('epSaveBtn');
   if(epSave)epSave.onclick=function(){
-    S.evProfile={
-      name:(document.getElementById('ep_name').value||'').trim(),
-      phone:(document.getElementById('ep_phone').value||'').trim(),
-      addr:(document.getElementById('ep_addr').value||'').trim(),
-      footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!'
+    var curLogo=(S.evProfile&&S.evProfile.logo)||'';
+    var fInp=document.getElementById('ep_logo');
+    var finishEp=function(logoData){
+      S.evProfile={
+        name:(document.getElementById('ep_name').value||'').trim(),
+        phone:(document.getElementById('ep_phone').value||'').trim(),
+        addr:(document.getElementById('ep_addr').value||'').trim(),
+        footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!',
+        logo:logoData||''
+      };
+      save();renderEventMode();toast('Event profile & logo saved');
     };
-    save();renderEventMode();toast('Event business profile saved');
+    if(fInp&&fInp.files&&fInp.files[0]){
+      var rd=new FileReader(),im=new Image();
+      rd.onload=function(){
+        im.onload=function(){
+          var k=Math.min(1,260/Math.max(im.width,im.height));
+          var cv=document.createElement('canvas');
+          cv.width=Math.max(1,Math.round(im.width*k));
+          cv.height=Math.max(1,Math.round(im.height*k));
+          cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+          finishEp(cv.toDataURL('image/png'));
+        };
+        im.onerror=function(){finishEp(curLogo);};
+        im.src=rd.result;
+      };
+      rd.readAsDataURL(fInp.files[0]);
+    }else{
+      finishEp(curLogo);
+    }
   };
   wrap.onclick=async function(e){
     var xa=e.target.closest('[data-evaddexp]');

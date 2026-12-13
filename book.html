@@ -381,31 +381,63 @@ async function runCustomerTrack(){
       var rAny=await sb.rpc('public_track_booking_any',{p_phone:digits,p_otp:otpVal});
       if(!rAny.error&&rAny.data&&rAny.data.ok&&rAny.data.booking){
         var bObj=rAny.data.booking;
-        if(bObj.event_date&&bObj.event_date!==dtVal){
-          out.innerHTML='<div class="bill-box" style="color:#DC2626">Booking date OTP/mobile record se match nahi karti.</div>';
-          return;
+        if(!bObj.event_date||bObj.event_date===dtVal){
+          rec={
+            found:true,
+            booking_id:bObj.booking_id||bObj.ref_code||'',
+            status:bObj.status||'confirmed',
+            date:bObj.event_date||dtVal,
+            start:bObj.start_min||0,
+            dur:bObj.dur_min||120,
+            room:bObj.room||'',
+            occasion:bObj.occasion||'Celebration',
+            package_name:bObj.package_name||'',
+            total_amount:+(bObj.total_amount||0),
+            advance_paid:+(bObj.advance_paid||0),
+            balance_due:+(bObj.balance_due||0),
+            cafe_name:bObj.cafe_name||(D&&D.cafe)||'',
+            cafe_loc:bObj.cafe_loc||(D&&D.loc)||''
+          };
         }
-        rec={
-          found:true,
-          booking_id:bObj.booking_id||bObj.ref_code||'',
-          status:bObj.status||'confirmed',
-          date:bObj.event_date||dtVal,
-          start:bObj.start_min||0,
-          dur:bObj.dur_min||120,
-          room:bObj.room||'',
-          occasion:bObj.occasion||'Celebration',
-          package_name:bObj.package_name||'',
-          total_amount:+(bObj.total_amount||0),
-          advance_paid:+(bObj.advance_paid||0),
-          balance_due:+(bObj.balance_due||0),
-          cafe_name:bObj.cafe_name||D.name||'',
-          cafe_loc:bObj.cafe_loc||D.loc||''
-        };
-      }else if(!rAny.error&&rAny.data&&rAny.data.error){
-        out.innerHTML='<div class="bill-box" style="color:#DC2626">'+esc(rAny.data.error)+'</div>';
-        return;
       }
     }catch(e){}
+  }
+  if(!rec&&sb&&CID){
+    try{
+      var rCd=await sb.from('cafe_data').select('data').eq('cafe_id',CID).maybeSingle();
+      var cdData=rCd&&rCd.data&&rCd.data.data;
+      if(typeof cdData==='string'){try{cdData=JSON.parse(cdData);}catch(pe){}}
+      var bList=(cdData&&Array.isArray(cdData.bookings))?cdData.bookings:[];
+      var hitBk=bList.find(function(b){
+        if(!b)return false;
+        var bPh=String(b.phone||'').replace(/\D/g,'').slice(-10);
+        var mNote=String(b.note||'').match(/OTP[:\s#-]*(\d{4})/i);
+        var bOtp=String(b.otp||(mNote?mNote[1]:'')).trim();
+        return bPh===digits&&String(b.date||'')===dtVal&&bOtp===otpVal;
+      });
+      if(hitBk){
+        var paidAmt=+(hitBk.adv||0)+ +(hitBk.fin||0);
+        var totAmt=+(hitBk.total||0);
+        var rmObj=(Array.isArray(cdData.rooms)?cdData.rooms:[]).find(function(r){return r.id===hitBk.room});
+        var pkObj=(Array.isArray(cdData.packages)?cdData.packages:[]).find(function(p){return p.id===hitBk.pkg});
+        rec={
+          found:true,
+          booking_id:hitBk.id||'',
+          status:hitBk.status||'confirmed',
+          date:hitBk.date||dtVal,
+          start:hitBk.start||0,
+          dur:hitBk.dur||120,
+          room:rmObj?rmObj.name:(hitBk.room||''),
+          occasion:hitBk.occ||'Celebration',
+          package_name:pkObj?pkObj.name:'',
+          total_amount:totAmt,
+          advance_paid:paidAmt,
+          balance_due:Math.max(0,totAmt-paidAmt),
+          cafe_name:cdData.cafe||(D&&D.cafe)||'',
+          cafe_loc:cdData.loc||(D&&D.loc)||''
+        };
+      }
+    }catch(e2){}
   }
   if(!rec){
     out.innerHTML='<div class="bill-box" style="color:#DC2626">Mobile number, date ya 4-digit OTP galat hai — WhatsApp confirmation wala sahi OTP check karein.</div>';
@@ -414,16 +446,16 @@ async function runCustomerTrack(){
   var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
   var stLow=String(rec.status||'pending').toLowerCase();
   var stClass=(stLow==='confirmed'||stLow==='active'||stLow==='approved')?'st-confirmed':((stLow==='cancelled'||stLow==='rejected')?'st-cancelled':'st-pending');
-  var inviteMsg='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(rec.cafe_name||D.name||'')+'*\nDate: *'+esc(rec.date||dtVal)+'*';
-  if(rec.cafe_loc||D.loc)inviteMsg+='\nLocation: '+(rec.cafe_loc||D.loc);
-  var mapUrl=(rec.cafe_loc||D.loc||'');
+  var inviteMsg='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(rec.cafe_name||(D&&D.cafe)||'')+'*\nDate: *'+esc(rec.date||dtVal)+'*';
+  if(rec.cafe_loc||(D&&D.loc))inviteMsg+='\nLocation: '+(rec.cafe_loc||(D&&D.loc));
+  var mapUrl=(rec.cafe_loc||(D&&D.loc)||'');
   out.innerHTML=
     '<div class="bill-box">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+
         '<b>Booking #'+(rec.booking_id?esc(String(rec.booking_id).slice(0,8)):'CONFIRMED')+'</b>'+
         '<span class="st-pill '+stClass+'">'+esc(rec.status||'Confirmed')+'</span>'+
       '</div>'+
-      '<div class="bill-row"><span>Venue</span><b>'+esc(rec.cafe_name||D.name||'')+'</b></div>'+
+      '<div class="bill-row"><span>Venue</span><b>'+esc(rec.cafe_name||(D&&D.cafe)||'')+'</b></div>'+
       '<div class="bill-row"><span>Date</span><b>'+esc(rec.date||dtVal)+'</b></div>'+
       (rec.room?'<div class="bill-row"><span>Room</span><b>'+esc(rec.room)+'</b></div>':'')+
       (rec.occasion?'<div class="bill-row"><span>Occasion</span><b>'+esc(rec.occasion)+'</b></div>':'')+
@@ -434,7 +466,7 @@ async function runCustomerTrack(){
       '<div class="invite-card" style="margin-top:12px;text-align:center">'+
         '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2563EB">Customer Invitation Card</div>'+
         '<h3>'+esc(rec.occasion||'Celebration')+'</h3>'+
-        '<div class="invite-meta"><b>'+esc(rec.cafe_name||D.name||'')+'</b><br>Date: <b>'+esc(rec.date||dtVal)+'</b>'+(rec.room?' · Room: <b>'+esc(rec.room)+'</b>':'')+'</div>'+
+        '<div class="invite-meta"><b>'+esc(rec.cafe_name||(D&&D.cafe)||'')+'</b><br>Date: <b>'+esc(rec.date||dtVal)+'</b>'+(rec.room?' · Room: <b>'+esc(rec.room)+'</b>':'')+'</div>'+
       '</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
         '<a class="wa-btn" style="margin-top:0" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(inviteMsg)+'">Share Invite on WhatsApp</a>'+
