@@ -62,6 +62,32 @@ body.r #t{animation:pulse 1s ease-in-out infinite}
 #l{font-size:13px;color:var(--mut);margin-top:6px;font-weight:500}
 #m{font-size:17px;font-weight:600;margin-top:24px;min-height:26px}
 .foot{margin-top:14px;font-size:12px;color:var(--mut)}
+
+@keyframes fxDriftA{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(20px,-16px,0) scale(1.06)}}
+@keyframes fxDriftB{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18px,14px,0) scale(1.05)}}
+@keyframes fxCardRise{
+  0%{opacity:0;transform:translateY(18px) scale(.97)}
+  75%{opacity:1;transform:translateY(-2px) scale(1.005)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes fxPulseGlow{0%,100%{box-shadow:0 6px 18px rgba(79,70,229,.16)}50%{box-shadow:0 12px 28px rgba(79,70,229,.28)}}
+.fx-bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fx-orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.38}
+.fx-orb.o1{width:260px;height:260px;top:-60px;left:-50px;background:rgba(79,70,229,.22);animation:fxDriftA 9s ease-in-out infinite}
+.fx-orb.o2{width:290px;height:290px;bottom:-70px;right:-60px;background:rgba(13,148,136,.20);animation:fxDriftB 10s ease-in-out infinite}
+.card,.cafe,.bn-panel,.kpi{
+  position:relative;
+  animation:fxCardRise .38s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1),border-color .22s ease;
+}
+.card:hover,.cafe:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(15,23,42,.08)}
+.pri,.go,.btn.pri,.est-btn{animation:fxPulseGlow 3.6s ease-in-out infinite}
+.pri:hover,.go:hover,.btn.pri:hover,.est-btn:hover{transform:translateY(-1px) scale(1.01)}
+.pri:active,.go:active,.btn.pri:active,.est-btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  .fx-orb,.card,.cafe,.bn-panel,.kpi,.pri,.go,.btn.pri,.est-btn{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>

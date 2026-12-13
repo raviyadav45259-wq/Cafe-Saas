@@ -298,9 +298,150 @@ body.search-focus-mode .site-foot{
   display:none !important;
 }
 
+
+/* Animated 3-Portal Glassmorphic Launcher Overlay */
+@keyframes orbFloatA{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(28px,-24px,0) scale(1.08)}}
+@keyframes orbFloatB{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-26px,22px,0) scale(1.06)}}
+@keyframes cardSpringUp{
+  0%{opacity:0;transform:translateY(34px) scale(.92)}
+  70%{opacity:1;transform:translateY(-4px) scale(1.01)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes portalZoomOut{
+  0%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.05);pointer-events:none}
+}
+.portal-overlay{
+  position:fixed;inset:0;z-index:52;
+  background:radial-gradient(circle at 18% 15%,rgba(99,102,241,.22),transparent 42%),
+             radial-gradient(circle at 84% 82%,rgba(14,165,233,.20),transparent 45%),
+             var(--bg);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px;overflow-y:auto;
+}
+.portal-overlay.closing{animation:portalZoomOut .32s cubic-bezier(.22,1,.36,1) forwards}
+.portal-orb{position:fixed;border-radius:50%;filter:blur(54px);pointer-events:none;z-index:0}
+.portal-orb.a{width:280px;height:280px;top:-60px;left:-50px;background:rgba(79,70,229,.26);animation:orbFloatA 8s ease-in-out infinite}
+.portal-orb.b{width:310px;height:310px;bottom:-70px;right:-60px;background:rgba(13,148,136,.22);animation:orbFloatB 9s ease-in-out infinite}
+.portal-shell{
+  position:relative;z-index:2;width:100%;max-width:980px;margin:auto;
+  text-align:center;
+}
+.portal-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 14px;border-radius:99px;
+  background:var(--sf);border:1px solid var(--sep);box-shadow:var(--sh);
+  font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);
+  animation:cardSpringUp .45s cubic-bezier(.22,1,.36,1) both;
+}
+.portal-title{
+  margin:14px 0 6px;font-size:clamp(26px,4.5vw,40px);font-weight:900;
+  letter-spacing:-.035em;line-height:1.12;
+  animation:cardSpringUp .52s cubic-bezier(.22,1,.36,1) .05s both;
+}
+.portal-sub{
+  margin:0 auto 24px;max-width:500px;font-size:14px;color:var(--mut);
+  animation:cardSpringUp .56s cubic-bezier(.22,1,.36,1) .1s both;
+}
+.portal-grid{
+  display:grid;gap:14px;text-align:left;
+  grid-template-columns:1fr;
+}
+@media(min-width:760px){.portal-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+.p-card{
+  position:relative;overflow:hidden;
+  background:var(--sf);border:1px solid var(--sep);border-radius:24px;
+  padding:22px 20px;box-shadow:var(--sh2);
+  display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+  cursor:pointer;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s cubic-bezier(.22,1,.36,1),border-color .26s ease;
+}
+.p-card:nth-child(1){animation:cardSpringUp .58s cubic-bezier(.22,1,.36,1) .12s both}
+.p-card:nth-child(2){animation:cardSpringUp .58s cubic-bezier(.22,1,.36,1) .20s both}
+.p-card:nth-child(3){animation:cardSpringUp .58s cubic-bezier(.22,1,.36,1) .28s both}
+.p-card:hover{transform:translateY(-6px) scale(1.015);border-color:var(--brand);box-shadow:0 24px 52px rgba(79,70,229,.18)}
+.p-card:active{transform:scale(.97)}
+.p-card-glow{
+  position:absolute;right:-32px;top:-32px;width:130px;height:130px;border-radius:50%;
+  opacity:.16;pointer-events:none;transition:transform .35s ease,opacity .35s ease;
+}
+.p-card:hover .p-card-glow{transform:scale(1.25);opacity:.26}
+.p-ico{
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  margin-bottom:14px;box-shadow:0 10px 22px rgba(0,0,0,.10);
+}
+.p-kicker{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.p-card h2{margin:4px 0 6px;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.p-card p{margin:0;font-size:13px;color:var(--mut);line-height:1.45}
+.p-cta{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-radius:14px;font-size:13px;font-weight:800;
+  background:var(--bg);color:var(--tx);border:1px solid var(--sep);
+  transition:background .2s ease,color .2s ease;
+}
+.p-card:hover .p-cta{background:var(--brand);color:#fff;border-color:var(--brand)}
+.p-card.featured-portal{border:1.5px solid rgba(79,70,229,.35)}
+.p-card.featured-portal .p-cta{background:linear-gradient(135deg,#4F46E5,#0EA5E9);color:#fff;border:0}
+
 </style>
 </head>
 <body>
+
+<div class="portal-overlay" id="portalLaunchOverlay" role="dialog" aria-modal="true" aria-label="Choose Workspace">
+  <div class="portal-orb a"></div>
+  <div class="portal-orb b"></div>
+  <div class="portal-shell">
+    <div class="portal-pill">✦ Party Room &amp; Celebration Suite</div>
+    <h1 class="portal-title">Apna Space Chunein</h1>
+    <p class="portal-sub">Ek tap mein apne kaam ka portal kholein — sab kuch fast, clean aur seedha aapke role ke mutabik.</p>
+
+    <div class="portal-grid">
+      <!-- 1. Cafe Owners -->
+      <div class="p-card" id="portalCardCafe" tabindex="0" role="button">
+        <div class="p-card-glow" style="background:#4F46E5"></div>
+        <div>
+          <div class="p-ico" style="background:linear-gradient(135deg,#4F46E5,#6366F1);color:#fff">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <span class="p-kicker">01 · Partner Workspace</span>
+          <h2>Cafe Owners</h2>
+          <p>Party room bookings, live slot timeline, hisaab, WhatsApp OTP aur outside event studio chalayein.</p>
+        </div>
+        <div class="p-cta"><span>Open Cafe Diary</span><span>→</span></div>
+      </div>
+
+      <!-- 2. Customers Who Want to Find Good Cafes -->
+      <div class="p-card featured-portal" id="portalCardCustomer" tabindex="0" role="button">
+        <div class="p-card-glow" style="background:#0EA5E9"></div>
+        <div>
+          <div class="p-ico" style="background:linear-gradient(135deg,#0D9488,#0EA5E9);color:#fff">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 8v6M8 11h6"/></svg>
+          </div>
+          <span class="p-kicker">02 · Explore &amp; Book</span>
+          <h2>Customers Who Want to Find Good Cafes</h2>
+          <p>Apne area aur date ke best celebration rooms dekhein, compare karein ya 4-digit OTP se bill &amp; invite kholein.</p>
+        </div>
+        <div class="p-cta"><span>Find Good Cafes</span><span>→</span></div>
+      </div>
+
+      <!-- 3. Admin -->
+      <div class="p-card" id="portalCardAdmin" tabindex="0" role="button">
+        <div class="p-card-glow" style="background:#F59E0B"></div>
+        <div>
+          <div class="p-ico" style="background:linear-gradient(135deg,#D97706,#F59E0B);color:#fff">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <span class="p-kicker">03 · Control Center</span>
+          <h2>Admin</h2>
+          <p>Sabhi cafes ke plans, renewals, featured listings, banners aur platform announcements manage karein.</p>
+        </div>
+        <div class="p-cta"><span>Admin Console</span><span>→</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <header>
   <div class="nav">
@@ -328,32 +469,12 @@ body.search-focus-mode .site-foot{
   </section>
 
   <!-- Customer Landing: Two Clear Options -->
-  <section class="cust-hero">
-    <h1>Party Room Book Karna Hai?</h1>
-    <p>Apne area ka room khojein ya OTP se booking status, bill aur invite dekhein.</p>
-    <div class="two-opts">
-      <div class="opt-tile">
-        <div>
-          <span class="opt-badge">01 · Discovery</span>
-          <h2>Find &amp; Book Room</h2>
-          <small>Area &amp; date chunein, swipe/scroll karein aur compare karein.</small>
-        </div>
-        <button type="button" class="btn-cb" id="heroFindRoomBtn" style="width:100%">Find Room →</button>
-      </div>
-
-      <div class="opt-tile">
-        <div>
-          <span class="opt-badge">02 · My Booking</span>
-          <h2>Track Booking</h2>
-          <small>Mobile, date aur 4-digit OTP se bill aur invitation card kholein.</small>
-        </div>
-        <button type="button" class="btn-s" id="heroTrackBtn" style="width:100%;justify-content:center;padding:10px 14px">Track Status &amp; Bill</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4-Step Flip Filter Card -->
-  <div class="persp">
+  <div id="customerZone" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span class="loc-chip">Customer View</span>
+    <button type="button" class="btn-s" id="backToThreeWayBtn">← Option Badlein</button>
+  </div>
+<div class="persp">
     <div class="step-card" id="stepCard">
       <div class="step-top">
         <div class="step-pills" id="stepPills">
@@ -456,7 +577,9 @@ body.search-focus-mode .site-foot{
     </div>
   </div>
 
-  <!-- Customer Discovery Deck -->
+  </div>
+
+<!-- Customer Discovery Deck -->
   <section class="deck-section" id="deckSection">
     <div class="deck-toolbar">
       <div class="deck-meta">
@@ -495,25 +618,9 @@ body.search-focus-mode .site-foot{
   </section>
 
   <!-- Minimal Website Strip -->
-  <section class="web-strip" aria-label="Highlights">
-    <div class="ws-card">
-      <b>Area + 2-Month Slots</b>
-      <small>Rooms, packages aur pricing ek jagah.</small>
-    </div>
-    <div class="ws-card">
-      <b>OTP Status &amp; Bill</b>
-      <small>WhatsApp OTP + link se bill aur invite.</small>
-    </div>
-    <div class="ws-card">
-      <b>Direct Cafe Diary</b>
-      <small>Cafe partners ke liye live slot &amp; add-on diary.</small>
-    </div>
-  </section>
+  
 
-  <footer class="site-foot">
-    <span>Party Rooms · Surat, Gujarat</span>
-    <span>Customer Discovery &amp; Partner Booking Suite</span>
-  </footer>
+  
 </main>
 
 <div class="modal-bg" id="cmpModal">
@@ -582,32 +689,29 @@ body.search-focus-mode .site-foot{
 
 <section id="eventClientPage" style="display:none;max-width:540px;margin:0 auto">
   <div class="cust-hero" style="text-align:left">
-    <span class="opt-badge">Outside Event · Client Form</span>
-    <h1 style="margin-top:8px;font-size:22px">Event Decoration Details</h1>
-    <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Koi bhi field compulsory nahi hai — jo details dena chahein bharein.</p>
-    <div style="display:grid;gap:9px">
-      <div><label class="lbl" for="ev_c_name">Client / Bhai Name</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
-      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
-      <div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
-    <label class="lbl" for="ev_c_addr" style="margin:0">Event Address / Venue</label>
-    <button type="button" class="btn-s" id="evUseGpsBtn" style="padding:4px 9px;font-size:11px">📍 Current GPS</button>
-  </div>
-  <input id="ev_c_addr" type="text" placeholder="Address likhein ya Current GPS dabayein (optional)">
-</div>
-      <div><label class="lbl" for="ev_c_date">Event Date</label><input id="ev_c_date" type="date"></div>
-      <div><label class="lbl" for="ev_c_decor">Decoration Summary</label><input id="ev_c_decor" type="text" placeholder="Theme, stage, backdrop, lights…"></div>
-      <div><label class="lbl" for="ev_c_balloon">Balloon Decoration Details</label><input id="ev_c_balloon" type="text" placeholder="Arch, garland, helium, colors…"></div>
+    <span class="opt-badge">Event Inquiry · Client Form</span>
+    <h1 style="margin-top:8px;font-size:24px">Apne Event Ki Details Bhejein</h1>
+    <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Aapko event kab, kahan aur kis cheez ka karana hai — bas wahi share karein.</p>
+    <div style="display:grid;gap:10px">
+      <div><label class="lbl" for="ev_c_name">Aapka Naam</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
+      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp Number</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
       <div class="area-pair">
-        <div><label class="lbl" for="ev_c_budget">Budget / Quote (₹)</label><input id="ev_c_budget" type="number" placeholder="0"></div>
-        <div><label class="lbl" for="ev_c_paid">Advance / Paid (₹)</label><input id="ev_c_paid" type="number" placeholder="0"></div>
+        <div><label class="lbl" for="ev_c_date">Kab? (Event Date)</label><input id="ev_c_date" type="date"></div>
+        <div><label class="lbl" for="ev_c_balloon">Kis Cheez Ka Event Hai?</label><input id="ev_c_balloon" type="text" placeholder="Birthday, Anniversary, Kids, Engagement…"></div>
       </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+          <label class="lbl" for="ev_c_addr" style="margin:0">Kahan? (Address / Current GPS)</label>
+          <button type="button" class="btn-s" id="evUseGpsBtn" style="padding:4px 9px;font-size:11px">📍 Current GPS</button>
+        </div>
+        <input id="ev_c_addr" type="text" placeholder="Address likhein ya Current GPS dabayein (optional)">
+      </div>
+      <div><label class="lbl" for="ev_c_decor">Kya Karana Hai? (Decoration / Theme)</label><input id="ev_c_decor" type="text" placeholder="Theme, balloon arch, backdrop, lights…"></div>
+      <input id="ev_c_budget" type="hidden" value="0">
+      <input id="ev_c_paid" type="hidden" value="0">
     </div>
-    <button type="button" class="btn-cb" style="width:100%;padding:12px;margin-top:14px" id="evSendBtn">Send Event Details</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:14px" id="evSendBtn">Details Bhejein</button>
     <div id="evSendOut" style="margin-top:10px"></div>
-    <div style="margin-top:12px;text-align:center">
-      <a href="index.html" style="font-size:12.5px;color:var(--mut);text-decoration:none">← Main Page</a>
-    </div>
   </div>
 </section>
 
@@ -1577,6 +1681,72 @@ body.search-focus-mode .site-foot{
 
 
 
+
+
+(function initAnimatedPortalLauncher(){
+  var ov=document.getElementById('portalLaunchOverlay');
+  var cCafe=document.getElementById('portalCardCafe');
+  var cCust=document.getElementById('portalCardCustomer');
+  var cAdm=document.getElementById('portalCardAdmin');
+  var custZone=document.getElementById('customerZone');
+  var backBtn=document.getElementById('backToThreeWayBtn');
+  var trackBtn=document.getElementById('heroTrackBtn');
+
+  function hidePortalSmooth(cb){
+    if(!ov){if(cb)cb();return;}
+    ov.classList.add('closing');
+    setTimeout(function(){
+      ov.style.display='none';
+      ov.classList.remove('closing');
+      if(cb)cb();
+    },260);
+  }
+  function showPortalSmooth(){
+    if(!ov)return;
+    ov.classList.remove('closing');
+    ov.style.display='flex';
+  }
+
+  // If deep-linked (?event=1 or ?track=1), bypass launcher overlay directly
+  var sp=new URLSearchParams(location.search);
+  if(sp.get('event')==='1'||sp.get('track')==='1'){
+    if(ov)ov.style.display='none';
+  }
+
+  if(cCafe)cCafe.onclick=async function(){
+    if(typeof sb!=='undefined'&&sb){
+      try{
+        var sRes=await sb.auth.getSession();
+        if(sRes&&sRes.data&&sRes.data.session){
+          location.href='app.html';
+          return;
+        }
+      }catch(e){}
+    }
+    if(typeof openModalById==='function')openModalById('cafeLoginModal');
+  };
+
+  if(cCust)cCust.onclick=function(){
+    hidePortalSmooth(function(){
+      if(custZone)custZone.style.display='block';
+      if(typeof openSwipeDeck==='function')openSwipeDeck();
+    });
+  };
+
+  if(cAdm)cAdm.onclick=function(){
+    if(typeof openModalById==='function')openModalById('adminLoginModal');
+  };
+
+  if(backBtn)backBtn.onclick=function(){
+    if(custZone)custZone.style.display='none';
+    if(typeof exitSwipeDeckToSteps==='function')exitSwipeDeckToSteps();
+    showPortalSmooth();
+  };
+
+  if(trackBtn)trackBtn.onclick=function(){
+    if(typeof openTrackModal==='function')openTrackModal();
+  };
+})();
 </script>
 </body>
 </html>

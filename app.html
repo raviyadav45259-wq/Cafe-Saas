@@ -242,13 +242,39 @@ nav button.on{color:var(--blue)}
 .celeb{text-align:center;padding:24px 10px}
 .celeb-ic{width:76px;height:76px;border-radius:50%;background:rgba(52,199,89,.15);color:var(--green);display:grid;place-items:center;font-size:38px;margin:0 auto 16px;animation:popCheck .45s var(--sp)}
 @keyframes popCheck{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+@keyframes fxDriftA{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(20px,-16px,0) scale(1.06)}}
+@keyframes fxDriftB{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18px,14px,0) scale(1.05)}}
+@keyframes fxCardRise{
+  0%{opacity:0;transform:translateY(18px) scale(.97)}
+  75%{opacity:1;transform:translateY(-2px) scale(1.005)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes fxPulseGlow{0%,100%{box-shadow:0 6px 18px rgba(79,70,229,.16)}50%{box-shadow:0 12px 28px rgba(79,70,229,.28)}}
+.fx-bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fx-orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.38}
+.fx-orb.o1{width:260px;height:260px;top:-60px;left:-50px;background:rgba(79,70,229,.22);animation:fxDriftA 9s ease-in-out infinite}
+.fx-orb.o2{width:290px;height:290px;bottom:-70px;right:-60px;background:rgba(13,148,136,.20);animation:fxDriftB 10s ease-in-out infinite}
+.card,.cafe,.bn-panel,.kpi{
+  position:relative;
+  animation:fxCardRise .38s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1),border-color .22s ease;
+}
+.card:hover,.cafe:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(15,23,42,.08)}
+.pri,.go,.btn.pri,.est-btn{animation:fxPulseGlow 3.6s ease-in-out infinite}
+.pri:hover,.go:hover,.btn.pri:hover,.est-btn:hover{transform:translateY(-1px) scale(1.01)}
+.pri:active,.go:active,.btn.pri:active,.est-btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  .fx-orb,.card,.cafe,.bn-panel,.kpi,.pri,.go,.btn.pri,.est-btn{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
 <div id="trial"></div>
 <div id="bc"></div>
 <header>
-  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
+  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="11" fill="url(#fxGrad)"/><path d="M10.5 24.5V15.4C10.5 12.42 12.92 10 15.9 10H20.1C23.08 10 25.5 12.42 25.5 15.4V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.5" fill="#FDE047"/><defs><linearGradient id="fxGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
   <div class="hacts">
     <button class="hbtn" id="staffBtn" data-a="staffToggle">Owner</button>
     <button class="hbtn" data-a="pubOpen" aria-label="Public Slots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></button>
@@ -935,6 +961,99 @@ function getClientEventLink(){
   return base+'index.html?event=1&c='+encodeURIComponent(UID||'');
 }
 
+
+function ensureEvExp(){
+  if(S&&!Array.isArray(S.evExpenses))S.evExpenses=[];
+}
+function buildStyledEventImageDataUrl(ev, kind){
+  ensureEvExp();
+  var br=getEvBrand(), m=calcEvMetrics(ev);
+  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
+  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
+    return it&&(String(it.name||'').trim()||+(it.price||0)>0);
+  });
+  var cv=document.createElement('canvas');
+  cv.width=720; cv.height=960;
+  var g=cv.getContext('2d');
+  g.fillStyle='#F8FAFC'; g.fillRect(0,0,720,960);
+  g.fillStyle='#1E1B4B'; g.fillRect(0,0,720,160);
+  g.fillStyle='#4F46E5'; g.fillRect(0,152,720,8);
+
+  g.fillStyle='#FFFFFF';
+  g.font='800 28px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  g.fillText(String(br.name||'Event Studio').slice(0,28),36,66);
+
+  g.fillStyle='#C7D2FE';
+  g.font='600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  g.fillText((kind==='quote'?'QUOTATION · v'+vNum:'FINAL EVENT BILL')+(br.phone?'  |  '+br.phone:''),36,102);
+  if(br.addr){g.fillText(String(br.addr).slice(0,56),36,128);}
+
+  var y=200;
+  g.fillStyle='#FFFFFF'; g.fillRect(32,y-24,656,205);
+  g.strokeStyle='#E2E8F0'; g.lineWidth=2; g.strokeRect(32,y-24,656,205);
+
+  g.fillStyle='#0F172A'; g.font='700 18px -apple-system,sans-serif';
+  g.fillText('Client: '+(ev.clientName||'Client'),52,y+8);
+  g.fillStyle='#475569'; g.font='500 15px -apple-system,sans-serif';
+  if(ev.clientPhone)g.fillText('Mobile: '+ev.clientPhone,52,y+36);
+  if(ev.eventDate)g.fillText('Date: '+ev.eventDate,52,y+64);
+  if(ev.clientAddr)g.fillText('Venue: '+String(ev.clientAddr).slice(0,52),52,y+92);
+  if(ev.decorSummary)g.fillText('Event / Decor: '+String(ev.decorSummary).slice(0,52),52,y+120);
+  if(ev.balloonNote)g.fillText('Occasion: '+String(ev.balloonNote).slice(0,52),52,y+148);
+
+  y=428;
+  g.fillStyle='#0F172A'; g.font='800 17px -apple-system,sans-serif';
+  g.fillText('Items & Details',36,y);
+  y+=24;
+  if(validItems.length){
+    validItems.slice(0,8).forEach(function(it){
+      g.fillStyle='#FFFFFF'; g.fillRect(32,y-18,656,36);
+      g.fillStyle='#1E293B'; g.font='600 15px -apple-system,sans-serif';
+      g.fillText(String(it.name||'Item').slice(0,40),48,y+5);
+      g.fillStyle='#0F172A'; g.font='700 15px -apple-system,sans-serif';
+      g.fillText('₹'+(+(it.price||0)||0).toLocaleString('en-IN'),560,y+5);
+      y+=42;
+    });
+  }else{
+    g.fillStyle='#64748B'; g.font='500 14px -apple-system,sans-serif';
+    g.fillText('Event package / quote summary below',48,y+6);
+    y+=42;
+  }
+
+  y=Math.max(y+14,720);
+  g.fillStyle='#FFFFFF'; g.fillRect(32,y-20,656,145);
+  g.strokeStyle='#CBD5E1'; g.strokeRect(32,y-20,656,145);
+
+  g.fillStyle='#0F172A'; g.font='800 20px -apple-system,sans-serif';
+  g.fillText((kind==='quote'?'Quoted Total':'Total Amount')+': ₹'+m.budget.toLocaleString('en-IN'),52,y+14);
+  if(kind!=='quote'){
+    g.fillStyle='#15803D'; g.font='700 17px -apple-system,sans-serif';
+    g.fillText('Paid / Advance: ₹'+m.paid.toLocaleString('en-IN'),52,y+50);
+    g.fillStyle='#DC2626';
+    g.fillText('Balance Due: ₹'+m.due.toLocaleString('en-IN'),380,y+50);
+  }
+  g.fillStyle='#4F46E5'; g.font='600 14px -apple-system,sans-serif';
+  g.fillText(String(br.footer||'Thank you!').slice(0,60),52,y+94);
+
+  return cv.toDataURL('image/png');
+}
+function shareEventImageCard(ev, kind){
+  var dataUrl=buildStyledEventImageDataUrl(ev,kind);
+  var fname=(kind==='quote'?'Quote-':'Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
+  var a=document.createElement('a');
+  a.href=dataUrl; a.download=fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){document.body.removeChild(a);},1200);
+  openSh(
+    '<h2>'+(kind==='quote'?'Quotation Image Ready':'Final Bill Image Ready')+'</h2>'+
+    '<p class="hint">Designed image download ho gayi hai (<b>'+esc(fname)+'</b>). WhatsApp par bhejne ke liye neeche tap karein:</p>'+
+    '<img src="'+dataUrl+'" style="width:100%;border-radius:14px;border:1px solid var(--sep);margin-bottom:12px">'+
+    '<button type="button" class="pri wa" style="margin:0" id="evImgWaGoBtn">Send on WhatsApp</button>'
+  );
+  var goBtn=document.getElementById('evImgWaGoBtn');
+  if(goBtn)goBtn.onclick=function(){sendWA(ev.clientPhone,buildEventDocText(ev,kind));};
+}
+
 function recordQuoteVersion(ev, reasonNote){
   if(!ev)return;
   if(!Array.isArray(ev.quoteHistory))ev.quoteHistory=[];
@@ -1279,8 +1398,8 @@ function openEventBillModal(evId, initialMode){
     save();renderEventMode();
   }
   document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Saved v'+(ev.quoteVer||1));};
-  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();shareEventPdf(ev,'quote');};
-  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();shareEventPdf(ev,'bill');};
+  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();shareEventImageCard(ev,'quote');};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();shareEventImageCard(ev,'bill');};
   document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();openCleanEventPrintView(ev,'bill');};
 }
 function renderEventMode(){
@@ -1359,6 +1478,35 @@ function renderEventMode(){
     '</div>';
   }).join(''):'<p class="empty">Is month me koi event record nahi hai.</p>';
 
+  
+  ensureEvExp();
+  var mOtherExp=(S.evExpenses||[]).filter(function(x){return !evMonth||String(x.date||'').indexOf(evMonth)===0;});
+  var totOtherExp=mOtherExp.reduce(function(s,x){return s+(+(x.amt||0)||0);},0);
+  var netAfterAll=totB-totC-totOtherExp;
+  var otherExpHtml=
+    '<div class="card" style="padding:14px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
+        '<div><b style="font-size:15px">Other / Stock / Asset Expenses</b><div style="font-size:12px;color:var(--mut)">Event ke alawa samaan, asset ya personal kharch · Net After All: <b style="color:'+(netAfterAll>=0?'var(--green)':'var(--red)')+'">₹'+netAfterAll.toLocaleString('en-IN')+'</b></div></div>'+
+        '<div style="font-size:14px;font-weight:800;color:var(--amber)">₹'+totOtherExp.toLocaleString('en-IN')+'</div>'+
+      '</div>'+
+      '<div class="g2" style="margin-top:10px">'+
+        '<div><label style="margin-top:0">Category</label><select id="evx_cat"><option value="Stock / Samaan">Stock / Samaan</option><option value="Asset / Stand / Lights">Asset / Stand / Lights</option><option value="Personal / Misc">Personal / Misc</option></select></div>'+
+        '<div><label style="margin-top:0">Amount (₹)</label><input id="evx_amt" type="number" placeholder="0"></div>'+
+      '</div>'+
+      '<div class="g2">'+
+        '<div><label>Date</label><input id="evx_dt" type="date" value="'+esc(evMonth?evMonth+'-13':date)+'"></div>'+
+        '<div><label>Note (Optional)</label><input id="evx_nt" placeholder="Samaan / asset / note…"></div>'+
+      '</div>'+
+      '<button type="button" class="pri" id="evxAddBtn">Add Other / Asset Expense</button>'+
+      (mOtherExp.length?
+        '<div style="margin-top:10px">'+
+          mOtherExp.slice().reverse().map(function(ox){
+            return '<div class="li"><span><b>'+esc(ox.cat||'Expense')+'</b> · '+esc(ox.date||'')+(ox.note?' · '+esc(ox.note):'')+'</span><span><b>₹'+(+(ox.amt||0)||0).toLocaleString('en-IN')+'</b> <button type="button" data-evxdel="'+esc(ox.id)+'" style="padding:4px 8px;font-size:11px;color:var(--red)">×</button></span></div>';
+          }).join('')+
+        '</div>'
+      :'')+
+    '</div>';
+
   var bodyHtml='';
   if(evSubTab==='orders'){
     bodyHtml=
@@ -1419,7 +1567,7 @@ function renderEventMode(){
           '<div style="height:7px;border-radius:99px;background:var(--sf)"><div style="height:100%;width:'+pPct+'%;border-radius:99px;background:var(--green)"></div></div>'+
         '</div>'+
       '</div>'+
-      '<div class="card"><h2>Event-Wise Cost &amp; Due</h2>'+listHtml+'</div>';
+      otherExpHtml+'<div class="card"><h2>Event-Wise Cost &amp; Due</h2>'+listHtml+'</div>';
   }else if(evSubTab==='quotations'){
     bodyHtml='<div class="card"><h2>Quotations &amp; Revisions ('+mEvs.length+')</h2><p class="hint">Kisi bhi event par "Quote / Edit" dabakar items, revision note aur WhatsApp quotation bhejein.</p>'+listHtml+'</div>';
   }else if(evSubTab==='billing'){
@@ -1430,7 +1578,7 @@ function renderEventMode(){
       '<div class="card">'+
         '<h2>Event Business Profile &amp; Client Link</h2>'+
         '<p class="hint">Client ko bhejne wala link: <b style="word-break:break-all">'+esc(shareEvUrl)+'</b></p>'+
-        '<button type="button" class="pri" style="margin-bottom:12px" id="copyEvLinkBtn">Copy Client Form Link</button>'+
+        '<button type="button" class="pri" style="margin-bottom:12px" id="copyEvGrowthLinkBtn">Copy Client Form Link</button>'+
         '<div class="g2">'+
           '<div><label>Event Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
           '<div><label>Event Contact / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'" placeholder="Optional"></div>'+
@@ -1462,12 +1610,14 @@ function renderEventMode(){
 
   var mp=document.getElementById('evMonthPick');
   if(mp)mp.onchange=function(){evMonth=this.value;renderEventMode()};
-  var copyBtn=document.getElementById('copyEvLinkBtn');
-  if(copyBtn)copyBtn.onclick=function(){
-    var url=getClientEventLink();
-    if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
-    toast('Client Event Link copied!');
-  };
+  ['copyEvLinkBtn','copyEvGrowthLinkBtn'].forEach(function(bid){
+    var bEl=document.getElementById(bid);
+    if(bEl)bEl.onclick=function(){
+      var url=getClientEventLink();
+      if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
+      toast('Client Event Link copied!');
+    };
+  });
   var epSave=document.getElementById('epSaveBtn');
   if(epSave)epSave.onclick=function(){
     var curLogo=(S.evProfile&&S.evProfile.logo)||'';
@@ -1526,6 +1676,28 @@ function renderEventMode(){
   wrap.onclick=async function(e){
     var et=e.target.closest('[data-evtab]');
     if(et){evSubTab=et.dataset.evtab;renderEventMode();return;}
+    
+  var evxBtn=document.getElementById('evxAddBtn');
+  if(evxBtn)evxBtn.onclick=function(){
+    ensureEvExp();
+    var amtVal=+(document.getElementById('evx_amt')&&document.getElementById('evx_amt').value||0)||0;
+    if(amtVal<=0){toast('Amount daalein');return;}
+    S.evExpenses.push({
+      id:uid(),
+      cat:(document.getElementById('evx_cat')&&document.getElementById('evx_cat').value)||'Stock / Samaan',
+      amt:amtVal,
+      date:(document.getElementById('evx_dt')&&document.getElementById('evx_dt').value)||date,
+      note:(document.getElementById('evx_nt')&&document.getElementById('evx_nt').value||'').trim()
+    });
+    save();renderEventMode();toast('Expense added');
+  };
+  var evxDel=e.target.closest('[data-evxdel]');
+  if(evxDel){
+    ensureEvExp();
+    S.evExpenses=S.evExpenses.filter(function(x){return x.id!==evxDel.dataset.evxdel});
+    save();renderEventMode();toast('Expense removed');return;
+  }
+
     var pf=e.target.closest('[data-evpf]');
     if(pf){evPayFilter=pf.dataset.evpf;renderEventMode();return;}
     var eq=e.target.closest('[data-evquote]');
