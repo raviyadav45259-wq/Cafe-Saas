@@ -388,7 +388,18 @@ function save(){
   clearTimeout(svT);
   svT=setTimeout(function(){
     if(!sb||!UID)return;
-    sb.from('cafe_data').upsert({cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()}).then(function(r){if(r.error)toast('Sync error: '+r.error.message)});
+    var doUp=function(sd){
+      var pl={cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()};
+      if(sd){
+        if(sd.modes!==undefined){pl.data.modes=sd.modes;S.modes=sd.modes}
+        if(sd.featured!==undefined)pl.data.featured=sd.featured;
+      }
+      return sb.from('cafe_data').upsert(pl).then(function(r){if(r&&r.error)toast('Sync error: '+r.error.message)});
+    };
+    sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle().then(function(r0){
+      var sd=(r0&&r0.data&&r0.data.data&&typeof r0.data.data==='object')?r0.data.data:null;
+      return doUp(sd);
+    },function(){return doUp(null)});
   },700);
 }
 function snapUndo(){UNDO=JSON.stringify(S);var u=document.getElementById('undo');u.className='s';clearTimeout(utm);utm=setTimeout(function(){u.className=''},6000)}
@@ -459,8 +470,8 @@ function sendWA(ph,text){var d=digits(ph);if(d.length===10)d='91'+d;window.open(
 function ensureBookingOtpAndLink(b){
   var otp='';
   var mNote=String((b&&b.note)||'').match(/OTP[:\s#-]*(\d{4})/i);
-  if(b&&b.otp&&/^\d{4}$/.test(String(b.otp)))otp=String(b.otp);
-  else if(mNote)otp=mNote[1];
+  if(mNote)otp=mNote[1];
+  else if(b&&b.otp&&/^\d{4}$/.test(String(b.otp)))otp=String(b.otp);
   else{
     var seed=String(UID||'')+':'+String((b&&b.id)||'')+':'+String((b&&b.phone)||'');
     var h=0;for(var i=0;i<seed.length;i++){h=((h<<5)-h+seed.charCodeAt(i))|0;}
@@ -1074,6 +1085,15 @@ async function refreshEvLeads(){
   try{
     var r=await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle();
     var d=r&&r.data&&r.data.data;
+    if(d&&typeof d==='object'){
+      var nm=(d.modes==='cafe'||d.modes==='event')?d.modes:'both',cm=ownerModes();
+      if(nm!==cm){
+        S.modes=nm;
+        try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
+        enforceModes();
+        toast('Aapka plan access update hua: '+(nm==='both'?'Cafe + Event':nm==='cafe'?'Sirf Cafe Mode':'Sirf Event Mode'));
+      }
+    }
     if(!d||!Array.isArray(d.events))return;
     var have={};(S.events||[]).forEach(function(x){have[String(x.id)]=1});
     var add=d.events.filter(function(x){return x&&!have[String(x.id)]});
@@ -1531,7 +1551,19 @@ function renderEventMode(){
     }
   };
 }
+function ownerModes(){var m=(typeof S!=='undefined'&&S)?S.modes:'';return (m==='cafe'||m==='event')?m:'both'}
+function enforceModes(){
+  var om=ownerModes();
+  var cB=document.getElementById('modeCafeBtn'),eB=document.getElementById('modeEventBtn');
+  if(cB)cB.style.display=(om==='event')?'none':'';
+  if(eB)eB.style.display=(om==='cafe')?'none':'';
+  var pb=document.querySelector('[data-a="pubOpen"]');
+  if(pb)pb.style.display=(om==='event')?'none':'';
+  var want=(om==='cafe')?'cafe':(om==='event')?'event':null;
+  if(want&&typeof dashMode!=='undefined'&&dashMode!==want){dashMode=want;if(typeof applyDashMode==='function')applyDashMode();}
+}
 function syncEvDock(){
+  try{enforceModes()}catch(e){}
   var dock=document.getElementById('evBottomDock');
   var isEv=(typeof dashMode!=='undefined'&&dashMode==='event');
   if(!dock)return;
@@ -2082,7 +2114,8 @@ document.addEventListener('click',function(e){
     var newId=uid();
     var seedStr=String(UID||'')+':'+String(newId);
     var hVal=0;for(var hi=0;hi<seedStr.length;hi++){hVal=((hVal<<5)-hVal+seedStr.charCodeAt(hi))|0}
-    var otpCode=String((Math.abs(hVal)%9000)+1000);
+    var mReqOtp=String(rq.note||'').match(/OTP[:\s#-]*(\d{4})/i);
+    var otpCode=mReqOtp?mReqOtp[1]:String((Math.abs(hVal)%9000)+1000);
     var nb={id:newId,otp:otpCode,name:rq.name,phone:rq.phone,guests:rq.guests||'',date:rq.date,room:rq.room,start:rq.start,dur:rq.dur,pkg:rq.pkg||'',occ:rq.occ||'Birthday',extras:rq.addons||[],total:+rq.est_total||0,adv:0,payMode:'UPI',note:rq.note||'',status:'confirmed'};
     S.bookings.push(nb);save();
     if(sb)sb.from('booking_requests').update({status:'approved'}).eq('id',rq.id).then(function(){});

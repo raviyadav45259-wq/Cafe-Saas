@@ -1043,6 +1043,7 @@ body.search-focus-mode .site-foot{
     if(!r.error&&r.data&&Array.isArray(r.data.cafes)&&r.data.cafes.length){CAFES=r.data.cafes}
     else if(!r.error&&r.data&&Array.isArray(r.data.cafes)){CAFES=[]}
     else{CAFES=sampleVenues()}
+    CAFES=(CAFES||[]).filter(function(c){return !c||c.modes!=='event'});
     buildDeck();
   }
 

@@ -327,6 +327,12 @@ function stats(){
   $('st').innerHTML='<div class="k hl"><span class="n">'+DATA.length+'</span><span>Total Cafes</span></div><div class="k"><span class="n">'+actC+'</span><span>Active Usage</span></div><div class="k wn"><span class="n">'+inactC+'</span><span>Inactive (0 Bookings)</span></div><div class="k"><span class="n">'+live+'</span><span>Live Plan / Demo</span></div>';
   $('sub').textContent=DATA.length+' cafes · '+actC+' active · '+inactC+' inactive';
 }
+function getModes(c){var m=c&&c.data&&c.data.modes;return (m==='cafe'||m==='event')?m:'both'}
+function modesRow(c,i){
+  var cur=getModes(c);
+  function bt(v,l){var on=cur===v;return '<button '+i+' data-md="'+v+'" style="'+(on?'background:rgba(10,132,255,.16);color:var(--blue);font-weight:800':'color:var(--mut)')+'">'+(on?'● ':'')+l+'</button>'}
+  return '<div class="ac2" style="margin-bottom:8px"><span style="font-size:11.5px;font-weight:700;color:var(--mut);align-self:center;padding-right:4px">Access:</span>'+bt('both','Cafe + Event')+bt('cafe','Only Cafe')+bt('event','Only Event')+'</div>';
+}
 function draw(){
   var q=$('q').value.trim().toLowerCase(),srt=$('srt').value;
   var rows=DATA.filter(function(c){var x=info(c),ac=isActiveCafe(c);if(F==='live'&&!ac)return false;if(F==='soon'&&ac)return false;if(F==='off'&&x.live)return false;return !q||[c.name,c.email,c.phone].join(' ').toLowerCase().indexOf(q)>=0});
@@ -343,6 +349,7 @@ function draw(){
     lbl=!x.live?'Off':(c.status==='trial'?'Demo':'Plan'),i='data-i="'+c.id+'"';
     return '<article class="c '+x.k+'"><div class="hd"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><h3>'+esc(nm)+' <small style="font-size:11.5px;color:var(--mut);font-weight:600">· '+esc(locMeta)+'</small></h3><div class="ct">'+esc(safeTxt(c.email,''))+'<br>'+(w?'<a href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+esc(safeTxt(c.phone,''))+' · WhatsApp</a>':esc(safeTxt(c.phone,'')))+'</div></div><span class="pl">'+lbl+'</span></div>'+
     '<div class="mt"><div><i style="width:'+pct+'%"></i></div><p><span>'+txt+'</span><span>'+(c.created_at?new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')+'</span></p></div>'+
+    modesRow(c,i)+
     '<div class="ac"><button '+i+' data-s="trial" data-d="7">+7d Demo</button><button class="p" '+i+' data-s="active" data-d="30">+30d Plan</button><button '+i+' data-s="active" data-d="365">+1 Year</button></div>'+
     '<div class="act-box"><div class="act-top"><span>Last Seen: '+relTime(tl.lastSeen)+'</span><span class="act-pill'+(isActiveCafe(c)?'':' idle')+'">'+acBadge+' · Today '+fmtMins(tl.todaySec)+'</span></div>'+
     '<div style="color:var(--mut);font-size:11.5px">Action: <b style="color:var(--tx)">'+esc(safeTxt(tl.lastAction,'Active'))+'</b> · Sessions: '+tl.sessions+'</div>'+
@@ -466,6 +473,18 @@ $('L').onclick=async function(e){
   var b=e.target.closest('button');if(!b)return;
   var r,days=+b.dataset.d,st=b.dataset.s,id=b.dataset.i;
   if(b.dataset.rn){renew(id);return}
+  if(b.dataset.md){
+    var mv=b.dataset.md,cfM=DATA.find(function(x){return x.id===id})||{};
+    var oldD=(cfM.data&&typeof cfM.data==='object')?cfM.data:{};
+    cfM.data=Object.assign({},oldD,{modes:mv});draw();
+    try{
+      var fr=await sb.from('cafe_data').select('data').eq('cafe_id',id).maybeSingle();
+      var base=(fr&&fr.data&&fr.data.data&&typeof fr.data.data==='object')?fr.data.data:{};
+      var upM=await sb.from('cafe_data').upsert({cafe_id:id,data:Object.assign({},base,{modes:mv}),updated_at:new Date().toISOString()});
+      if(upM.error){toast(upM.error.message);await load();return}
+    }catch(err){toast('Save nahi hua: '+(err&&err.message||err));await load();return}
+    await load();toast(mv==='both'?'Cafe + Event dono ON':mv==='cafe'?'Sirf Cafe Mode ON':'Sirf Event Mode ON');return;
+  }
   if(b.dataset.ft){
     var cfObj=DATA.find(function(x){return x.id===id})||{};
     var curD=(cfObj.data&&typeof cfObj.data==='object')?Object.assign({},cfObj.data):{};

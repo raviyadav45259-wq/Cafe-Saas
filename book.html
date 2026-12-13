@@ -243,8 +243,14 @@ function renderPage(){
   var waQ=document.getElementById('cWaQuick');
   if(waQ&&waNum0){waQ.href='https://wa.me/'+waNum0;waQ.style.display='inline-block';}
 
-  document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard+trackCard;
-  document.getElementById('estBar').style.display='block';
+  var isTrackMode=new URLSearchParams(location.search).get('track')==='1';
+  if(isTrackMode){
+    document.getElementById('app').innerHTML=gal+trackCard;
+    document.getElementById('estBar').style.display='none';
+  }else{
+    document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard;
+    document.getElementById('estBar').style.display='block';
+  }
 
   var pl=document.getElementById('pkgList');
   if(pl)pl.onclick=function(e){
@@ -278,7 +284,7 @@ function renderPage(){
   var trB=document.getElementById('trBtn');
   if(trB)trB.onclick=runCustomerTrack;
   var q=new URLSearchParams(location.search);
-  if(q.get('track')==='1'){
+  if(isTrackMode){
     document.getElementById('tr_phone').value=q.get('phone')||'';
     document.getElementById('tr_date').value=q.get('date')||'';
     document.getElementById('tr_otp').value=q.get('otp')||'';
