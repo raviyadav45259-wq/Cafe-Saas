@@ -1194,8 +1194,8 @@ function openEventBillModal(evId, initialMode){
       '<div><label>Event Address</label><input id="eb_addr" value="'+esc(ev.clientAddr||'')+'" placeholder="Optional"></div>'+
       '<div><label>Event Date</label><input id="eb_date" type="date" value="'+esc(ev.eventDate||'')+'"></div>'+
     '</div>'+
-    '<label>Decoration Summary</label><input id="eb_decor" value="'+esc(ev.decorSummary||'')+'" placeholder="Optional">'+
-    '<label>Balloon Decoration</label><input id="eb_balloon" value="'+esc(ev.balloonNote||'')+'" placeholder="Optional">'+
+    '<label>Decoration Summary</label><textarea id="eb_decor" rows="3" style="resize:vertical;min-height:76px" placeholder="Optional — poori detail likh sakte hain, nayi line ke liye Enter dabayein">'+esc(ev.decorSummary||'')+'</textarea>'+
+    '<label>Balloon Decoration</label><textarea id="eb_balloon" rows="2" style="resize:vertical;min-height:56px" placeholder="Optional">'+esc(ev.balloonNote||'')+'</textarea>'+
     '<div style="background:var(--bg);padding:10px;border-radius:12px;margin-top:10px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+
         '<b style="font-size:12.5px">Bill / Quote Items (Custom Naam + Price)</b>'+
@@ -1317,8 +1317,8 @@ function openEvNewForm(){
           '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
           '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':_d)+'"></div>'+
         '</div>'+
-        '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
-        '<label>Balloon Decoration</label><input id="ev_bal" placeholder="Arch, garland, helium, colors…">'+
+        '<label>Decoration Summary</label><textarea id="ev_dec" rows="3" style="resize:vertical;min-height:76px" placeholder="Theme, backdrop, stage, lights… (nayi line ke liye Enter)"></textarea>'+
+        '<label>Balloon Decoration</label><textarea id="ev_bal" rows="2" style="resize:vertical;min-height:56px" placeholder="Arch, garland, helium, colors…"></textarea>'+
         '<div class="g2">'+
           '<div><label>Budget / Quote (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
           '<div><label>Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
@@ -1406,7 +1406,7 @@ function renderEventMode(){
       var dayTag=ev.eventDate?ev.eventDate.slice(8,10):'--';
       return '<div style="margin-bottom:8px">'+
         '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px">'+
-          '<span>'+esc(dayTag)+' · '+esc(ev.clientName||'Client')+' <span style="color:var(--mut);font-weight:500">('+(ev.decorSummary?esc(ev.decorSummary.slice(0,26)):'Decor')+')</span></span>'+
+          '<span>'+esc(dayTag)+' · '+esc(ev.clientName||'Client')+' <span style="color:var(--mut);font-weight:500">('+(ev.decorSummary?esc(ev.decorSummary.replace(/\s*\n+\s*/g,' ').slice(0,26)):'Decor')+')</span></span>'+
           '<span>₹'+m.budget.toLocaleString('en-IN')+'</span>'+
         '</div>'+
         '<div style="height:8px;border-radius:99px;background:var(--bg);overflow:hidden">'+
@@ -1422,8 +1422,8 @@ function renderEventMode(){
     return '<div style="border-top:1px dashed var(--sep);padding:10px 0;font-size:13px">'+
       '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(ev.eventDate||'No Date')+' · '+esc(ev.clientName||'Client')+'</b><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
       (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+'</div>':'')+
-      (ev.decorSummary?'<div style="margin-top:3px">Decor: '+esc(ev.decorSummary)+'</div>':'')+
-      (ev.balloonNote?'<div style="color:var(--mut);font-size:12px">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
+      (ev.decorSummary?'<div style="margin-top:3px;white-space:pre-line">Decor: '+esc(ev.decorSummary)+'</div>':'')+
+      (ev.balloonNote?'<div style="color:var(--mut);font-size:12px;white-space:pre-line">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
       (itList.length?'<div style="margin-top:4px;font-size:12px;color:var(--mut)">Items: '+itList.map(function(x){return esc(x.name)+' ₹'+(+(x.price||0)||0)}).join(' · ')+'</div>':'')+
       (ev.costNotes?'<div style="color:var(--mut);font-size:12px">Cost Breakup: '+esc(ev.costNotes)+'</div>':'')+
       (ev.revNote?'<div style="color:var(--blue);font-size:12px">Revision: '+esc(ev.revNote)+'</div>':'')+
@@ -1463,7 +1463,7 @@ function renderEventMode(){
         '<b>'+esc(rq.clientName||'Client')+'</b>'+(rq.clientPhone?' <span style="color:var(--mut);font-size:12px">('+esc(rq.clientPhone)+')</span>':'')+
         '<div style="margin-top:3px">'+(rq.eventDate?'<b>Date:</b> '+esc(rq.eventDate)+' · ':'')+(rq.balloonNote?'<b>Event:</b> '+esc(rq.balloonNote):'')+'</div>'+
         (rq.clientAddr?'<div style="color:var(--mut);font-size:12px">Location: '+esc(rq.clientAddr)+'</div>':'')+
-        (rq.decorSummary?'<div>Details: '+esc(rq.decorSummary)+'</div>':'')+
+        (rq.decorSummary?'<div style="white-space:pre-line">Details: '+esc(rq.decorSummary)+'</div>':'')+
         (rq.otp?'<div style="color:var(--mut);font-size:12px">Tracking OTP: <b>'+esc(rq.otp)+'</b></div>':'')+
         (+rq.budget>0?'<div style="color:var(--mut);font-size:12px">Client budget: ₹'+(+rq.budget).toLocaleString('en-IN')+'</div>':'')+
         '<div class="g2" style="margin-top:8px">'+
@@ -1756,8 +1756,8 @@ function buildStyledEventImageDataUrl(ev, kind){
   if(ev.clientPhone)g.fillText('Mobile: '+ev.clientPhone,52,y+36);
   if(ev.eventDate)g.fillText('Date: '+ev.eventDate,52,y+64);
   if(ev.clientAddr)g.fillText('Venue: '+String(ev.clientAddr).slice(0,52),52,y+92);
-  if(ev.decorSummary)g.fillText('Event / Decor: '+String(ev.decorSummary).slice(0,52),52,y+120);
-  if(ev.balloonNote)g.fillText('Occasion: '+String(ev.balloonNote).slice(0,52),52,y+148);
+  if(ev.decorSummary)g.fillText('Event / Decor: '+String(ev.decorSummary).replace(/\s*\n+\s*/g,' · ').slice(0,52),52,y+120);
+  if(ev.balloonNote)g.fillText('Occasion: '+String(ev.balloonNote).replace(/\s*\n+\s*/g,' · ').slice(0,52),52,y+148);
 
   y=428;
   g.fillStyle='#0F172A'; g.font='800 17px -apple-system,sans-serif';
@@ -1839,8 +1839,8 @@ function openCleanEventPrintView(ev, kind){
         (ev.clientName?'<div><b>Client:</b> '+esc(ev.clientName)+(ev.clientPhone?' ('+esc(ev.clientPhone)+')':'')+'</div>':'')+
         (ev.clientAddr?'<div><b>Venue:</b> '+esc(ev.clientAddr)+'</div>':'')+
         (ev.eventDate?'<div><b>Date:</b> '+esc(ev.eventDate)+'</div>':'')+
-        (ev.decorSummary?'<div><b>Decor:</b> '+esc(ev.decorSummary)+'</div>':'')+
-        (ev.balloonNote?'<div><b>Balloons:</b> '+esc(ev.balloonNote)+'</div>':'')+
+        (ev.decorSummary?'<div style="white-space:pre-line"><b>Decor:</b> '+esc(ev.decorSummary)+'</div>':'')+
+        (ev.balloonNote?'<div style="white-space:pre-line"><b>Balloons:</b> '+esc(ev.balloonNote)+'</div>':'')+
       '</div>'+
       (validItems.length?
         '<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px">'+
