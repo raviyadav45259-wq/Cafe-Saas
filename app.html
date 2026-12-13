@@ -300,6 +300,13 @@ nav button.on{color:var(--blue)}
 <div id="iosNotif"><div class="ni-ic">★</div><div class="ni-b"><b id="niT">New Booking Request</b><span id="niM">Tap to review</span></div><span class="ni-t">now</span></div>
 <div id="toast"></div>
 
+<div id="evBottomDock" aria-label="Event Mode Bottom Navigation">
+  <button type="button" data-evdock="orders" class="on"><span>🏠</span><span>Home</span></button>
+  <button type="button" data-evdock="quotations"><span>🧾</span><span>Quote/Bill</span></button>
+  <button type="button" data-evdock="new" class="evfab" title="New Event">+</button>
+  <button type="button" data-evdock="budget"><span>💸</span><span>Expenses</span></button>
+  <button type="button" data-evdock="growth"><span>⚙️</span><span>Settings</span></button>
+</div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1602,16 +1609,7 @@ function openCleanEventPrintView(ev, kind){
     if(!area){window.print();return;}
     var w=window.open('','_blank','width=640,height=800');
     if(!w){window.print();return;}
-    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'
-<div id="evBottomDock" aria-label="Event Mode Bottom Navigation">
-  <button type="button" data-evdock="orders" class="on"><span>🏠</span><span>Home</span></button>
-  <button type="button" data-evdock="quotations"><span>🧾</span><span>Quote/Bill</span></button>
-  <button type="button" data-evdock="new" class="evfab" title="New Event">+</button>
-  <button type="button" data-evdock="budget"><span>💸</span><span>Expenses</span></button>
-  <button type="button" data-evdock="growth"><span>⚙️</span><span>Settings</span></button>
-</div>
-
-</body></html>');
+    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'</body></html>');
     w.document.close();w.focus();w.print();
   };
   var dBtn=document.getElementById('evDownloadPdfFromPrintBtn');

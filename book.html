@@ -238,7 +238,64 @@ function renderPage(){
     '<label>Cake / Decor Note (Optional)</label><textarea id="b_note" rows="2" placeholder="Cake flavour, name on cake, balloon colors…"></textarea></div>';
 
   var waNum0=String(D.owner_wa||'').replace(/\D/g,'');if(waNum0.length===10)waNum0='91'+waNum0;
-  var waQ=document.getElementById
+  var trackCard='<div class="card"><h2>Track My Booking</h2><div class="g2"><div><label style="margin-top:0">Mobile Number</label><input id="tr_phone" type="tel" placeholder="10-digit number"></div><div><label style="margin-top:0">Booking Date</label><input id="tr_date" type="date"></div></div><label>4-digit OTP</label><input id="tr_otp" type="tel" maxlength="4" placeholder="OTP from WhatsApp"><button type="button" class="est-btn" id="trBtn" style="width:100%;margin-top:10px">Check Status</button><div id="trackResult"></div></div>';
+  var waNum0=String(D.owner_wa||'').replace(/\D/g,'');if(waNum0.length===10)waNum0='91'+waNum0;
+  var waQ=document.getElementById('cWaQuick');
+  if(waQ&&waNum0){waQ.href='https://wa.me/'+waNum0;waQ.style.display='inline-block';}
+
+  document.getElementById('app').innerHTML=gal+pkgs+slotCard+formCard+trackCard;
+  document.getElementById('estBar').style.display='block';
+
+  var pl=document.getElementById('pkgList');
+  if(pl)pl.onclick=function(e){
+    var c=e.target.closest('[data-p]');if(!c)return;
+    sel.pkg=c.getAttribute('data-p');
+    Array.prototype.forEach.call(pl.querySelectorAll('.pkg'),function(x){x.classList.toggle('on',x===c)});
+    applyPkgDurationLock();renderSlots();
+  };
+  var al=document.getElementById('addonList');
+  if(al)al.onclick=function(e){
+    var b=e.target.closest('[data-ad]');if(!b)return;
+    var id=b.getAttribute('data-ad'),i=sel.addons.indexOf(id);
+    if(i>=0)sel.addons.splice(i,1);else sel.addons.push(id);
+    b.classList.toggle('on',i<0);
+    applyPkgDurationLock();renderSlots();
+  };
+  var rl=document.getElementById('roomList');
+  if(rl)rl.onclick=function(e){
+    var b=e.target.closest('[data-r]');if(!b)return;
+    sel.room=b.getAttribute('data-r');
+    Array.prototype.forEach.call(rl.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+    renderSlots();
+  };
+  var dt=document.getElementById('b_date');
+  if(dt)dt.onchange=function(){if(this.value){sel.date=this.value;renderSlots();}};
+  var sg=document.getElementById('slotGrid');
+  if(sg)sg.onclick=function(e){
+    var b=e.target.closest('[data-m]');if(!b||b.disabled)return;
+    sel.start=+b.getAttribute('data-m');renderSlots();
+  };
+  var trB=document.getElementById('trBtn');
+  if(trB)trB.onclick=runCustomerTrack;
+  var q=new URLSearchParams(location.search);
+  if(q.get('track')==='1'){
+    document.getElementById('tr_phone').value=q.get('phone')||'';
+    document.getElementById('tr_date').value=q.get('date')||'';
+    document.getElementById('tr_otp').value=q.get('otp')||'';
+    runCustomerTrack();
+    var tc=document.getElementById('trBtn');if(tc&&tc.scrollIntoView)tc.scrollIntoView();
+  }
+  applyPkgDurationLock();
+  renderSlots();
+}
+
+document.getElementById('subBtn').onclick=async function(){
+  var nm0=(document.getElementById('b_name')||{value:''}).value.trim(),ph0=(document.getElementById('b_phone')||{value:''}).value.trim();
+  if(!nm0||ph0.replace(/\D/g,'').length<10){toast('Apna naam aur 10-digit WhatsApp number likho');return}
+  var pCheck=(D.packages||[]).find(function(x){return x.id===sel.pkg});
+  sel.dur=getPkgDur(pCheck)+extraAddonMins();
+  if(isBusy(sel.date,sel.room,sel.start,sel.dur)){toast('Ye slot booked hai, dusra time chuno');return}
+  var btn=this;btn.disabled=true;btn.textContent='Sending…';
   var nm=(document.getElementById('b_name')&&document.getElementById('b_name').value||'').trim();
   var ph=(document.getElementById('b_phone')&&document.getElementById('b_phone').value||'').trim();
   var gst=(document.getElementById('b_guests')&&document.getElementById('b_guests').value||'').trim();
@@ -251,6 +308,7 @@ function renderPage(){
   var hv=0;for(var i=0;i<seed.length;i++){hv=((hv<<5)-hv+seed.charCodeAt(i))|0;}
   var otpCode=String((Math.abs(hv)%9000)+1000);
   var noteWithOtp=(noteRaw?noteRaw+' · ':'')+'OTP:'+otpCode;
+  var occ=(document.getElementById('b_occ')&&document.getElementById('b_occ').value)||'Birthday';
   var rObj=(D.rooms||[]).find(function(x){return x.id===sel.room;});
   var pObj=(D.packages||[]).find(function(x){return x.id===sel.pkg;});
   var adNames=sel.addons.map(function(aid){var a=(D.addons||[]).find(function(x){return x.id===aid;});return a?{n:a.name,p:+a.price||0,q:1}:null;}).filter(Boolean);
@@ -260,7 +318,7 @@ function renderPage(){
     try{
       var res=await sb.rpc('public_submit_request',{
         p_cafe:CID,p_name:nm,p_phone:cleanPh,p_guests:gst,p_date:sel.date,p_room:sel.room,
-        p_start:sel.start,p_dur:sel.dur,p_occ:sel.occ||'Birthday',p_pkg:sel.pkg,p_addons:adNames,p_est_total:tot,p_note:noteWithOtp
+        p_start:sel.start,p_dur:sel.dur,p_occ:occ,p_pkg:sel.pkg,p_addons:adNames,p_est_total:tot,p_note:noteWithOtp
       });
       if(!res.error)savedToDb=true;
     }catch(err){}
@@ -291,36 +349,6 @@ function renderPage(){
     if(navigator.clipboard)navigator.clipboard.writeText(trackLink).catch(function(){});
     cpBtn.textContent='✓ Tracking Link Copied';
   };
-}
-
-document.getElementById('subBtn').onclick=async function(){
-  var nm=document.getElementById('b_name').value.trim(),ph=document.getElementById('b_phone').value.trim();
-  if(!nm||ph.replace(/\D/g,'').length<10){toast('Apna naam aur 10-digit WhatsApp number likho');return}
-  var pCheck=(D.packages||[]).find(function(x){return x.id===sel.pkg});
-  sel.dur=getPkgDur(pCheck)+extraAddonMins();
-  if(isBusy(sel.date,sel.room,sel.start,sel.dur)){toast('Ye slot booked hai, dusra time chuno');return}
-  var btn=this;btn.disabled=true;btn.textContent='Sending…';
-  var occ=document.getElementById('b_occ').value,gst=document.getElementById('b_guests').value.trim(),note=document.getElementById('b_note').value.trim();
-  var pObj=(D.packages||[]).find(function(x){return x.id===sel.pkg}),rObj=(D.rooms||[]).find(function(x){return x.id===sel.room});
-  var adNames=sel.addons.map(function(aid){var a=(D.addons||[]).find(function(x){return x.id===aid});return a?{n:a.name,p:+a.price||0,q:1}:null}).filter(Boolean);
-  var tot=calcTotal(),savedToDb=false;
-
-  if(sb&&CID){
-    try{
-      var res=await sb.rpc('public_submit_request',{
-        p_cafe:CID,p_name:nm,p_phone:ph,p_guests:gst,p_date:sel.date,p_room:sel.room,
-        p_start:sel.start,p_dur:sel.dur,p_occ:occ,p_pkg:sel.pkg,p_addons:adNames,p_est_total:tot,p_note:note
-      });
-      if(!res.error)savedToDb=true;
-    }catch(err){}
-  }
-
-  var waNum=String(D.owner_wa||'').replace(/\D/g,'');if(waNum.length===10)waNum='91'+waNum;
-  var waTxt='Namaste '+D.cafe+'! Online Booking Request:\nName: '+nm+'\nPhone: '+ph+'\nDate: '+dlabel(sel.date)+'\nTime: '+t12(sel.start)+' ('+(sel.dur/60)+'h)\nRoom: '+(rObj?rObj.name:sel.room)+'\nOccasion: '+occ+(gst?'\nGuests: '+gst:'')+(pObj?'\nPackage: '+pObj.name:'')+(adNames.length?'\nExtras: '+adNames.map(function(x){return x.n}).join(', '):'')+'\nEst. Total: Rs '+tot+(note?'\nNote: '+note:'');
-  var waUrl='https://wa.me/'+(waNum||'')+'?text='+encodeURIComponent(waTxt);
-
-  document.getElementById('estBar').style.display='none';
-  document.getElementById('app').innerHTML='<div class="card done"><div class="done-ic">✓</div><h2>Booking Request Sent!</h2><p style="color:var(--mut)">'+(savedToDb?'Aapki request <b>'+esc(D.cafe)+'</b> ke system me pahunch gayi hai. Jaldi hi confirmation mil jayega.':'Instant confirmation ke liye neeche WhatsApp par bhej dein.')+'</p><div style="background:var(--bg);border-radius:14px;padding:12px;text-align:left;font-size:13.5px;margin-top:12px"><b>'+dlabel(sel.date)+' · '+t12(sel.start)+'</b><br>Room: '+esc(rObj?rObj.name:'Room')+' · Est. ₹'+tot+'</div><a class="wa-btn" href="'+waUrl+'" target="_blank" rel="noopener">Confirm on WhatsApp</a></div>';
 };
 
 
