@@ -244,9 +244,10 @@ function renderPage(){
     waQ.href='https://wa.me/'+waNum0+'?text='+encodeURIComponent('Namaste '+D.cafe+'! Mujhe '+dlabel(sel.date)+' ke slot aur availability ke baare me jaankari chahiye.');
   }
   var tabsHtml='<div class="top-tabs"><button type="button" class="top-tab on" id="tabBookMode">Book Slot</button><button type="button" class="top-tab" id="tabTrackMode">Track Status · Bill · Invite</button></div>';
-  var trackPanelHtml='<div id="trackPanel" style="display:none"><div class="card"><h2>Track Booking (Mobile + Date)</h2><p class="pkg-d" style="margin:0 0 10px">Privacy ke liye apna 10-digit mobile number aur booking date daalein — match hone par Status, Bill aur Invitation Card khulega.</p>'+
+  var trackPanelHtml='<div id="trackPanel" style="display:none"><div class="card"><h2>Track Booking (Mobile + Date + 4-Digit OTP)</h2><p class="pkg-d" style="margin:0 0 10px">Privacy ke liye 10-digit mobile number, booking date aur WhatsApp confirmation me mila <b>4-digit OTP</b> zaroori hai.</p>'+
     '<div class="g2"><div><label style="margin-top:0">Mobile Number *</label><input id="tr_phone" type="tel" placeholder="10-digit mobile number"></div><div><label style="margin-top:0">Booking Date *</label><input id="tr_date" type="date" value="'+esc(sel.date)+'"></div></div>'+
-    '<button type="button" class="est-btn" style="width:100%;margin-top:12px" id="doTrackBtn">Check Status &amp; Bill</button>'+
+    '<div style="margin-top:10px"><label style="margin-top:0">4-Digit OTP (Compulsory) *</label><input id="tr_otp" type="tel" maxlength="6" placeholder="WhatsApp confirmation me bheja gaya 4-digit OTP"></div>'+
+    '<button type="button" class="est-btn" style="width:100%;margin-top:12px" id="doTrackBtn">Verify OTP &amp; Check Bill</button>'+
     '<div id="trackResult" style="margin-top:12px"></div></div></div>';
   var rulesCard=D.rules?'<div class="card"><h2>Booking Rules &amp; Policy</h2><p class="pkg-d" style="margin:0">'+esc(D.rules)+'</p></div>':'';
   document.getElementById('app').innerHTML=tabsHtml+'<div id="bookFormWrap">'+gal+pkgs+slotCard+formCard+rulesCard+'</div>'+trackPanelHtml;
@@ -308,6 +309,8 @@ document.getElementById('subBtn').onclick=async function(){
 async function runCustomerTrack(){
   var phRaw=document.getElementById('tr_phone').value.trim();
   var dtVal=document.getElementById('tr_date').value;
+  var otpInp=document.getElementById('tr_otp');
+  var otpVal=(otpInp?otpInp.value:'').replace(/\D/g,'').trim();
   var digits=phRaw.replace(/\D/g,'');
   if(digits.length>10)digits=digits.slice(-10);
   var out=document.getElementById('trackResult');
@@ -315,14 +318,37 @@ async function runCustomerTrack(){
     out.innerHTML='<div class="bill-box" style="color:#DC2626">Kripya sahi 10-digit mobile number aur booking date chunein.</div>';
     return;
   }
-  out.innerHTML='<div class="bill-box">Checking status…</div>';
+  if(otpVal.length<4){
+    out.innerHTML='<div class="bill-box" style="color:#DC2626">Bina 4-digit OTP ke booking track nahi ho sakti — WhatsApp confirmation message me bheja gaya OTP daalein.</div>';
+    return;
+  }
+  out.innerHTML='<div class="bill-box">Verifying OTP &amp; status…</div>';
   var rec=null;
-  if(sb&&CID){
+  if(sb){
     try{
-      var r=await sb.rpc('public_track_booking',{p_cafe:CID,p_phone:digits,p_date:dtVal});
-      if(!r.error&&r.data&&r.data.found)rec=r.data;
-      else if(!r.error&&r.data&&r.data.message){
-        out.innerHTML='<div class="bill-box">'+esc(r.data.message)+'</div>';
+      var rAny=await sb.rpc('public_track_booking_any',{p_phone:digits,p_otp:otpVal});
+      if(!rAny.error&&rAny.data&&rAny.data.ok&&rAny.data.booking){
+        var bObj=rAny.data.booking;
+        if(!dtVal||!bObj.event_date||bObj.event_date===dtVal){
+          rec={
+            found:true,
+            booking_id:bObj.booking_id||bObj.ref_code||'',
+            status:bObj.status||'confirmed',
+            date:bObj.event_date||dtVal,
+            start:bObj.start_min||0,
+            dur:bObj.dur_min||120,
+            room:bObj.room||'',
+            occasion:bObj.occasion||'Celebration',
+            package_name:bObj.package_name||'',
+            total_amount:+(bObj.total_amount||0),
+            advance_paid:+(bObj.advance_paid||0),
+            balance_due:+(bObj.balance_due||0),
+            cafe_name:bObj.cafe_name||D.name||'',
+            cafe_loc:bObj.cafe_loc||D.loc||''
+          };
+        }
+      }else if(!rAny.error&&rAny.data&&rAny.data.error){
+        out.innerHTML='<div class="bill-box" style="color:#DC2626">'+esc(rAny.data.error)+'</div>';
         return;
       }
     }catch(e){}

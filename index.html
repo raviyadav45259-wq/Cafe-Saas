@@ -588,7 +588,13 @@ body.search-focus-mode .site-foot{
     <div style="display:grid;gap:9px">
       <div><label class="lbl" for="ev_c_name">Client / Bhai Name</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
       <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
-      <div><label class="lbl" for="ev_c_addr">Event Address / Venue</label><input id="ev_c_addr" type="text" placeholder="Jahan decoration karna hai (optional)"></div>
+      <div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+    <label class="lbl" for="ev_c_addr" style="margin:0">Event Address / Venue</label>
+    <button type="button" class="btn-s" id="evUseGpsBtn" style="padding:4px 9px;font-size:11px">📍 Current GPS</button>
+  </div>
+  <input id="ev_c_addr" type="text" placeholder="Address likhein ya Current GPS dabayein (optional)">
+</div>
       <div><label class="lbl" for="ev_c_date">Event Date</label><input id="ev_c_date" type="date"></div>
       <div><label class="lbl" for="ev_c_decor">Decoration Summary</label><input id="ev_c_decor" type="text" placeholder="Theme, stage, backdrop, lights…"></div>
       <div><label class="lbl" for="ev_c_balloon">Balloon Decoration Details</label><input id="ev_c_balloon" type="text" placeholder="Arch, garland, helium, colors…"></div>
@@ -1512,6 +1518,25 @@ body.search-focus-mode .site-foot{
       if(epPage)epPage.style.display='block';
       document.getElementById('evSendOut').innerHTML='';
     }
+    var gpsBtn=document.getElementById('evUseGpsBtn');
+    if(gpsBtn)gpsBtn.onclick=function(){
+      var aInp=document.getElementById('ev_c_addr');
+      if(!navigator.geolocation){if(aInp&&!aInp.value)aInp.placeholder='GPS supported nahi — address type karein';return;}
+      gpsBtn.textContent='Locating…';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat=pos.coords.latitude.toFixed(5),lng=pos.coords.longitude.toFixed(5);
+        var mapUrl='https://maps.google.com/?q='+lat+','+lng;
+        if(aInp){
+          var cur=(aInp.value||'').trim();
+          aInp.value=cur?(cur+' ('+mapUrl+')'):mapUrl;
+        }
+        gpsBtn.textContent='📍 GPS Added';
+      },function(){
+        gpsBtn.textContent='📍 Current GPS';
+        var out=document.getElementById('evSendOut');
+        if(out)out.innerHTML='<div class="err">GPS permission nahi mili — address manually type karein.</div>';
+      },{timeout:8000});
+    };
     var evBtn=document.getElementById('evSendBtn');
     if(evBtn)evBtn.onclick=async function(){
       var out=document.getElementById('evSendOut');

@@ -934,6 +934,172 @@ function getClientEventLink(){
   var base=location.href.split('?')[0].replace(/app\.html.*$/,'');
   return base+'index.html?event=1&c='+encodeURIComponent(UID||'');
 }
+
+function recordQuoteVersion(ev, reasonNote){
+  if(!ev)return;
+  if(!Array.isArray(ev.quoteHistory))ev.quoteHistory=[];
+  var prev=ev.quoteHistory.length?ev.quoteHistory[ev.quoteHistory.length-1]:null;
+  var verNum=(ev.quoteHistory.length||0)+1;
+  var itemsArr=(Array.isArray(ev.items)?ev.items:[]).map(function(it){
+    return {name:String((it&&it.name)||'').trim(),price:+(it&&it.price)||0};
+  }).filter(function(it){return it.name||it.price>0;});
+  var snap={
+    v:verNum,
+    at:new Date().toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+    budget:+(ev.budget||0)||0,
+    paid:+(ev.paid||0)||0,
+    decor:String(ev.decorSummary||'').trim(),
+    balloon:String(ev.balloonNote||'').trim(),
+    itemsCount:itemsArr.length,
+    itemsSum:itemsArr.reduce(function(a,b){return a+(+b.price||0)},0),
+    changes:[]
+  };
+  if(!prev){
+    snap.changes.push('Initial quotation (v1)');
+  }else{
+    if(prev.budget!==snap.budget){
+      var diff=snap.budget-prev.budget;
+      snap.changes.push('Budget ₹'+prev.budget.toLocaleString('en-IN')+' → ₹'+snap.budget.toLocaleString('en-IN')+' ('+(diff>=0?'+':'')+'₹'+diff.toLocaleString('en-IN')+')');
+    }
+    if(prev.itemsSum!==snap.itemsSum||prev.itemsCount!==snap.itemsCount){
+      snap.changes.push('Items ₹'+snap.itemsSum.toLocaleString('en-IN')+' ('+snap.itemsCount+' items)');
+    }
+    if(prev.decor!==snap.decor&&snap.decor)snap.changes.push('Decor: '+snap.decor);
+    if(prev.balloon!==snap.balloon&&snap.balloon)snap.changes.push('Balloons: '+snap.balloon);
+    if(reasonNote&&String(reasonNote).trim())snap.changes.push('Note: '+String(reasonNote).trim());
+    if(!snap.changes.length)snap.changes.push('Details updated');
+  }
+  ev.quoteVer=verNum;
+  ev.quoteHistory.push(snap);
+}
+function buildSimplePdfBlob(lines){
+  function pdfEsc(s){
+    return String(s||'').replace(/[^\x20-\x7E]/g,' ').replace(/([\\()])/g,'\\$1');
+  }
+  var ops=['BT','/F1 15 Tf','42 790 Td'];
+  lines.slice(0,46).forEach(function(ln,idx){
+    if(idx===0){ops.push('('+pdfEsc(ln)+') Tj');}
+    else if(idx===1){ops.push('/F1 10 Tf','0 -18 Td','('+pdfEsc(ln)+') Tj');}
+    else{ops.push('0 -15 Td','('+pdfEsc(ln)+') Tj');}
+  });
+  ops.push('ET');
+  var streamStr=ops.join('\n');
+  var obj1='1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+  var obj2='2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+  var obj3='3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n';
+  var obj4='4 0 obj\n<< /Length '+streamStr.length+' >>\nstream\n'+streamStr+'\nendstream\nendobj\n';
+  var obj5='5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
+  var pdf='%PDF-1.4\n';
+  var offsets=[0];
+  [obj1,obj2,obj3,obj4,obj5].forEach(function(o){
+    offsets.push(pdf.length);
+    pdf+=o;
+  });
+  var xrefPos=pdf.length;
+  pdf+='xref\n0 6\n0000000000 65535 f \n';
+  for(var k=1;k<offsets.length;k++){
+    pdf+=String(offsets[k]).padStart(10,'0')+' 00000 n \n';
+  }
+  pdf+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF';
+  return new Blob([pdf],{type:'application/pdf'});
+}
+function shareEventPdf(ev, kind){
+  var br=getEvBrand(), m=calcEvMetrics(ev);
+  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
+  var hist=Array.isArray(ev.quoteHistory)?ev.quoteHistory:[];
+  var latestChanges=(hist.length&&hist[hist.length-1].changes)?hist[hist.length-1].changes.join('; '):'';
+  var docTitle=kind==='quote'?'QUOTATION (v'+vNum+')':'FINAL INVOICE / BILL';
+  var pdfLines=[
+    br.name+' - '+docTitle,
+    (br.addr?br.addr+' | ':'')+(br.phone?'Ph: '+br.phone:''),
+    '----------------------------------------------------------------',
+    'Client: '+(ev.clientName||'Client')+'   Phone: '+(ev.clientPhone||'-'),
+    'Venue / Location: '+(ev.clientAddr||'-'),
+    'Event Date: '+(ev.eventDate||'-'),
+    'Decoration: '+(ev.decorSummary||'-'),
+    'Balloon Decor: '+(ev.balloonNote||'-')
+  ];
+  if(kind==='quote'){
+    pdfLines.push('Version: v'+vNum+(latestChanges?' ('+latestChanges+')':''));
+  }
+  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
+    return it&&(String(it.name||'').trim()||+(it.price||0)>0);
+  });
+  if(validItems.length){
+    pdfLines.push('----------------------------------------------------------------');
+    pdfLines.push('ITEMS:');
+    validItems.forEach(function(it){
+      pdfLines.push('  * '+(String(it.name||'Item').trim())+' : Rs '+(+(it.price||0)||0));
+    });
+  }
+  pdfLines.push('----------------------------------------------------------------');
+  pdfLines.push((kind==='quote'?'Quoted Total: Rs ':'Bill Total: Rs ')+m.budget);
+  if(kind!=='quote'){
+    pdfLines.push('Paid / Advance: Rs '+m.paid);
+    pdfLines.push('Balance Due: Rs '+m.due);
+  }
+  if(ev.billNote)pdfLines.push('Note: '+ev.billNote);
+  pdfLines.push(br.footer||'Thank you!');
+
+  var blob=buildSimplePdfBlob(pdfLines);
+  var fname=(kind==='quote'?'Quotation-v'+vNum+'-':'Final-Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=fname;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
+
+  var waMsg=buildEventDocText(ev,kind)+(kind==='quote'?'\nVersion: v'+vNum+(latestChanges?'\nChanges: '+latestChanges:''):'')+'\n(PDF generated & downloaded: '+fname+')';
+  sendWA(ev.clientPhone,waMsg);
+}
+function openCleanEventPrintView(ev, kind){
+  var br=getEvBrand(), m=calcEvMetrics(ev);
+  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
+  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(String(it.name||'').trim()||+(it.price||0)>0)});
+  var logoHtml=(S.evProfile&&S.evProfile.logo)?'<img src="'+S.evProfile.logo+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover">':'';
+  var htmlDoc=
+    '<div id="evPrintArea" style="background:#fff;color:#111;padding:18px;border-radius:14px;border:1px solid #ddd">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb;padding-bottom:10px">'+
+        '<div style="display:flex;align-items:center;gap:10px">'+logoHtml+'<div><b style="font-size:17px">'+esc(br.name)+'</b><div style="font-size:12px;color:#555">'+esc(br.addr||'')+(br.phone?' · '+esc(br.phone):'')+'</div></div></div>'+
+        '<span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#eef2ff;color:#3730a3">'+(kind==='quote'?'QUOTE v'+vNum:'FINAL BILL')+'</span>'+
+      '</div>'+
+      '<div style="margin-top:10px;font-size:13px;line-height:1.55">'+
+        (ev.clientName?'<div><b>Client:</b> '+esc(ev.clientName)+(ev.clientPhone?' ('+esc(ev.clientPhone)+')':'')+'</div>':'')+
+        (ev.clientAddr?'<div><b>Venue:</b> '+esc(ev.clientAddr)+'</div>':'')+
+        (ev.eventDate?'<div><b>Date:</b> '+esc(ev.eventDate)+'</div>':'')+
+        (ev.decorSummary?'<div><b>Decor:</b> '+esc(ev.decorSummary)+'</div>':'')+
+        (ev.balloonNote?'<div><b>Balloons:</b> '+esc(ev.balloonNote)+'</div>':'')+
+      '</div>'+
+      (validItems.length?
+        '<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px">'+
+          '<thead><tr style="border-bottom:1px solid #d1d5db;text-align:left"><th>Item</th><th style="text-align:right">Amount</th></tr></thead>'+
+          '<tbody>'+validItems.map(function(it){return '<tr style="border-bottom:1px dashed #e5e7eb"><td style="padding:6px 0">'+esc(it.name||'Item')+'</td><td style="padding:6px 0;text-align:right"><b>₹'+(+(it.price||0)||0).toLocaleString('en-IN')+'</b></td></tr>'}).join('')+'</tbody>'+
+        '</table>'
+      :'')+
+      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:13px">'+
+        '<div style="display:flex;justify-content:space-between"><span>Total</span><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
+        (kind!=='quote'?'<div style="display:flex;justify-content:space-between;color:#15803d"><span>Paid</span><b>₹'+m.paid.toLocaleString('en-IN')+'</b></div><div style="display:flex;justify-content:space-between;color:#b91c1c"><span>Balance Due</span><b>₹'+m.due.toLocaleString('en-IN')+'</b></div>':'')+
+      '</div>'+
+      '<div style="margin-top:12px;text-align:center;font-size:12px;color:#666">'+esc(br.footer||'Thank you!')+'</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+      '<button type="button" class="pri" style="margin:0" id="evDoPrintOnlyBtn">Print This Bill Only</button>'+
+      '<button type="button" class="pri wa" style="margin:0" id="evDownloadPdfFromPrintBtn">PDF + WhatsApp</button>'+
+    '</div>';
+  openSh(htmlDoc);
+  var pBtn=document.getElementById('evDoPrintOnlyBtn');
+  if(pBtn)pBtn.onclick=function(){
+    var area=document.getElementById('evPrintArea');
+    if(!area){window.print();return;}
+    var w=window.open('','_blank','width=640,height=800');
+    if(!w){window.print();return;}
+    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'</body></html>');
+    w.document.close();w.focus();w.print();
+  };
+  var dBtn=document.getElementById('evDownloadPdfFromPrintBtn');
+  if(dBtn)dBtn.onclick=function(){shareEventPdf(ev,kind);};
+}
+
 function buildEventDocText(ev, kind){
   var br=getEvBrand(), m=calcEvMetrics(ev);
   var opt=ev.billOpts||{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
@@ -1037,13 +1203,21 @@ function openEventBillModal(evId, initialMode){
         chk('paid','Advance / Paid')+chk('due','Balance Due')+chk('note','Bill Note')+
       '</div>'+
     '</div>'+
+    (Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length?
+      '<div style="margin-top:10px;background:var(--bg);padding:9px 11px;border-radius:12px;font-size:12px">'+
+        '<b>Auto Version Log (v'+(ev.quoteVer||ev.quoteHistory.length)+')</b>'+
+        ev.quoteHistory.slice().reverse().map(function(h){
+          return '<div style="margin-top:4px;border-top:1px dashed var(--sep);padding-top:4px"><b>v'+h.v+'</b> · <span style="color:var(--mut)">'+esc(h.at||'')+'</span> · ₹'+(+(h.budget||0)).toLocaleString('en-IN')+'<br><span style="color:var(--tx)">'+esc((h.changes||[]).join(' | '))+'</span></div>';
+        }).join('')+
+      '</div>'
+    :'')+
     '<div class="g2" style="margin-top:12px">'+
-      '<button type="button" id="ebSaveOnlyBtn">Save Changes</button>'+
-      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">Send Quotation (WA)</button>'+
+      '<button type="button" id="ebSaveOnlyBtn">Save (Auto v+1)</button>'+
+      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">PDF Quote + WA</button>'+
     '</div>'+
     '<div class="g2" style="margin-top:8px">'+
-      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">Share Final Bill (WA)</button>'+
-      '<button type="button" style="margin:0" id="ebPrintBtn">Print / Save Bill</button>'+
+      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">PDF Bill + WA</button>'+
+      '<button type="button" style="margin:0" id="ebPrintBtn">Clean Bill Print</button>'+
     '</div>'
   );
   renderRows();
@@ -1101,12 +1275,13 @@ function openEventBillModal(evId, initialMode){
     document.querySelectorAll('#sh [data-bopt]').forEach(function(cb){
       ev.billOpts[cb.dataset.bopt]=cb.checked;
     });
+    recordQuoteVersion(ev,ev.billNote);
     save();renderEventMode();
   }
-  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
-  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'quote'));};
-  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'bill'));};
-  document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();window.print();};
+  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Saved v'+(ev.quoteVer||1));};
+  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();shareEventPdf(ev,'quote');};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();shareEventPdf(ev,'bill');};
+  document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();openCleanEventPrintView(ev,'bill');};
 }
 function renderEventMode(){
   var wrap=document.getElementById('eventModeWrap');
@@ -1165,21 +1340,16 @@ function renderEventMode(){
 
   var listHtml=mEvs.length?mEvs.map(function(ev){
     var m=calcEvMetrics(ev);
-    var mPct=m.budget>0?Math.round((m.profit/m.budget)*100):0;
-    var mTag=m.budget>0?(mPct>=40?'<span class="badge ok">High Margin '+mPct+'%</span>':mPct<15?'<span class="badge wn">Low Margin '+mPct+'%</span>':'<span class="badge">Margin '+mPct+'%</span>'):'';
-    var vp=+(ev.vendorPaid||0)||0;
-    var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
-    var m=calcEvMetrics(ev);
     var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
     return '<div style="border-top:1px dashed var(--sep);padding:10px 0;font-size:13px">'+
       '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(ev.eventDate||'No Date')+' · '+esc(ev.clientName||'Client')+'</b><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
-      (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+(ev.setupTime?' · Setup: '+esc(ev.setupTime):'')+'</div>':'')+(ev.setupTime&&!ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Setup Time: '+esc(ev.setupTime)+'</div>':'')+
+      (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+'</div>':'')+
       (ev.decorSummary?'<div style="margin-top:3px">Decor: '+esc(ev.decorSummary)+'</div>':'')+
       (ev.balloonNote?'<div style="color:var(--mut);font-size:12px">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
       (itList.length?'<div style="margin-top:4px;font-size:12px;color:var(--mut)">Items: '+itList.map(function(x){return esc(x.name)+' ₹'+(+(x.price||0)||0)}).join(' · ')+'</div>':'')+
       (ev.costNotes?'<div style="color:var(--mut);font-size:12px">Cost Breakup: '+esc(ev.costNotes)+'</div>':'')+
       (ev.revNote?'<div style="color:var(--blue);font-size:12px">Revision: '+esc(ev.revNote)+'</div>':'')+
-      '<div style="margin-top:4px;font-size:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span>Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Margin: <b style="color:'+(m.profit>=0?'var(--green)':'var(--red)')+'">₹'+m.profit.toLocaleString('en-IN')+'</b> · Vendor Paid: <b>₹'+vp.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></span>'+mTag+'</div>'+
+      '<div style="margin-top:4px;font-size:12px">Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Margin: <b style="color:'+(m.profit>=0?'var(--green)':'var(--red)')+'">₹'+m.profit.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
         '<button type="button" data-evquote="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">Quote / Edit</button>'+
         '<button type="button" data-evbill="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;background:var(--green);color:#fff;border:0">Final Bill</button>'+
@@ -1210,7 +1380,7 @@ function renderEventMode(){
           '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
         '</div>'+
         '<div class="g2">'+
-          '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
+          '<div><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><label style="margin-top:0">Event Address</label><button type="button" id="evAddGpsBtn" style="padding:3px 8px;font-size:11px;border-radius:8px">📍 GPS</button></div><input id="ev_a" placeholder="Address ya GPS (optional)"></div>'+
           '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':date)+'"></div>'+
         '</div>'+
         '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
@@ -1222,10 +1392,6 @@ function renderEventMode(){
         '<div class="g2">'+
           '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
           '<div><label>Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Setup Timing</label><input id="ev_setup" placeholder="e.g. 2:00 PM"></div>'+
-          '<div><label>Vendor / Helper Paid (₹)</label><input id="ev_vp" type="number" placeholder="0"></div>'+
         '</div>'+
         '<div class="g2">'+
           '<div><label>Cost Breakup Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights…"></div>'+
@@ -1273,6 +1439,9 @@ function renderEventMode(){
           '<div><label>Event Office / Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'" placeholder="Optional"></div>'+
           '<div><label>Bill Footer Line</label><input id="ep_foot" value="'+esc((S.evProfile&&S.evProfile.footer)||'Thank you!')+'"></div>'+
         '</div>'+
+        '<label>Event Logo (Optional — alag event brand ke liye)</label>'+
+        '<input id="ep_logo" type="file" accept="image/*" style="padding:6px;font-size:12px">'+
+        ((S.evProfile&&S.evProfile.logo)?'<div style="margin-top:6px"><img src="'+S.evProfile.logo+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover"></div>':'')+
         '<button type="button" class="pri" id="epSaveBtn">Save Event Profile</button>'+
       '</div>'+
       '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+(fb.rating||5)+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
@@ -1301,13 +1470,36 @@ function renderEventMode(){
   };
   var epSave=document.getElementById('epSaveBtn');
   if(epSave)epSave.onclick=function(){
-    S.evProfile={
-      name:(document.getElementById('ep_name').value||'').trim(),
-      phone:(document.getElementById('ep_phone').value||'').trim(),
-      addr:(document.getElementById('ep_addr').value||'').trim(),
-      footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!'
+    var curLogo=(S.evProfile&&S.evProfile.logo)||'';
+    var fInp=document.getElementById('ep_logo');
+    var doneSave=function(logoVal){
+      S.evProfile={
+        name:(document.getElementById('ep_name').value||'').trim(),
+        phone:(document.getElementById('ep_phone').value||'').trim(),
+        addr:(document.getElementById('ep_addr').value||'').trim(),
+        footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!',
+        logo:logoVal||curLogo
+      };
+      save();renderEventMode();toast('Event profile & logo saved');
     };
-    save();renderEventMode();toast('Event business profile saved');
+    if(fInp&&fInp.files&&fInp.files[0]){
+      var rd=new FileReader();
+      rd.onload=function(){doneSave(rd.result);};
+      rd.readAsDataURL(fInp.files[0]);
+    }else{
+      doneSave(curLogo);
+    }
+  };
+  var evGpsBtn=document.getElementById('evAddGpsBtn');
+  if(evGpsBtn)evGpsBtn.onclick=function(){
+    var aEl=document.getElementById('ev_a');
+    if(!navigator.geolocation||!aEl)return;
+    evGpsBtn.textContent='…';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var u='https://maps.google.com/?q='+pos.coords.latitude.toFixed(5)+','+pos.coords.longitude.toFixed(5);
+      aEl.value=aEl.value?(aEl.value+' ('+u+')'):u;
+      evGpsBtn.textContent='✓ GPS';
+    },function(){evGpsBtn.textContent='📍 GPS';},{timeout:8000});
   };
   var saveEvBtn=document.getElementById('evSaveBtn');
   if(saveEvBtn)saveEvBtn.onclick=function(){
@@ -1323,14 +1515,13 @@ function renderEventMode(){
       costing:+(document.getElementById('ev_cst')&&document.getElementById('ev_cst').value||0)||0,
       paid:+(document.getElementById('ev_pd')&&document.getElementById('ev_pd').value||0)||0,
       billNote:(document.getElementById('ev_nt')&&document.getElementById('ev_nt').value||'').trim(),
-      setupTime:(document.getElementById('ev_setup')&&document.getElementById('ev_setup').value||'').trim(),
-      vendorPaid:+(document.getElementById('ev_vp')&&document.getElementById('ev_vp').value||0)||0,
       costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
       revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
       items:[],
       billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
     };
-    S.events.unshift(item);save();renderEventMode();toast('Event saved');
+    recordQuoteVersion(item,'New event entry');
+    S.events.unshift(item);save();renderEventMode();toast('Event saved (v1)');
   };
   wrap.onclick=async function(e){
     var et=e.target.closest('[data-evtab]');
@@ -1987,24 +2178,6 @@ async function boot(){
     }
   };
 })();
-
-(function initReturningGuestAutofill(){
-  document.addEventListener('input',function(e){
-    if(!e.target||e.target.id!=='f_phone')return;
-    var ph=String(e.target.value||'').replace(/[^0-9]/g,'');
-    if(ph.length<10||!S||!Array.isArray(S.bookings))return;
-    var match=S.bookings.slice().reverse().find(function(b){
-      return String(b.phone||'').replace(/[^0-9]/g,'').slice(-10)===ph.slice(-10);
-    });
-    if(match){
-      var nmEl=document.getElementById('f_name');
-      if(nmEl&&!nmEl.value.trim()&&match.name)nmEl.value=match.name;
-      var occEl=document.getElementById('f_occ');
-      if(occEl&&match.occ)occEl.value=match.occ;
-    }
-  });
-})();
-
 boot();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
