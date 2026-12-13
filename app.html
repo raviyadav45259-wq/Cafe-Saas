@@ -268,6 +268,25 @@ nav button.on{color:var(--blue)}
   .fx-orb,.card,.cafe,.bn-panel,.kpi,.pri,.go,.btn.pri,.est-btn{animation:none!important;transition:none!important}
 }
 
+
+#evBottomDock{
+  display:none;position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:34;background:var(--glass);backdrop-filter:blur(18px);
+  border:1px solid var(--sep);border-radius:18px;padding:6px 8px;
+  align-items:center;justify-content:space-around;box-shadow:var(--sh2);
+}
+#evBottomDock.show{display:flex}
+#evBottomDock button{
+  background:transparent;border:0;padding:7px 8px;border-radius:11px;
+  font-size:11px;font-weight:700;color:var(--mut);
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;
+}
+#evBottomDock button.on{background:var(--brandSoft);color:var(--brand)}
+#evBottomDock button.evfab{
+  width:44px;height:44px;min-width:44px;border-radius:13px;padding:0;
+  background:var(--purple);color:#fff;font-size:22px;font-weight:700;justify-content:center;
+}
+
 </style>
 </head>
 <body>
@@ -1269,7 +1288,16 @@ function openCleanEventPrintView(ev, kind){
     if(!area){window.print();return;}
     var w=window.open('','_blank','width=640,height=800');
     if(!w){window.print();return;}
-    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'</body></html>');
+    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'
+<div id="evBottomDock" aria-label="Event Mode Navigation">
+  <button type="button" data-evdock="events" class="on"><span>🏠</span><span>Home</span></button>
+  <button type="button" data-evdock="billing"><span>🧾</span><span>Quote/Bill</span></button>
+  <button type="button" data-evdock="new" class="evfab" title="New Event">+</button>
+  <button type="button" data-evdock="expenses"><span>💸</span><span>Expenses</span></button>
+  <button type="button" data-evdock="settings"><span>⚙️</span><span>Settings</span></button>
+</div>
+
+</body></html>');
     w.document.close();w.focus();w.print();
   };
   var dBtn=document.getElementById('evDownloadPdfFromPrintBtn');
@@ -1490,13 +1518,7 @@ function renderEventMode(){
     ['billing','Billing'],
     ['growth','Growth']
   ];
-  var subTabBar='<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px">'+
-    subTabs.map(function(st){
-      var act=(evSubTab===st[0]);
-      return '<button type="button" data-evtab="'+st[0]+'" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;'+(act?'background:var(--purple);color:#fff;border-color:var(--purple)':'background:var(--sf);color:var(--tx)')+'">'+st[1]+'</button>';
-    }).join('')+
-  '</div>';
-
+  
   var dayBarsHtml=mEvs.length
     ?mEvs.map(function(ev){
       var m=calcEvMetrics(ev);
@@ -1668,7 +1690,7 @@ function renderEventMode(){
       '<button type="button" class="'+(evSubTab==='settings'?'on':'')+'" data-evsub="settings">Settings</button>'+
     '</div>';
 
-  wrap.innerHTML=evReqBannerHtml+evSubNavHtml+
+  wrap.innerHTML=evReqBannerHtml+
     '<div class="card" style="padding:12px 14px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
         '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Cafe data se alag · Month: '+esc(evMonth||'All')+'</div></div>'+
@@ -1821,6 +1843,15 @@ function renderEventMode(){
       save();renderEventMode();toast('Event removed');
     }
   };
+}
+function syncEvDock(){
+  var dock=document.getElementById('evBottomDock');
+  var isEv=(typeof dashMode!=='undefined'&&dashMode==='event');
+  if(!dock)return;
+  dock.classList.toggle('show',isEv);
+  dock.querySelectorAll('[data-evdock]').forEach(function(b){
+    b.classList.toggle('on',b.dataset.evdock===evSubTab);
+  });
 }
 function applyDashMode(){
   var bar=document.getElementById('modeSwitchBar');
@@ -2453,6 +2484,53 @@ async function boot(){
     }
   };
 })();
+
+(function bindEvDockAndReqButtons(){
+  document.addEventListener('click',function(e){
+    var qBtn=e.target.closest('#sh [data-evreqquote]');
+    if(qBtn&&typeof S!=='undefined'&&S&&Array.isArray(S.events)){
+      var evId=qBtn.dataset.evreqquote;
+      var targetEv=S.events.find(function(x){return String(x.id)===String(evId)});
+      if(targetEv){
+        targetEv.reviewedByOwner=true;
+        targetEv.status='quoted';
+        if(typeof save==='function')save();
+        if(typeof openEventBillModal==='function')openEventBillModal(targetEv.id,'quote');
+      }
+      return;
+    }
+    var dBtn=e.target.closest('#sh [data-evreqdone]');
+    if(dBtn&&typeof S!=='undefined'&&S&&Array.isArray(S.events)){
+      var evId2=dBtn.dataset.evreqdone;
+      var targetEv2=S.events.find(function(x){return String(x.id)===String(evId2)});
+      if(targetEv2){
+        targetEv2.reviewedByOwner=true;
+        if(typeof save==='function')save();
+        if(typeof renderEventMode==='function')renderEventMode();
+        if(typeof openEventClientRequestsSheet==='function')openEventClientRequestsSheet();
+        if(typeof toast==='function')toast('Marked reviewed');
+      }
+      return;
+    }
+    var db=e.target.closest('#evBottomDock [data-evdock]');
+    if(!db)return;
+    var act=db.dataset.evdock;
+    if(act==='new'){
+      evSubTab='events';
+      evFormOpen=true;
+      if(typeof renderEventMode==='function')renderEventMode();
+      syncEvDock();
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+    evSubTab=act;
+    if(typeof renderEventMode==='function')renderEventMode();
+    syncEvDock();
+    window.scrollTo({top:0,behavior:'smooth'});
+  },true);
+  setInterval(syncEvDock,400);
+})();
+
 boot();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});

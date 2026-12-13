@@ -1666,7 +1666,53 @@ body.search-focus-mode .site-foot{
         if(r.error||!r.data||!r.data.ok){
           out.innerHTML='<div class="err">'+(r.error?esc(r.error.message):'Submit nahi ho paya')+'</div>';
         }else{
-          out.innerHTML='<div class="okmsg">✓ Details cafe dashboard ke Event Mode me pahunch gayi hain!</div>';
+          var subPhone=payload.p_client_phone;
+          var subName=payload.p_client_name;
+          out.innerHTML='<div class="okmsg">Submitted to Event Owner</div>'+
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+              '<button type="button" class="btn-s" id="evCloseAfterSubmitBtn">Close Form</button>'+
+              '<button type="button" class="btn-cb" id="evTrackSubmittedBtn">Track Quotation &amp; Details</button>'+
+            '</div>'+
+            '<div id="evClientTrackBox" style="margin-top:10px"></div>';
+          var clBtn=document.getElementById('evCloseAfterSubmitBtn');
+          if(clBtn)clBtn.onclick=function(){
+            var pageEl=document.getElementById('eventClientPage');
+            if(pageEl)pageEl.style.display='none';
+          };
+          var trSubBtn=document.getElementById('evTrackSubmittedBtn');
+          if(trSubBtn)trSubBtn.onclick=async function(){
+            var box=document.getElementById('evClientTrackBox');
+            if(!box)return;
+            box.innerHTML='<div style="font-size:12px;color:var(--mut)">Checking quotation &amp; details…</div>';
+            try{
+              var r=await sb.from('cafe_data').select('data').eq('cafe_id',evCid).maybeSingle();
+              var d=(r&&r.data&&r.data.data)||null;
+              var list=(d&&Array.isArray(d.events))?d.events:[];
+              var matched=list.filter(function(x){
+                var pMatch=subPhone&&String(x.clientPhone||'').replace(/\D/g,'').slice(-10)===subPhone.replace(/\D/g,'').slice(-10);
+                var nMatch=subName&&String(x.clientName||'').trim().toLowerCase()===subName.trim().toLowerCase();
+                return pMatch||nMatch;
+              });
+              if(!matched.length){
+                box.innerHTML='<div style="font-size:12px;color:var(--mut)">Submitted to Event Owner — quotation banne par yahan dikhega.</div>';
+                return;
+              }
+              box.innerHTML=matched.map(function(ev){
+                var itemsHtml=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(it.name||+it.price>0)}).map(function(it){
+                  return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--sep)"><span>'+esc(it.name||'Item')+'</span><b>₹'+(+(it.price||0)||0).toLocaleString('en-IN')+'</b></div>';
+                }).join('');
+                return '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px;font-size:12.5px">'+
+                  '<div><b>'+esc(ev.clientName||'Event')+'</b> · Status: <b>'+esc(ev.status||'Submitted to Event Owner')+'</b></div>'+
+                  (ev.eventDate?'<div style="color:var(--mut)">Date: '+esc(ev.eventDate)+'</div>':'')+
+                  (ev.decorSummary?'<div>Decor: '+esc(ev.decorSummary)+'</div>':'')+
+                  (itemsHtml?'<div style="margin-top:6px">'+itemsHtml+'</div>':'')+
+                  '<div style="margin-top:6px"><b>Quoted / Total: ₹'+(+(ev.budget||0)||0).toLocaleString('en-IN')+'</b></div>'+
+                '</div>';
+              }).join('');
+            }catch(err){
+              box.innerHTML='<div class="err">Status check nahi ho paya — thodi der baad try karein.</div>';
+            }
+          };
         }
       }catch(e){
         out.innerHTML='<div class="err">Network error — dobara try karein.</div>';
