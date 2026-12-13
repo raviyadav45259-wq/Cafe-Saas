@@ -1503,6 +1503,32 @@ body.search-focus-mode .site-foot{
     openModalById('trackBookingModal');
   }
 
+  async function prFindEvents(ph,otp){
+    if(!sb)return [];
+    try{
+      var r=await sb.rpc('public_track_event_any',{p_phone:ph,p_otp:otp});
+      if(!r.error&&Array.isArray(r.data))return r.data;
+    }catch(e){}
+    var found=[];
+    try{
+      var rc=await sb.from('cafe_data').select('cafe_id,data').limit(50);
+      if(!rc.error&&Array.isArray(rc.data)){
+        rc.data.forEach(function(row){
+          var dd=row&&row.data;
+          if(typeof dd==='string'){try{dd=JSON.parse(dd)}catch(pe){}}
+          if(dd&&Array.isArray(dd.events)){
+            dd.events.forEach(function(x){
+              if(!x)return;
+              var xp=String(x.clientPhone||'').replace(/\D/g,'').slice(-10);
+              if(xp===ph&&(String(x.otp||'')===otp||JSON.stringify(x).indexOf('OTP:'+otp)>=0))found.push(x);
+            });
+          }
+        });
+      }
+    }catch(e2){}
+    return found;
+  }
+
   async function executeTrackQuery(){
     var phRaw=document.getElementById('idx_tr_phone').value.trim();
     var otpVal=document.getElementById('idx_tr_otp').value.replace(/\D/g,'').trim();
@@ -1524,10 +1550,13 @@ body.search-focus-mode .site-foot{
         }
       }catch(e){}
     }
-    if(!list.length){
-      out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Mobile number ya OTP match nahi hua. Kripya WhatsApp confirmation me bheja gaya OTP check karein.</div>';
+    var evListAny=await prFindEvents(digits,otpVal);
+    var evHtml=(evListAny.length&&window.prRenderEvList)?window.prRenderEvList(evListAny):'';
+    if(!list.length&&!evHtml){
+      out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Mobile number ya OTP match nahi hua. Kripya WhatsApp message / request ke time mila 4-digit OTP check karein.</div>';
       return;
     }
+    if(!list.length){out.innerHTML=evHtml;return;}
     var cdBookings=[];
     if(sb){
       try{
@@ -1607,6 +1636,7 @@ body.search-focus-mode .site-foot{
         '</div>'
       '</div>';
     }).join('');
+    if(evHtml)out.innerHTML+='<div style="margin-top:14px">'+evHtml+'</div>';
 
   function resolveCafeLogoSrc(cObj){
     if(cObj&&cObj.logo&&String(cObj.logo).trim())return String(cObj.logo).trim();
@@ -1853,7 +1883,7 @@ body.search-focus-mode .site-foot{
   document.getElementById('idxDoTrackBtn').onclick=executeTrackQuery;
   (function(){
     var qp=new URLSearchParams(location.search);
-    if(qp.get('track')==='1'||qp.get('otp')||qp.get('phone')){
+    if(qp.get('event')!=='1'&&(qp.get('track')==='1'||qp.get('otp')||qp.get('phone'))){
       openTrackModal();
       if(qp.get('phone'))document.getElementById('idx_tr_phone').value=qp.get('phone');
       if(qp.get('otp'))document.getElementById('idx_tr_otp').value=qp.get('otp');
@@ -1899,6 +1929,7 @@ body.search-focus-mode .site-foot{
   (function(){
     var qp=new URLSearchParams(location.search);
     var evCid=qp.get('c')||'';
+    window.prRenderEvList=function(l){return renderEvList(l)};
     var evP10=String(qp.get('p')||'').replace(/\D/g,'').slice(-10);
     var evOtpQ=String(qp.get('otp')||'').replace(/\D/g,'').slice(0,4);
     function evStoreKey(){return 'pr_evtrk_'+evCid}
@@ -1926,10 +1957,13 @@ body.search-focus-mode .site-foot{
       if(list===null){res.innerHTML='<div class="err">Status abhi load nahi ho paya — thodi der baad Refresh karein.</div>';return;}
       if(!list.length){
         if(fresh){list=[{clientName:'Aapki request',status:'new'}];}
-        else{res.innerHTML='<div class="err">Mobile number ya OTP match nahi hua. WhatsApp message / request ke time mile 4-digit OTP se dobara try karein.</div>'+evtForm(phone);bindEvtForm();return;}
+        else{res.innerHTML='<div class="err">Mobile number ya OTP match nahi hua. WhatsApp message / request ke time mile 4-digit OTP se dobara try karein.</div>'+evtForm(phone)+'<button type="button" class="btn-s" id="evtToBooking" style="width:100%;margin-top:8px;padding:10px">Cafe booking ka OTP hai? Yahan track karein</button>';bindEvtForm();var tb=document.getElementById('evtToBooking');if(tb)tb.onclick=function(){openTrackModal();document.getElementById('idx_tr_phone').value=phone;document.getElementById('idx_tr_otp').value=otp;executeTrackQuery();};return;}
       }
       list=list.slice().sort(function(a,b){return String(b.eventDate||'').localeCompare(String(a.eventDate||''))});
-      res.innerHTML=list.map(function(ev){
+      res.innerHTML=renderEvList(list);
+    }
+    function renderEvList(list){
+      return list.map(function(ev){
         var st=evStatusInfo(ev);
         var showQ=!!(ev.quoteSent||ev.billSent);
         var items=showQ?(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(it.name||+it.price>0)}).map(function(it){
@@ -1938,6 +1972,7 @@ body.search-focus-mode .site-foot{
         var tot=+(ev.budget||0)||0,paid=+(ev.paid||0)||0;
         var payLbl=(tot>0&&paid>=tot)?'Paid in full ✓':(paid>0?'Part paid':'Unpaid'),payCol=(tot>0&&paid>=tot)?'#15803D':(paid>0?'#B45309':'#B91C1C');
         return '<div style="background:var(--sf);border:1px solid var(--sep);border-radius:14px;padding:12px;margin-bottom:10px;font-size:13px">'+
+          (ev.cafeName?'<div style="font-size:11.5px;color:var(--mut);margin-bottom:4px">'+esc(ev.cafeName)+' · Event</div>':'')+
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ev.clientName||'Event')+'</b>'+
           '<span style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:'+st.c+'1A;color:'+st.c+'">'+st.t+'</span></div>'+
           (ev.eventDate?'<div style="color:var(--mut);margin-top:3px">Date: '+esc(ev.eventDate)+'</div>':'')+
