@@ -1306,18 +1306,30 @@ function openEventBillModal(evId, initialMode){
 }
 function openEvNewForm(){
   var _d=(typeof date==='string'&&date)?date:new Date().toISOString().slice(0,10);
+  var IDS=['ev_n','ev_p','ev_d','ev_a','ev_dec','ev_bal','ev_bud','ev_cst','ev_pd','ev_nt','ev_cnotes','ev_rev'];
+  var DK='evDraft_'+(typeof UID!=='undefined'&&UID?UID:'x');
+  var STEPS=['Client','Date & Place','Decor & Money'];
+  var cur=0;
+  function ld(){try{return JSON.parse(localStorage.getItem(DK)||'null')}catch(e){return null}}
+  function sv(){try{var o={step:cur,v:{}};IDS.forEach(function(k){var e=document.getElementById(k);if(e)o.v[k]=e.value});localStorage.setItem(DK,JSON.stringify(o))}catch(e){}}
+  function clr(){try{localStorage.removeItem(DK)}catch(e){}}
   var html=
-      '<div class="card">'+
-        '<h2>New Event Entry (Optional Fields)</h2>'+
-        '<div class="g2">'+
-          '<div><label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional"></div>'+
-          '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
-          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth&&evMonth!==_d.slice(0,7)?evMonth+'-15':_d)+'"></div>'+
-        '</div>'+
-        '<label>Decoration Summary</label><textarea id="ev_dec" rows="3" style="resize:vertical;min-height:76px" placeholder="Theme, backdrop, stage, lights… (nayi line ke liye Enter)"></textarea>'+
+    '<div class="card">'+
+      '<h2>New Event</h2>'+
+      '<div id="evStepBar" style="display:flex;gap:6px;margin:4px 0 12px"></div>'+
+      '<div id="evStepLbl" style="font-size:13px;font-weight:700;margin-bottom:6px"></div>'+
+      '<div id="evDraftNote" style="display:none;font-size:12px;color:#1D4ED8;margin-bottom:6px">Adhura draft wapas aaya. <a href="#" id="evDiscard" style="font-weight:700">Naya shuru karo</a></div>'+
+      '<div class="evStep" data-s="0">'+
+        '<label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional" style="min-height:48px">'+
+        '<label>Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional" style="min-height:48px">'+
+      '</div>'+
+      '<div class="evStep" data-s="1" style="display:none">'+
+        '<label style="margin-top:0">Event Date</label><input id="ev_d" type="date" style="min-height:48px" value="'+esc(evMonth&&evMonth!==_d.slice(0,7)?evMonth+'-15':_d)+'">'+
+        '<label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)" style="min-height:48px">'+
+        '<div id="evClash" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#FEF3C7;color:#92400E;font-size:12.5px;font-weight:600"></div>'+
+      '</div>'+
+      '<div class="evStep" data-s="2" style="display:none">'+
+        '<label style="margin-top:0">Decoration Summary</label><textarea id="ev_dec" rows="3" style="resize:vertical;min-height:76px" placeholder="Theme, backdrop, stage, lights…"></textarea>'+
         '<label>Balloon Decoration</label><textarea id="ev_bal" rows="2" style="resize:vertical;min-height:56px" placeholder="Arch, garland, helium, colors…"></textarea>'+
         '<div class="g2">'+
           '<div><label>Budget / Quote (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
@@ -1331,31 +1343,60 @@ function openEvNewForm(){
           '<div><label>Cost Breakup Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights…"></div>'+
           '<div><label>Revision Note</label><input id="ev_rev" placeholder="v1 / call note…"></div>'+
         '</div>'+
-        '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
-      '</div>';
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-top:12px">'+
+        '<button type="button" id="evBack" style="flex:1;padding:14px;font-size:15px;border-radius:13px;font-weight:700;background:var(--bg);color:var(--tx);border:1.5px solid var(--tx)">Back</button>'+
+        '<button type="button" class="pri" id="evNext" style="flex:2;margin-top:0;padding:14px">Next</button>'+
+      '</div>'+
+    '</div>';
   openSh(html);
-  var saveEvBtn=document.getElementById('evSaveBtn');
-  if(saveEvBtn)saveEvBtn.onclick=function(){
+  function g(id){var e=document.getElementById(id);return e?e.value.trim():''}
+  function clash(){
+    var box=document.getElementById('evClash'),d=g('ev_d');if(!box)return;
+    var n=(S.events||[]).filter(function(x){return x.eventDate===d&&d}).length;
+    if(n){box.style.display='block';box.textContent='Dhyan dein: is tareekh par pehle se '+n+' event hai.'}else box.style.display='none';
+  }
+  function show(){
+    document.querySelectorAll('.evStep').forEach(function(s){s.style.display=(+s.dataset.s===cur)?'block':'none'});
+    var bar=document.getElementById('evStepBar');
+    bar.innerHTML=STEPS.map(function(_,i){return '<div style="flex:1;height:6px;border-radius:99px;background:'+(i<=cur?'var(--blue)':'#CBD5E1')+'"></div>'}).join('');
+    document.getElementById('evStepLbl').textContent='Step '+(cur+1)+' of '+STEPS.length+' · '+STEPS[cur];
+    document.getElementById('evBack').style.display=cur?'block':'none';
+    document.getElementById('evNext').textContent=(cur===STEPS.length-1)?'Save Event':'Next';
+    if(cur===1)clash();
+    sv();
+  }
+  var dr=ld();
+  if(dr&&dr.v){
+    var any=false;IDS.forEach(function(k){var e=document.getElementById(k);if(e&&dr.v[k]!=null&&dr.v[k]!==''){e.value=dr.v[k];if(k!=='ev_d')any=true}});
+    if(any){cur=Math.min(dr.step||0,STEPS.length-1);document.getElementById('evDraftNote').style.display='block'}
+  }
+  document.getElementById('evDiscard').onclick=function(ev){ev.preventDefault();clr();closeSh();openEvNewForm()};
+  IDS.forEach(function(k){var e=document.getElementById(k);if(e)e.addEventListener('input',function(){sv();if(k==='ev_d')clash()})});
+  document.getElementById('evBack').onclick=function(){if(cur>0){cur--;show()}};
+  document.getElementById('evNext').onclick=function(){
+    if(cur<STEPS.length-1){cur++;show();return}
     var item={
       id:uid(),
-      clientName:(document.getElementById('ev_n')&&document.getElementById('ev_n').value||'').trim()||'Event Client',
-      clientPhone:(document.getElementById('ev_p')&&document.getElementById('ev_p').value||'').trim(),
-      clientAddr:(document.getElementById('ev_a')&&document.getElementById('ev_a').value||'').trim(),
-      eventDate:(document.getElementById('ev_d')&&document.getElementById('ev_d').value||'').trim(),
-      decorSummary:(document.getElementById('ev_dec')&&document.getElementById('ev_dec').value||'').trim(),
-      balloonNote:(document.getElementById('ev_bal')&&document.getElementById('ev_bal').value||'').trim(),
-      budget:+(document.getElementById('ev_bud')&&document.getElementById('ev_bud').value||0)||0,
-      costing:+(document.getElementById('ev_cst')&&document.getElementById('ev_cst').value||0)||0,
-      paid:+(document.getElementById('ev_pd')&&document.getElementById('ev_pd').value||0)||0,
-      billNote:(document.getElementById('ev_nt')&&document.getElementById('ev_nt').value||'').trim(),
-      costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
-      revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
+      clientName:g('ev_n')||'Event Client',
+      clientPhone:g('ev_p'),
+      clientAddr:g('ev_a'),
+      eventDate:g('ev_d'),
+      decorSummary:g('ev_dec'),
+      balloonNote:g('ev_bal'),
+      budget:+g('ev_bud')||0,
+      costing:+g('ev_cst')||0,
+      paid:+g('ev_pd')||0,
+      billNote:g('ev_nt'),
+      costNotes:g('ev_cnotes'),
+      revNote:g('ev_rev'),
       items:[],
       billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
     };
-    S.events.unshift(item);save();closeSh();renderEventMode();toast('Event saved');
+    S.events.unshift(item);save();clr();closeSh();renderEventMode();toast('Event saved');
   };
-  var f=document.getElementById('ev_n');if(f)setTimeout(function(){f.focus()},250);
+  show();
+  if(cur===0){var f=document.getElementById('ev_n');if(f)setTimeout(function(){f.focus()},250)}
 }
 
 function evCurYm(){return ymd(new Date()).slice(0,7)}
