@@ -1037,6 +1037,63 @@ function buildStyledEventImageDataUrl(ev, kind){
 
   return cv.toDataURL('image/png');
 }
+
+var evSubTab='events';
+function sendStyledEventImageDirect(ev, kind){
+  var dataUrl=buildStyledEventImageDataUrl(ev,kind);
+  var fname=(kind==='quote'?'Quotation-':'Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
+  try{
+    var byteStr=atob(dataUrl.split(',')[1]);
+    var ab=new ArrayBuffer(byteStr.length);
+    var ia=new Uint8Array(ab);
+    for(var i=0;i<byteStr.length;i++)ia[i]=byteStr.charCodeAt(i);
+    var blob=new Blob([ab],{type:'image/png'});
+    var file=new File([blob],fname,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&typeof navigator.share==='function'){
+      navigator.share({files:[file],title:(kind==='quote'?'Quotation':'Event Bill')}).then(function(){
+        toast('Image shared');
+      }).catch(function(){
+        var a=document.createElement('a');a.href=dataUrl;a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},1000);
+        toast('Image downloaded: '+fname);
+      });
+      return;
+    }
+  }catch(e){}
+  var a=document.createElement('a');a.href=dataUrl;a.download=fname;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);},1200);
+  openSh(
+    '<h2>'+(kind==='quote'?'Quotation Image':'Final Bill Image')+'</h2>'+
+    '<p class="hint">Image ready &amp; downloaded (<b>'+esc(fname)+'</b>). WhatsApp par yeh image attach/bhejein:</p>'+
+    '<img src="'+dataUrl+'" style="width:100%;border-radius:14px;border:1px solid var(--sep)">'
+  );
+}
+function openEventClientRequestsSheet(){
+  ensureEvExp();
+  var allEvs=Array.isArray(S.events)?S.events:[];
+  var newReqs=allEvs.filter(function(x){return x&&(x.status==='new'||x.source==='client_link')&&!x.reviewedByOwner;});
+  if(!newReqs.length){
+    openSh('<h2>New Client Requests</h2><p class="empty">Abhi koi nayi client event request pending nahi hai.</p>');
+    return;
+  }
+  openSh(
+    '<h2>New Client Event Requests ('+newReqs.length+')</h2>'+
+    '<p class="hint">Client ne jo details bheji hain wo yahan hain — phone par baat karke quotation banayein aur bhejein.</p>'+
+    newReqs.map(function(rq){
+      return '<div class="card" style="margin-bottom:10px">'+
+        '<b>'+esc(rq.clientName||'Client')+'</b>'+(rq.clientPhone?' <span style="color:var(--mut);font-size:12px">('+esc(rq.clientPhone)+')</span>':'')+
+        '<div style="font-size:12.5px;margin-top:4px">'+(rq.eventDate?'<b>Date:</b> '+esc(rq.eventDate)+' · ':'')+(rq.balloonNote?'<b>Event:</b> '+esc(rq.balloonNote):'')+'</div>'+
+        (rq.clientAddr?'<div style="font-size:12px;color:var(--mut);margin-top:3px"><b>Location:</b> '+esc(rq.clientAddr)+'</div>':'')+
+        (rq.decorSummary?'<div style="font-size:12.5px;margin-top:4px"><b>Decor / Details:</b> '+esc(rq.decorSummary)+'</div>':'')+
+        '<div class="g2" style="margin-top:10px">'+
+          '<button type="button" class="pri" style="margin:0" data-evreqquote="'+esc(rq.id)+'">Make Quotation</button>'+
+          '<button type="button" style="margin:0" data-evreqdone="'+esc(rq.id)+'">Mark Reviewed</button>'+
+        '</div>'+
+      '</div>';
+    }).join('')
+  );
+}
+
 function shareEventImageCard(ev, kind){
   var dataUrl=buildStyledEventImageDataUrl(ev,kind);
   var fname=(kind==='quote'?'Quote-':'Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
@@ -1398,8 +1455,8 @@ function openEventBillModal(evId, initialMode){
     save();renderEventMode();
   }
   document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Saved v'+(ev.quoteVer||1));};
-  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();shareEventImageCard(ev,'quote');};
-  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();shareEventImageCard(ev,'bill');};
+  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'quote');};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'bill');};
   document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();openCleanEventPrintView(ev,'bill');};
 }
 function renderEventMode(){
@@ -1595,7 +1652,23 @@ function renderEventMode(){
       '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+(fb.rating||5)+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
   }
 
-  wrap.innerHTML=
+  
+  ensureEvExp();
+  var pendingClientReqs=allEvs.filter(function(x){return x&&(x.status==='new'||x.source==='client_link')&&!x.reviewedByOwner;});
+  var evReqBannerHtml=pendingClientReqs.length?
+    '<div class="card" style="padding:12px 14px;background:var(--indigo-soft);border-color:var(--indigo);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
+      '<div><b>'+pendingClientReqs.length+' New Client Event Request'+(pendingClientReqs.length>1?'s':'')+'</b><div style="font-size:12px;color:var(--mut)">'+esc(pendingClientReqs[0].clientName||'Client')+(pendingClientReqs[0].eventDate?' · '+esc(pendingClientReqs[0].eventDate):'')+' — phone baat karke quotation banayein</div></div>'+
+      '<button type="button" class="pri" style="margin:0;width:auto;padding:8px 13px;font-size:12px" id="openEvClientReqsBtn">Open Request &amp; Quote</button>'+
+    '</div>':'';
+  var evSubNavHtml=
+    '<div class="seg s4" style="margin-bottom:12px">'+
+      '<button type="button" class="'+(evSubTab==='events'?'on':'')+'" data-evsub="events">Events</button>'+
+      '<button type="button" class="'+(evSubTab==='billing'?'on':'')+'" data-evsub="billing">Billing &amp; Quote</button>'+
+      '<button type="button" class="'+(evSubTab==='expenses'?'on':'')+'" data-evsub="expenses">Expenses</button>'+
+      '<button type="button" class="'+(evSubTab==='settings'?'on':'')+'" data-evsub="settings">Settings</button>'+
+    '</div>';
+
+  wrap.innerHTML=evReqBannerHtml+evSubNavHtml+
     '<div class="card" style="padding:12px 14px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
         '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Cafe data se alag · Month: '+esc(evMonth||'All')+'</div></div>'+
@@ -1677,6 +1750,36 @@ function renderEventMode(){
     var et=e.target.closest('[data-evtab]');
     if(et){evSubTab=et.dataset.evtab;renderEventMode();return;}
     
+  
+  var reqOpenBtn=document.getElementById('openEvClientReqsBtn');
+  if(reqOpenBtn)reqOpenBtn.onclick=openEventClientRequestsSheet;
+  var evSubBtn=e.target.closest('[data-evsub]');
+  if(evSubBtn){
+    evSubTab=evSubBtn.dataset.evsub||'events';
+    renderEventMode();
+    return;
+  }
+  var rqQuoteBtn=e.target.closest('[data-evreqquote]');
+  if(rqQuoteBtn){
+    var targetEv=S.events.find(function(x){return x.id===rqQuoteBtn.dataset.evreqquote});
+    if(targetEv){
+      targetEv.reviewedByOwner=true;
+      targetEv.status='quoted';
+      save();
+      openEventBillModal(targetEv.id,'quote');
+    }
+    return;
+  }
+  var rqDoneBtn=e.target.closest('[data-evreqdone]');
+  if(rqDoneBtn){
+    var targetEv2=S.events.find(function(x){return x.id===rqDoneBtn.dataset.evreqdone});
+    if(targetEv2){
+      targetEv2.reviewedByOwner=true;
+      save();renderEventMode();openEventClientRequestsSheet();toast('Marked reviewed');
+    }
+    return;
+  }
+
   var evxBtn=document.getElementById('evxAddBtn');
   if(evxBtn)evxBtn.onclick=function(){
     ensureEvExp();
