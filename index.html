@@ -2,302 +2,209 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#007AFF">
-<title>Party Rooms — Book &amp; Track</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4F46E5">
+<title>Party Room Diary — Venues, Slots &amp; OTP Pass</title>
 <style>
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 :root{
-  --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--tx:#000000;--mut:#6E6E73;
-  --sep:rgba(60,60,67,.14);--cb:#007AFF;--cb2:#0A84FF;--cy:#5856D6;
-  --ok:#34C759;--okbg:rgba(52,199,89,.14);--wn:#FF9500;--wnbg:rgba(255,149,0,.14);
-  --sh:0 4px 18px rgba(0,0,0,.05);--sh2:0 12px 30px rgba(0,122,255,.12);
+  --canvas:#F5F6F8;--canvas-2:#ECEEF2;--surface:#FFFFFF;--surface-2:#F9FAFB;
+  --ink:#0A0C10;--ink-2:#333946;--muted:#667085;--line:rgba(10,12,16,.09);--line-strong:rgba(10,12,16,.16);
+  --accent:#111827;--accent-ink:#FFFFFF;--accent-soft:rgba(17,24,39,.06);
+  --indigo:#4F46E5;--indigo-soft:rgba(79,70,229,.10);
+  --teal:#0D9488;--teal-soft:rgba(13,148,136,.11);
+  --amber:#D97706;--amber-soft:rgba(217,119,6,.11);
+  --rose:#E11D48;--rose-soft:rgba(225,29,72,.10);
+  --emerald:#059669;--emerald-soft:rgba(5,150,105,.11);
+  --blue:#4F46E5;--purple:#0D9488;--green:#059669;--red:#E11D48;--cb:#4F46E5;
+  --bg:#F5F6F8;--bg2:#ECEEF2;--sf:#FFFFFF;--sf2:#F9FAFB;--tx:#0A0C10;--mut:#667085;--sep:rgba(10,12,16,.09);
+  --brand:#4F46E5;--brand2:#4338CA;--brandSoft:rgba(79,70,229,.10);--brandGlow:rgba(79,70,229,.18);
+  --amberSoft:rgba(217,119,6,.11);--emeraldSoft:rgba(5,150,105,.11);--roseSoft:rgba(225,29,72,.10);
+  --glass:rgba(255,255,255,.82);
+  --shadow-xs:0 1px 2px rgba(10,12,16,.04);
+  --shadow-sm:0 4px 16px rgba(10,12,16,.05);
+  --shadow-lg:0 20px 48px rgba(10,12,16,.12);
+  --sh:0 4px 16px rgba(10,12,16,.05);--sh2:0 20px 48px rgba(10,12,16,.12);
+  --r-lg:20px;--r-md:14px;--r-sm:10px;--ease:cubic-bezier(.22,1,.36,1);
 }
 [data-theme="dark"]{
-  --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--tx:#FFFFFF;--mut:#98989D;
-  --sep:rgba(84,84,88,.36);--cb:#0A84FF;--cb2:#409CFF;--cy:#5E5CE6;
-  --ok:#30D158;--okbg:rgba(48,209,88,.16);--wn:#FF9F0A;--wnbg:rgba(255,159,10,.16);
-  --sh:0 8px 24px rgba(0,0,0,.45);--sh2:0 16px 36px rgba(10,132,255,.22);
+  --canvas:#07080A;--canvas-2:#0D1015;--surface:#0E1117;--surface-2:#151A23;
+  --ink:#F9FAFB;--ink-2:#D1D5DB;--muted:#9CA3AF;--line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.18);
+  --accent:#F9FAFB;--accent-ink:#07080A;--accent-soft:rgba(249,250,251,.08);
+  --indigo:#818CF8;--indigo-soft:rgba(129,140,248,.14);
+  --teal:#2DD4BF;--teal-soft:rgba(45,212,191,.13);
+  --amber:#FBBF24;--amber-soft:rgba(251,191,36,.13);
+  --rose:#FB7185;--rose-soft:rgba(251,113,133,.13);
+  --emerald:#34D399;--emerald-soft:rgba(52,211,153,.13);
+  --blue:#818CF8;--purple:#2DD4BF;--green:#34D399;--red:#FB7185;--cb:#818CF8;
+  --bg:#07080A;--bg2:#0D1015;--sf:#0E1117;--sf2:#151A23;--tx:#F9FAFB;--mut:#9CA3AF;--sep:rgba(255,255,255,.09);
+  --brand:#818CF8;--brand2:#6366F1;--brandSoft:rgba(129,140,248,.14);--brandGlow:rgba(129,140,248,.22);
+  --amberSoft:rgba(251,191,36,.13);--emeraldSoft:rgba(52,211,153,.13);--roseSoft:rgba(251,113,133,.13);
+  --glass:rgba(14,17,23,.84);
+  --shadow-xs:0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm:0 8px 24px rgba(0,0,0,.42);
+  --shadow-lg:0 24px 56px rgba(0,0,0,.65);
+  --sh:0 8px 24px rgba(0,0,0,.42);--sh2:0 24px 56px rgba(0,0,0,.65);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
-  margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif;
-  background:var(--bg);color:var(--tx);line-height:1.45;-webkit-font-smoothing:antialiased;
+  margin:0;background:var(--canvas);color:var(--ink);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-button,input,select{font-family:inherit}
-button{cursor:pointer}
-
-header{
-  position:sticky;top:0;z-index:30;
-  background:color-mix(in srgb,var(--sf) 84%,transparent);
-  backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep);
-}
-.nav{
-  max-width:920px;margin:0 auto;padding:11px 16px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.brand{
-  display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--tx);
-  font-weight:700;font-size:17px;letter-spacing:-.02em;
-}
-.cb-badge{
-  background:linear-gradient(135deg,var(--cb),var(--cy));color:#fff;
-  font-size:10px;font-weight:800;letter-spacing:.07em;padding:3px 7px;border-radius:8px;
-}
-.loc-chip{
-  font-size:11.5px;font-weight:600;color:var(--cb);background:var(--sf2);
-  padding:3px 9px;border-radius:99px;
-}
-.nav-acts{display:flex;align-items:center;gap:6px;position:relative}
-.corner-menu{
-  position:absolute;right:0;top:calc(100% + 6px);min-width:176px;
-  background:var(--sf);border:1px solid var(--sep);border-radius:14px;
-  box-shadow:var(--sh2);padding:6px;display:none;flex-direction:column;gap:2px;z-index:45;
-}
-.corner-menu.open{display:flex}
-.corner-item{
-  width:100%;text-align:left;background:none;border:0;color:var(--tx);
-  padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:600;
-}
-.corner-item:hover{background:var(--sf2)}
-
-.btn-s{
-  background:var(--sf2);color:var(--tx);border:0;
-  padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
-  text-decoration:none;display:inline-flex;align-items:center;gap:5px;
-}
-.btn-cb{
-  background:var(--cb);color:#fff;border:0;
-  padding:9px 16px;border-radius:12px;font-size:13px;font-weight:700;
-  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+b,strong,.num{font-variant-numeric:tabular-nums}
+.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;transition:transform .15s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease)}
+button:active{transform:scale(.97)}
+@keyframes zeroFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.anim-rise{animation:zeroFadeIn .32s var(--ease) both}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
-main{max-width:920px;margin:0 auto;padding:20px 16px 40px}
+header{position:sticky;top:0;z-index:40;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15.5px;letter-spacing:-.02em}
+.brand-mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:800}
+.cb-badge{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;color:var(--indigo);background:var(--indigo-soft);padding:2px 7px;border-radius:6px}
+.loc-chip{font-size:12px;font-weight:500;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+.nav-acts{display:flex;align-items:center;gap:7px;position:relative}
+.corner-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:205px;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow-lg);padding:5px;display:none;flex-direction:column;gap:2px;z-index:55}
+.corner-menu.open{display:flex;animation:zeroFadeIn .16s var(--ease)}
+.corner-item{width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 11px;border-radius:9px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.corner-item:hover{background:var(--surface-2);color:var(--indigo)}
+.btn-s{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:var(--shadow-xs)}
+.btn-s:hover{background:var(--surface-2)}
+.btn-cb{background:var(--indigo);color:#fff;border:1px solid transparent;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(79,70,229,.22)}
+.btn-cb:hover{background:var(--brand2)}
 
-.cb-banner-sec{margin-bottom:16px;display:none}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 64px}
+.cb-banner-sec{margin-bottom:20px;display:none}
 .cb-banner-sec.show{display:block}
-.cb-stage{
-  position:relative;border-radius:18px;overflow:hidden;
-  background:linear-gradient(135deg,#007AFF,#5856D6);color:#fff;box-shadow:var(--sh);
-}
-.cb-slide{display:none;padding:16px 20px;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cb-stage{position:relative;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line-strong);background:var(--surface);box-shadow:var(--shadow-sm)}
+.cb-slide{display:none;padding:20px 24px;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .cb-slide.active{display:flex}
 .cb-slide.with-img{padding:0;display:none}
 .cb-slide.with-img.active{display:block}
-.cb-slide.with-img img{width:100%;height:auto;max-height:230px;object-fit:cover;display:block}
-.cb-txt h2{margin:4px 0 2px;font-size:18px;font-weight:700}
-.cb-txt p{margin:0;font-size:12.5px;opacity:.9}
-.cb-tag{font-size:10.5px;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:99px}
-.cb-cta{background:#fff;color:#000;border:0;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700}
+.cb-slide.with-img img{width:100%;height:auto;max-height:220px;object-fit:cover;display:block}
+.cb-txt h2{margin:4px 0 3px;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.cb-txt p{margin:0;font-size:13px;color:var(--muted)}
+.cb-tag{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;background:var(--indigo-soft);color:var(--indigo);padding:2px 8px;border-radius:6px}
+.cb-cta{background:var(--accent);color:var(--accent-ink);border:0;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700}
 .cb-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
-.cb-dots button{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:var(--sf2)}
-.cb-dots button.on{width:20px;background:var(--cb)}
+.cb-dots button{width:6px;height:6px;border-radius:99px;border:0;padding:0;background:var(--line-strong)}
+.cb-dots button.on{width:18px;background:var(--indigo)}
 
-.cust-hero{
-  background:var(--sf);border-radius:22px;
-  padding:22px 18px;box-shadow:var(--sh);margin-bottom:16px;text-align:center;
-}
-.cust-hero h1{margin:0 0 5px;font-size:25px;font-weight:700;letter-spacing:-.02em}
-.cust-hero p{margin:0 auto 18px;max-width:440px;font-size:13.5px;color:var(--mut)}
-.two-opts{display:grid;gap:12px;text-align:left}
-@media(min-width:640px){.two-opts{grid-template-columns:1fr 1fr}}
-.opt-tile{
-  background:var(--bg);border-radius:16px;
-  padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
-}
-.opt-badge{
-  display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;
-  letter-spacing:.04em;color:var(--cb);background:var(--sf2);padding:3px 8px;border-radius:99px;
-}
-.opt-tile h2{margin:7px 0 3px;font-size:18px;font-weight:700}
-.opt-tile small{display:block;font-size:12.5px;color:var(--mut)}
+.hero-grid{display:grid;gap:16px;margin-bottom:22px}
+@media(min-width:900px){.hero-grid{grid-template-columns:1.15fr .85fr}}
+.cust-hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;justify-content:space-between}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;color:var(--indigo);letter-spacing:.03em;text-transform:uppercase}
+.cust-hero h1{margin:10px 0 8px;font-size:clamp(28px,3.8vw,38px);font-weight:800;line-height:1.12;letter-spacing:-.035em}
+.cust-hero p{margin:0 0 20px;font-size:14.5px;color:var(--muted);max-width:480px}
+.two-opts{display:grid;gap:12px}
+@media(min-width:520px){.two-opts{grid-template-columns:1fr 1fr}}
+.opt-tile{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.opt-badge{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:2px 7px;border-radius:6px;display:inline-block}
+.opt-tile h2{margin:8px 0 3px;font-size:16px;font-weight:700;letter-spacing:-.015em}
+.opt-tile small{display:block;font-size:12.5px;color:var(--muted)}
 
-.persp{perspective:1200px}
-.step-card{
-  background:var(--sf);border-radius:22px;
-  padding:20px;box-shadow:var(--sh);transition:transform .26s ease,opacity .26s ease;
-}
-.step-card.flipping{transform:rotateY(7deg);opacity:.82}
-.step-top{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  flex-wrap:wrap;margin-bottom:14px;
-}
-.step-pills{display:flex;gap:5px;flex-wrap:wrap}
-.sp-dot{
-  border:0;background:var(--sf2);color:var(--mut);
-  padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:600;
-}
-.sp-dot.on{background:var(--cb);color:#fff}
-.sp-dot.done{background:var(--okbg);color:var(--ok)}
-.q-title{margin:0 0 4px;font-size:20px;font-weight:700;letter-spacing:-.015em}
-.q-sub{margin:0 0 14px;font-size:13px;color:var(--mut)}
-.area-pair{display:grid;gap:12px}
-@media(min-width:640px){.area-pair{grid-template-columns:1fr 1fr}}
-.lbl{display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
-input,select{
-  width:100%;padding:10px 12px;border-radius:12px;
-  border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:14px;
-}
-input:focus,select:focus{outline:2px solid var(--cb);border-color:transparent}
-
-.dt-trig{
-  width:100%;display:flex;align-items:center;justify-content:space-between;
-  padding:11px 14px;border-radius:12px;border:1px solid var(--sep);
-  background:var(--bg);color:var(--tx);font-size:14px;font-weight:600;
-}
-.cal-box{
-  display:none;margin-top:10px;background:var(--sf2);border-radius:16px;padding:12px;
-}
+.persp{perspective:1200px;display:flex}
+.step-card{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;justify-content:space-between;transition:transform .22s var(--ease),opacity .22s var(--ease)}
+.step-card.flipping{transform:rotateY(4deg);opacity:.86}
+.step-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.step-pills{display:flex;gap:4px;flex-wrap:wrap}
+.sp-dot{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600}
+.sp-dot.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sp-dot.done{background:var(--emerald-soft);color:var(--emerald);border-color:transparent}
+.q-title{margin:0 0 3px;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.q-sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.area-pair{display:grid;gap:10px}
+@media(min-width:540px){.area-pair{grid-template-columns:1fr 1fr}}
+.lbl{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font-size:13.5px}
+input:focus,select:focus{outline:2px solid var(--indigo);border-color:transparent;background:var(--surface)}
+.dt-trig{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font-size:13.5px;font-weight:600}
+.cal-box{display:none;margin-top:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}
 .cal-box.open{display:block}
 .cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.cal-ctl{display:flex;gap:6px}
-.cal-ctl button{border:0;background:var(--sf);color:var(--tx);border-radius:8px;padding:4px 9px;font-weight:700}
+.cal-ctl{display:flex;gap:5px}
+.cal-ctl button{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:7px;padding:3px 9px;font-weight:700}
 .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal-d{
-  padding:7px 0;border-radius:9px;border:0;background:var(--sf);
-  color:var(--tx);font-size:12.5px;font-weight:600;
-}
-.cal-d.sel{background:var(--cb);color:#fff}
-.cal-d:disabled{opacity:.32;cursor:not-allowed}
-.cal-ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--mut)}
-
-.step-nav{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
-  margin-top:18px;padding-top:14px;border-top:1px solid var(--sep);
-}
-.btn-back{
-  background:var(--sf2);color:var(--tx);border:0;
-  padding:9px 14px;border-radius:11px;font-size:13px;font-weight:600;
-}
-.btn-next{
-  background:var(--cb);color:#fff;border:0;
-  padding:9px 18px;border-radius:11px;font-size:13px;font-weight:700;
-}
+.cal-d{padding:6px 0;border-radius:7px;border:1px solid transparent;background:var(--surface);color:var(--ink);font-size:12px;font-weight:600}
+.cal-d.sel{background:var(--indigo);color:#fff}
+.cal-d:disabled{opacity:.3;cursor:not-allowed}
+.cal-ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.step-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.btn-back{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:600}
+.btn-next{background:var(--accent);color:var(--accent-ink);border:0;padding:9px 16px;border-radius:9px;font-size:12.5px;font-weight:700}
 
 .deck-section{display:none}
 .deck-section.show{display:block}
-.deck-toolbar{
-  background:var(--sf);border-radius:18px;
-  padding:13px 15px;margin-bottom:12px;box-shadow:var(--sh);
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-}
-.deck-meta b{display:block;font-size:15.5px;font-weight:700}
-.deck-meta small{color:var(--mut);font-size:12px}
-.area-fallback-note{
-  background:var(--wnbg);color:var(--wn);
-  border-radius:12px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;font-weight:600;display:none;
-}
+.deck-toolbar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 16px;margin-bottom:12px;box-shadow:var(--shadow-xs);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.deck-meta b{display:block;font-size:15px;font-weight:700}
+.deck-meta small{color:var(--muted);font-size:12px}
+.area-fallback-note{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(217,119,6,.22);border-radius:12px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;font-weight:600;display:none}
 .area-fallback-note.show{display:block}
-.deck-cmp-bar{
-  background:var(--sf);border-left:4px solid var(--cb);
-  border-radius:14px;padding:10px 14px;margin-bottom:14px;box-shadow:var(--sh);
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-}
+.deck-cmp-bar{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--indigo);border-radius:12px;padding:9px 14px;margin-bottom:14px;box-shadow:var(--shadow-xs);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .swipe-arena{display:flex;justify-content:center;margin-bottom:14px}
-.swipe-card{
-  width:100%;max-width:460px;background:var(--sf);
-  border-radius:22px;overflow:hidden;box-shadow:var(--sh2);
-}
-.s-media{
-  height:185px;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,#007AFF,#5856D6);display:grid;place-items:center;color:#fff;
-}
+.swipe-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-lg)}
+.s-media{height:186px;position:relative;overflow:hidden;background:var(--canvas-2);display:grid;place-items:center;color:var(--ink)}
 .s-media img{width:100%;height:100%;object-fit:cover}
 .s-mono{text-align:center}
-.s-mono b{display:block;font-size:36px}
-.s-mono small{font-size:12px;opacity:.9}
-.s-area{
-  position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;
-  padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;
-}
-.s-feat{
-  position:absolute;left:10px;top:10px;background:#FF9500;color:#000;
-  padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;
-}
-.s-price{
-  position:absolute;right:10px;bottom:10px;background:var(--sf);color:var(--tx);
-  padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;
-}
-.s-body{padding:15px}
-.s-body h3{margin:0 0 4px;font-size:19px;font-weight:700}
-.s-addr{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.s-mono b{display:block;font-size:34px;font-weight:800}
+.s-mono small{font-size:12px;color:var(--muted)}
+.s-area{position:absolute;left:10px;bottom:10px;background:var(--glass);backdrop-filter:blur(8px);color:var(--ink);border:1px solid var(--line);padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600}
+.s-feat{position:absolute;left:10px;top:10px;background:var(--indigo);color:#fff;padding:3px 9px;border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600}
+.s-price{position:absolute;right:10px;bottom:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.s-body{padding:16px}
+.s-body h3{margin:0 0 3px;font-size:18px;font-weight:700;letter-spacing:-.015em}
+.s-addr{font-size:12.5px;color:var(--muted);margin-bottom:9px}
 .s-rooms{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
-.s-rm{font-size:11.5px;font-weight:600;background:var(--sf2);padding:3px 8px;border-radius:8px}
-.s-pkgs{background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:10px}
-.s-prow{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
-.s-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.s-tg{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sf2)}
-.s-tg.ok{background:var(--okbg);color:var(--ok)}
-.s-tg.wn{background:var(--wnbg);color:var(--wn)}
+.s-rm{font-size:11.5px;font-weight:600;background:var(--surface-2);border:1px solid var(--line);padding:3px 8px;border-radius:7px}
+.s-pkgs{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:9px}
+.s-prow{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+.s-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.s-tg{font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--surface-2);color:var(--ink-2)}
+.s-tg.ok{background:var(--emerald-soft);color:var(--emerald)}
+.s-tg.wn{background:var(--amber-soft);color:var(--amber)}
 .s-actions{display:grid;gap:7px}
-.btn-det{
-  background:var(--sf2);color:var(--tx);border:0;
-  padding:9px 10px;border-radius:11px;font-size:12.5px;font-weight:600;
-}
-.btn-bk{
-  background:var(--cb);color:#fff;text-decoration:none;
-  padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:700;text-align:center;
-}
+.btn-det{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);padding:9px 10px;border-radius:10px;font-size:12.5px;font-weight:600}
+.btn-bk{background:var(--indigo);color:#fff;text-decoration:none;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:700;text-align:center}
 .scroll-grid{display:grid;gap:14px;margin-bottom:16px}
 @media(min-width:680px){.scroll-grid{grid-template-columns:repeat(2,1fr)}}
-.mini-vcard{
-  background:var(--sf);border-radius:20px;
-  overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column;
-}
-.mini-media{
-  height:145px;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,#007AFF,#5856D6);display:grid;place-items:center;color:#fff;
-}
+@media(min-width:980px){.scroll-grid{grid-template-columns:repeat(3,1fr)}}
+.mini-vcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-xs);display:flex;flex-direction:column}
+.mini-media{height:148px;position:relative;overflow:hidden;background:var(--canvas-2);display:grid;place-items:center}
 .mini-media img{width:100%;height:100%;object-fit:cover}
 .mini-body{padding:14px;flex:1;display:flex;flex-direction:column}
-.mini-body h3{margin:0 0 4px;font-size:17px;font-weight:700}
-.swipe-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.sw-btn{
-  background:var(--sf);color:var(--tx);border:0;box-shadow:var(--sh);
-  padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;
-}
-.sw-btn.pri{background:var(--cb);color:#fff}
-.empty{
-  background:var(--sf);border-radius:18px;
-  padding:28px 18px;text-align:center;color:var(--mut);width:100%;box-shadow:var(--sh);
-}
+.mini-body h3{margin:0 0 3px;font-size:16.5px;font-weight:700}
+.swipe-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:460px;margin:0 auto}
+.sw-btn{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:700}
+.sw-btn.pri{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.empty{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 16px;text-align:center;color:var(--muted);width:100%}
 
-/* Website Strip & Footer */
-.web-strip{display:grid;gap:10px;margin-top:18px}
+.web-strip{display:grid;gap:10px}
 @media(min-width:680px){.web-strip{grid-template-columns:repeat(3,1fr)}}
-.ws-card{
-  background:var(--sf);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);
-}
+.ws-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:15px 16px;box-shadow:var(--shadow-xs);display:flex;align-items:flex-start;gap:11px}
+.ws-ico{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;padding:4px 7px;border-radius:7px;background:var(--indigo-soft);color:var(--indigo);flex-shrink:0}
 .ws-card b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
-.ws-card small{display:block;font-size:12px;color:var(--mut)}
-.site-foot{
-  margin-top:20px;padding-top:14px;border-top:1px solid var(--sep);
-  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
-  font-size:12px;color:var(--mut);
-}
+.ws-card small{display:block;font-size:12px;color:var(--muted)}
+.site-foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}
 
-.modal-bg{
-  position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);
-  display:none;align-items:center;justify-content:center;padding:16px;z-index:60;
-}
+.modal-bg{position:fixed;inset:0;background:rgba(7,8,10,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
 .modal-bg.open{display:flex}
-.modal-box{
-  width:100%;max-width:540px;max-height:88vh;overflow:auto;
-  background:var(--sf);color:var(--tx);
-  border-radius:20px;padding:18px;box-shadow:var(--sh2);
-}
-.err{color:#FF3B30;font-size:12.5px;font-weight:600;margin-top:8px}
-.okmsg{color:var(--ok);font-size:12.5px;font-weight:600;margin-top:8px}
+.modal-box{width:100%;max-width:540px;max-height:88vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-lg)}
+.err{color:var(--rose);font-size:12.5px;font-weight:700;margin-top:8px}
+.okmsg{color:var(--emerald);font-size:12.5px;font-weight:700;margin-top:8px}
 
 body.search-focus-mode header .nav-acts #cornerMenuBtn,
 body.search-focus-mode .cb-banner-sec,
-body.search-focus-mode .cust-hero,
+body.search-focus-mode .hero-grid,
 body.search-focus-mode .web-strip,
-body.search-focus-mode .site-foot{
-  display:none !important;
-}
-
+body.search-focus-mode .site-foot{display:none !important}
 </style>
 </head>
 <body>
@@ -305,17 +212,18 @@ body.search-focus-mode .site-foot{
 <header>
   <div class="nav">
     <a class="brand" href="#">
-      <span class="cb-badge">iOS</span>
-      <span>Party Rooms</span>
+      <span class="brand-mark">P</span>
+      <span>Party Room Diary</span>
+      <span class="cb-badge">v73</span>
       <span class="loc-chip" id="hdrCity">Gujarat · Surat</span>
     </a>
     <div class="nav-acts">
       <button type="button" class="btn-s" id="themeBtn" aria-label="Theme">🌓</button>
       <button type="button" class="btn-s" id="cornerMenuBtn">Sign In / Partner ▾</button>
       <div class="corner-menu" id="cornerMenu">
-        <button type="button" class="corner-item" id="roleCafeLoginBtn">Cafe Login</button>
-        <button type="button" class="corner-item" id="roleRegCafeBtn">List Your Cafe</button>
-        <button type="button" class="corner-item" id="openAdminLoginBtn">Admin Login</button>
+        <button type="button" class="corner-item" id="roleCafeLoginBtn"><span>Cafe Login</span><span>→</span></button>
+        <button type="button" class="corner-item" id="roleRegCafeBtn"><span>List Your Cafe</span><span>+</span></button>
+        <button type="button" class="corner-item" id="openAdminLoginBtn"><span>Admin Login</span><span>⌘</span></button>
       </div>
     </div>
   </div>
@@ -327,136 +235,139 @@ body.search-focus-mode .site-foot{
     <div class="cb-dots" id="cbDots"></div>
   </section>
 
-  <!-- Customer Landing: Two Clear Options -->
-  <section class="cust-hero">
-    <h1>Party Room Book Karna Hai?</h1>
-    <p>Apne area ka room khojein ya OTP se booking status, bill aur invite dekhein.</p>
-    <div class="two-opts">
-      <div class="opt-tile">
+  <div class="hero-grid anim-rise">
+    <section class="cust-hero">
+      <div>
+        <span class="kicker">Venue Directory &amp; OTP Pass</span>
+        <h1>Private celebration rooms &amp; live slot availability.</h1>
+        <p>Apne area ka room chunein, slots aur packages dekhein, ya 4-digit OTP se booking status, bill aur invitation card kholein.</p>
+      </div>
+      <div class="two-opts">
+        <div class="opt-tile">
+          <div>
+            <span class="opt-badge">01 · BOOKING</span>
+            <h2>Find &amp; Book Room</h2>
+            <small>Area &amp; date chunein, swipe/scroll karein aur compare karein.</small>
+          </div>
+          <button type="button" class="btn-cb" id="heroFindRoomBtn" style="width:100%">Find Room →</button>
+        </div>
+        <div class="opt-tile">
+          <div>
+            <span class="opt-badge">02 · PASS</span>
+            <h2>Track Booking</h2>
+            <small>Mobile aur 4-digit OTP se bill aur invitation card kholein.</small>
+          </div>
+          <button type="button" class="btn-s" id="heroTrackBtn" style="width:100%;padding:9px 13px">Track Status &amp; Bill</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="persp">
+      <div class="step-card" id="stepCard">
         <div>
-          <span class="opt-badge">01 · Discovery</span>
-          <h2>Find &amp; Book Room</h2>
-          <small>Area &amp; date chunein, swipe/scroll karein aur compare karein.</small>
-        </div>
-        <button type="button" class="btn-cb" id="heroFindRoomBtn" style="width:100%">Find Room →</button>
-      </div>
-
-      <div class="opt-tile">
-        <div>
-          <span class="opt-badge">02 · My Booking</span>
-          <h2>Track Booking</h2>
-          <small>Mobile, date aur 4-digit OTP se bill aur invitation card kholein.</small>
-        </div>
-        <button type="button" class="btn-s" id="heroTrackBtn" style="width:100%;justify-content:center;padding:10px 14px">Track Status &amp; Bill</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4-Step Flip Filter Card -->
-  <div class="persp">
-    <div class="step-card" id="stepCard">
-      <div class="step-top">
-        <div class="step-pills" id="stepPills">
-          <button type="button" class="sp-dot on" data-go="1">1. City</button>
-          <button type="button" class="sp-dot" data-go="2">2. Area</button>
-          <button type="button" class="sp-dot" data-go="3">3. Date</button>
-          <button type="button" class="sp-dot" data-go="4">4. Search</button>
-        </div>
-        <button type="button" class="btn-s" id="jumpDeckBtn">See Cards →</button>
-      </div>
-
-      <div id="qStep1">
-        <h2 class="q-title">State aur City chunein</h2>
-        <p class="q-sub">Location select karein.</p>
-        <div class="area-pair">
-          <div>
-            <label class="lbl" for="stateSel">State</label>
-            <select id="stateSel">
-              <option value="Gujarat" selected>Gujarat</option>
-              <option value="All">All States</option>
-            </select>
+          <div class="step-top">
+            <div class="step-pills" id="stepPills">
+              <button type="button" class="sp-dot on" data-go="1">1. City</button>
+              <button type="button" class="sp-dot" data-go="2">2. Area</button>
+              <button type="button" class="sp-dot" data-go="3">3. Date</button>
+              <button type="button" class="sp-dot" data-go="4">4. Search</button>
+            </div>
+            <button type="button" class="btn-s" id="jumpDeckBtn">See Cards →</button>
           </div>
-          <div>
-            <label class="lbl" for="citySel">City</label>
-            <select id="citySel">
-              <option value="Surat" selected>Surat</option>
-              <option value="Ahmedabad">Ahmedabad</option>
-              <option value="Gandhinagar">Gandhinagar</option>
-              <option value="Vadodara">Vadodara</option>
-              <option value="All">All Cities</option>
-            </select>
-          </div>
-        </div>
-      </div>
 
-      <div id="qStep2" style="display:none">
-        <h2 class="q-title">Kaunsa Area chahiye?</h2>
-        <p class="q-sub">Chunein ya type karein; na mile to doosre area ke cards dikhenge.</p>
-        <div class="area-pair">
-          <div>
-            <label class="lbl" for="areaSel">Area List</label>
-            <select id="areaSel"></select>
-          </div>
-          <div>
-            <label class="lbl" for="areaTypeInput">Area Type</label>
-            <input id="areaTypeInput" type="search" placeholder="e.g. Vesu, Adajan, Piplod">
-          </div>
-        </div>
-      </div>
-
-      <div id="qStep3" style="display:none">
-        <h2 class="q-title">Booking Date chunein</h2>
-        <p class="q-sub">Aaj se 2 mahine aage tak.</p>
-        <button type="button" class="dt-trig" id="datePickerBtn">
-          <span id="dateBtnText">-- Select Date --</span>
-          <small>Calendar ▾</small>
-        </button>
-        <div class="cal-box" id="calPop">
-          <div class="cal-hd">
-            <b id="calMonthLbl">Month Year</b>
-            <div class="cal-ctl">
-              <button type="button" id="calPrevBtn">‹</button>
-              <button type="button" id="calNextBtn">›</button>
+          <div id="qStep1">
+            <h2 class="q-title">State aur City chunein</h2>
+            <p class="q-sub">Location select karein.</p>
+            <div class="area-pair">
+              <div>
+                <label class="lbl" for="stateSel">State</label>
+                <select id="stateSel">
+                  <option value="Gujarat" selected>Gujarat</option>
+                  <option value="All">All States</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="citySel">City</label>
+                <select id="citySel">
+                  <option value="Surat" selected>Surat</option>
+                  <option value="Ahmedabad">Ahmedabad</option>
+                  <option value="Gandhinagar">Gandhinagar</option>
+                  <option value="Vadodara">Vadodara</option>
+                  <option value="All">All Cities</option>
+                </select>
+              </div>
             </div>
           </div>
-          <div class="cal-days" id="calGrid"></div>
-          <div class="cal-ft">
-            <span>Max 2 months ahead</span>
-            <button type="button" class="btn-s" id="calTodayBtn">Today</button>
+
+          <div id="qStep2" style="display:none">
+            <h2 class="q-title">Kaunsa Area chahiye?</h2>
+            <p class="q-sub">Chunein ya type karein; na mile to doosre area ke cards dikhenge.</p>
+            <div class="area-pair">
+              <div>
+                <label class="lbl" for="areaSel">Area List</label>
+                <select id="areaSel"></select>
+              </div>
+              <div>
+                <label class="lbl" for="areaTypeInput">Area Type</label>
+                <input id="areaTypeInput" type="search" placeholder="e.g. Vesu, Adajan, Piplod">
+              </div>
+            </div>
+          </div>
+
+          <div id="qStep3" style="display:none">
+            <h2 class="q-title">Booking Date chunein</h2>
+            <p class="q-sub">Aaj se 2 mahine aage tak.</p>
+            <button type="button" class="dt-trig" id="datePickerBtn">
+              <span id="dateBtnText">-- Select Date --</span>
+              <small>Calendar ▾</small>
+            </button>
+            <div class="cal-box" id="calPop">
+              <div class="cal-hd">
+                <b id="calMonthLbl">Month Year</b>
+                <div class="cal-ctl">
+                  <button type="button" id="calPrevBtn">‹</button>
+                  <button type="button" id="calNextBtn">›</button>
+                </div>
+              </div>
+              <div class="cal-days" id="calGrid"></div>
+              <div class="cal-ft">
+                <span>Max 2 months ahead</span>
+                <button type="button" class="btn-s" id="calTodayBtn">Today</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="qStep4" style="display:none">
+            <h2 class="q-title">Naam / Package &amp; Sort</h2>
+            <p class="q-sub">Optional filter — phir cards dekhein.</p>
+            <div class="area-pair">
+              <div>
+                <label class="lbl" for="qInput">Keyword</label>
+                <input id="qInput" type="search" placeholder="Cafe naam ya package">
+              </div>
+              <div>
+                <label class="lbl" for="sortSel">Sort</label>
+                <select id="sortSel">
+                  <option value="pop">Featured &amp; Recommended</option>
+                  <option value="low">Price: Low to High</option>
+                  <option value="high">Price: High to Low</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="qStep4" style="display:none">
-        <h2 class="q-title">Naam / Package &amp; Sort</h2>
-        <p class="q-sub">Optional filter — phir cards dekhein.</p>
-        <div class="area-pair">
-          <div>
-            <label class="lbl" for="qInput">Keyword</label>
-            <input id="qInput" type="search" placeholder="Cafe naam ya package">
+        <div class="step-nav">
+          <button type="button" class="btn-back" id="stepPrevBtn" style="visibility:hidden">← Back</button>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" class="btn-back" id="resetAllBtn">Reset</button>
+            <button type="button" class="btn-next" id="stepNextBtn">Next →</button>
           </div>
-          <div>
-            <label class="lbl" for="sortSel">Sort</label>
-            <select id="sortSel">
-              <option value="pop">Featured &amp; Recommended</option>
-              <option value="low">Price: Low to High</option>
-              <option value="high">Price: High to Low</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="step-nav">
-        <button type="button" class="btn-back" id="stepPrevBtn" style="visibility:hidden">← Back</button>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button type="button" class="btn-back" id="resetAllBtn">Reset</button>
-          <button type="button" class="btn-next" id="stepNextBtn">Next →</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Customer Discovery Deck -->
   <section class="deck-section" id="deckSection">
     <div class="deck-toolbar">
       <div class="deck-meta">
@@ -464,10 +375,10 @@ body.search-focus-mode .site-foot{
         <small id="deckSub">Swipe, scroll ya compare karein</small>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <button type="button" class="btn-s" id="chipAllBtn" style="background:var(--cb);color:#fff">All</button>
+        <button type="button" class="btn-s" id="chipAllBtn" style="background:var(--brand);color:#fff;border-color:var(--brand)">All</button>
         <button type="button" class="btn-s" id="chipFeatBtn">★ Featured</button>
         <button type="button" class="btn-s" id="chipLowBtn">₹ Low–High</button>
-        <button type="button" class="btn-s" id="viewModeSwipeBtn" style="background:var(--cb);color:#fff">Swipe</button>
+        <button type="button" class="btn-s" id="viewModeSwipeBtn" style="background:var(--brand);color:#fff;border-color:var(--brand)">Swipe</button>
         <button type="button" class="btn-s" id="viewModeScrollBtn">Scroll</button>
         <button type="button" class="btn-s" id="editStepsBtn">← Nayi Search</button>
       </div>
@@ -494,24 +405,48 @@ body.search-focus-mode .site-foot{
     </div>
   </section>
 
-  <!-- Minimal Website Strip -->
+  <section id="eventClientPage" style="display:none;max-width:560px;margin:0 auto">
+    <div class="cust-hero" style="text-align:left">
+      <span class="opt-badge">OUTSIDE EVENT · CLIENT FORM</span>
+      <h1 style="margin-top:10px;font-size:26px">Event Decoration Details</h1>
+      <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Koi bhi field compulsory nahi hai — jo details dena chahein bharein.</p>
+      <div style="display:grid;gap:9px">
+        <div><label class="lbl" for="ev_c_name">Client / Bhai Name</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
+        <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
+        <div><label class="lbl" for="ev_c_addr">Event Address / Venue</label><input id="ev_c_addr" type="text" placeholder="Jahan decoration karna hai (optional)"></div>
+        <div><label class="lbl" for="ev_c_date">Event Date</label><input id="ev_c_date" type="date"></div>
+        <div><label class="lbl" for="ev_c_decor">Decoration Summary</label><input id="ev_c_decor" type="text" placeholder="Theme, stage, backdrop, lights…"></div>
+        <div><label class="lbl" for="ev_c_balloon">Balloon Decoration Details</label><input id="ev_c_balloon" type="text" placeholder="Arch, garland, helium, colors…"></div>
+        <div class="area-pair">
+          <div><label class="lbl" for="ev_c_budget">Budget / Quote (₹)</label><input id="ev_c_budget" type="number" placeholder="0"></div>
+          <div><label class="lbl" for="ev_c_paid">Advance / Paid (₹)</label><input id="ev_c_paid" type="number" placeholder="0"></div>
+        </div>
+      </div>
+      <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:14px" id="evSendBtn">Send Event Details</button>
+      <div id="evSendOut" style="margin-top:10px"></div>
+      <div style="margin-top:12px;text-align:center">
+        <a href="index.html" style="font-size:12.5px;color:var(--mut);text-decoration:none">← Main Page</a>
+      </div>
+    </div>
+  </section>
+
   <section class="web-strip" aria-label="Highlights">
     <div class="ws-card">
-      <b>Area + 2-Month Slots</b>
-      <small>Rooms, packages aur pricing ek jagah.</small>
+      <span class="ws-ico">01</span>
+      <div><b>Area + 2-Month Slots</b><small>Rooms, packages aur pricing ek jagah.</small></div>
     </div>
     <div class="ws-card">
-      <b>OTP Status &amp; Bill</b>
-      <small>WhatsApp OTP + link se bill aur invite.</small>
+      <span class="ws-ico">02</span>
+      <div><b>OTP Status &amp; Bill</b><small>WhatsApp OTP + link se bill aur invite.</small></div>
     </div>
     <div class="ws-card">
-      <b>Direct Cafe Diary</b>
-      <small>Cafe partners ke liye live slot &amp; add-on diary.</small>
+      <span class="ws-ico">03</span>
+      <div><b>Cafe &amp; Event OS</b><small>Cafe bookings aur outside events dono ek jagah.</small></div>
     </div>
   </section>
 
   <footer class="site-foot">
-    <span>Party Rooms · Surat, Gujarat</span>
+    <span>Party Room Diary · Slate Edition</span>
     <span>Customer Discovery &amp; Partner Booking Suite</span>
   </footer>
 </main>
@@ -538,7 +473,7 @@ body.search-focus-mode .site-foot{
     <div class="err" id="li_err"></div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
       <span>Naya cafe?</span>
-      <button type="button" id="switchToRegBtn" style="background:none;border:0;color:var(--cb);font-weight:700;padding:0">List Cafe →</button>
+      <button type="button" id="switchToRegBtn" style="background:none;border:0;color:var(--brand);font-weight:700;padding:0">List Cafe →</button>
     </div>
   </div>
 </div>
@@ -559,7 +494,7 @@ body.search-focus-mode .site-foot{
     <div class="okmsg" id="su_ok"></div>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sep);display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
       <span>Account hai?</span>
-      <button type="button" id="switchToLoginBtn" style="background:none;border:0;color:var(--cb);font-weight:700;padding:0">Cafe Login →</button>
+      <button type="button" id="switchToLoginBtn" style="background:none;border:0;color:var(--brand);font-weight:700;padding:0">Cafe Login →</button>
     </div>
   </div>
 </div>
@@ -578,32 +513,6 @@ body.search-focus-mode .site-foot{
     <div id="idxTrackOut" style="margin-top:12px"></div>
   </div>
 </div>
-
-
-<section id="eventClientPage" style="display:none;max-width:540px;margin:0 auto">
-  <div class="cust-hero" style="text-align:left">
-    <span class="opt-badge">Outside Event · Client Form</span>
-    <h1 style="margin-top:8px;font-size:22px">Event Decoration Details</h1>
-    <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Koi bhi field compulsory nahi hai — jo details dena chahein bharein.</p>
-    <div style="display:grid;gap:9px">
-      <div><label class="lbl" for="ev_c_name">Client / Bhai Name</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
-      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
-      <div><label class="lbl" for="ev_c_addr">Event Address / Venue</label><input id="ev_c_addr" type="text" placeholder="Jahan decoration karna hai (optional)"></div>
-      <div><label class="lbl" for="ev_c_date">Event Date</label><input id="ev_c_date" type="date"></div>
-      <div><label class="lbl" for="ev_c_decor">Decoration Summary</label><input id="ev_c_decor" type="text" placeholder="Theme, stage, backdrop, lights…"></div>
-      <div><label class="lbl" for="ev_c_balloon">Balloon Decoration Details</label><input id="ev_c_balloon" type="text" placeholder="Arch, garland, helium, colors…"></div>
-      <div class="area-pair">
-        <div><label class="lbl" for="ev_c_budget">Budget / Quote (₹)</label><input id="ev_c_budget" type="number" placeholder="0"></div>
-        <div><label class="lbl" for="ev_c_paid">Advance / Paid (₹)</label><input id="ev_c_paid" type="number" placeholder="0"></div>
-      </div>
-    </div>
-    <button type="button" class="btn-cb" style="width:100%;padding:12px;margin-top:14px" id="evSendBtn">Send Event Details</button>
-    <div id="evSendOut" style="margin-top:10px"></div>
-    <div style="margin-top:12px;text-align:center">
-      <a href="index.html" style="font-size:12.5px;color:var(--mut);text-decoration:none">← Main Page</a>
-    </div>
-  </div>
-</section>
 
 <div class="modal-bg" id="adminLoginModal">
   <div class="modal-box" style="max-width:380px">

@@ -5,250 +5,152 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Party Room Diary</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#F2F2F7">
+<meta name="theme-color" content="#4F46E5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bookings">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 :root{
-  --bg:#F2F2F7;--sf:#FFFFFF;--sf2:#E5E5EA;--sep:rgba(60,60,67,.14);
-  --tx:#000000;--mut:#6E6E73;--blue:#007AFF;--green:#34C759;--orange:#FF9500;--red:#FF3B30;--indigo:#5856D6;
-  --glass:rgba(255,255,255,.78);--sh:0 2px 12px rgba(0,0,0,.04);
-  --sp:cubic-bezier(.32,.72,0,1);
+  --canvas:#F5F6F8;--canvas-2:#ECEEF2;--surface:#FFFFFF;--surface-2:#F9FAFB;
+  --ink:#0A0C10;--ink-2:#333946;--muted:#667085;--line:rgba(10,12,16,.09);--line-strong:rgba(10,12,16,.16);
+  --accent:#111827;--accent-ink:#FFFFFF;--accent-soft:rgba(17,24,39,.06);
+  --indigo:#4F46E5;--indigo-soft:rgba(79,70,229,.10);
+  --teal:#0D9488;--teal-soft:rgba(13,148,136,.11);
+  --amber:#D97706;--amber-soft:rgba(217,119,6,.11);
+  --rose:#E11D48;--rose-soft:rgba(225,29,72,.10);
+  --emerald:#059669;--emerald-soft:rgba(5,150,105,.11);
+  --blue:#4F46E5;--purple:#0D9488;--green:#059669;--red:#E11D48;--cb:#4F46E5;
+  --bg:#F5F6F8;--bg2:#ECEEF2;--sf:#FFFFFF;--sf2:#F9FAFB;--tx:#0A0C10;--mut:#667085;--sep:rgba(10,12,16,.09);
+  --brand:#4F46E5;--brand2:#4338CA;--brandSoft:rgba(79,70,229,.10);--brandGlow:rgba(79,70,229,.18);
+  --amberSoft:rgba(217,119,6,.11);--emeraldSoft:rgba(5,150,105,.11);--roseSoft:rgba(225,29,72,.10);
+  --glass:rgba(255,255,255,.82);
+  --shadow-xs:0 1px 2px rgba(10,12,16,.04);
+  --shadow-sm:0 4px 16px rgba(10,12,16,.05);
+  --shadow-lg:0 20px 48px rgba(10,12,16,.12);
+  --sh:0 4px 16px rgba(10,12,16,.05);--sh2:0 20px 48px rgba(10,12,16,.12);
+  --r-lg:20px;--r-md:14px;--r-sm:10px;--ease:cubic-bezier(.22,1,.36,1);
 }
-:root[data-theme="dark"]{
-  --bg:#000000;--sf:#1C1C1E;--sf2:#2C2C2E;--sep:rgba(84,84,88,.45);
-  --tx:#FFFFFF;--mut:#98989D;--blue:#0A84FF;--green:#30D158;--orange:#FF9F0A;--red:#FF453A;--indigo:#5E5CE6;
-  --glass:rgba(28,28,30,.78);--sh:0 4px 18px rgba(0,0,0,.35);
+[data-theme="dark"]{
+  --canvas:#07080A;--canvas-2:#0D1015;--surface:#0E1117;--surface-2:#151A23;
+  --ink:#F9FAFB;--ink-2:#D1D5DB;--muted:#9CA3AF;--line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.18);
+  --accent:#F9FAFB;--accent-ink:#07080A;--accent-soft:rgba(249,250,251,.08);
+  --indigo:#818CF8;--indigo-soft:rgba(129,140,248,.14);
+  --teal:#2DD4BF;--teal-soft:rgba(45,212,191,.13);
+  --amber:#FBBF24;--amber-soft:rgba(251,191,36,.13);
+  --rose:#FB7185;--rose-soft:rgba(251,113,133,.13);
+  --emerald:#34D399;--emerald-soft:rgba(52,211,153,.13);
+  --blue:#818CF8;--purple:#2DD4BF;--green:#34D399;--red:#FB7185;--cb:#818CF8;
+  --bg:#07080A;--bg2:#0D1015;--sf:#0E1117;--sf2:#151A23;--tx:#F9FAFB;--mut:#9CA3AF;--sep:rgba(255,255,255,.09);
+  --brand:#818CF8;--brand2:#6366F1;--brandSoft:rgba(129,140,248,.14);--brandGlow:rgba(129,140,248,.22);
+  --amberSoft:rgba(251,191,36,.13);--emeraldSoft:rgba(52,211,153,.13);--roseSoft:rgba(251,113,133,.13);
+  --glass:rgba(14,17,23,.84);
+  --shadow-xs:0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm:0 8px 24px rgba(0,0,0,.42);
+  --shadow-lg:0 24px 56px rgba(0,0,0,.65);
+  --sh:0 8px 24px rgba(0,0,0,.42);--sh2:0 24px 56px rgba(0,0,0,.65);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--tx);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
-  font-size:15px;line-height:1.45;padding-bottom:96px;
-  -webkit-font-smoothing:antialiased;transition:background .25s ease,color .2s ease;
+  margin:0;background:var(--canvas);color:var(--ink);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;background:var(--sf2);padding:10px 14px;font-weight:600;transition:transform .15s var(--sp),opacity .15s;touch-action:manipulation}
-button:active{transform:scale(.95)}
-input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--sep);border-radius:12px;background:var(--sf);outline:none;transition:border-color .15s;font-size:16px;touch-action:manipulation}
-input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
-input[type=color]{height:42px;padding:4px}
-label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
-
-/* Top Banners */
-#trial{background:var(--sf);border-bottom:1px solid var(--sep);padding:6px 16px;font-size:12px;display:flex;align-items:center;justify-content:space-between;color:var(--mut)}
-#trial:empty{display:none}
-#trial button{padding:4px 10px;font-size:11.5px;border-radius:99px;background:rgba(255,59,48,.12);color:var(--red)}
-#bc:empty{display:none}
-#bc{background:var(--blue);color:#fff;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:10px}
-#bc span{flex:1}#bc button{background:rgba(255,255,255,.22);color:#fff;padding:4px 11px;font-size:12px;border-radius:99px}
-
-/* Frosted Glass Header */
-header{
-  position:sticky;top:0;z-index:25;background:var(--glass);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid var(--sep);padding:11px 16px;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+b,strong,.num{font-variant-numeric:tabular-nums}
+.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;transition:transform .15s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease)}
+button:active{transform:scale(.97)}
+@keyframes zeroFadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.anim-rise{animation:zeroFadeIn .32s var(--ease) both}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+body{padding-bottom:92px}
+@media(min-width:980px){body{padding-left:248px;padding-bottom:36px}}
+button{border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);padding:9px 13px;font-weight:600;color:var(--ink)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);color:var(--ink);outline:none;font-size:13.5px}
+input:focus,select:focus,textarea:focus{border-color:var(--indigo);background:var(--surface);box-shadow:0 0 0 2px var(--indigo-soft)}
+label{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:600;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.empty{text-align:center;color:var(--muted);padding:24px 12px;font-size:13px}
+header{position:sticky;top:0;z-index:28;background:var(--glass);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hbrand{display:flex;align-items:center;gap:10px;min-width:0}
-.hbrand h1{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbrand small{display:block;font-size:11.5px;color:var(--mut);font-weight:500}
-.hacts{display:flex;gap:6px;align-items:center}
-.hbtn{background:var(--sf2);color:var(--tx);padding:7px 11px;border-radius:99px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
-.hbtn.staff-on{background:var(--orange);color:#fff}
-
-main{max-width:560px;margin:0 auto;padding:14px 16px 24px}
-.row{display:flex;gap:8px;align-items:center}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-
-/* iOS Inset Grouped Cards */
-.card{background:var(--sf);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--sh)}
-.card h2{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0 0 10px}
-.grp{background:var(--sf);border-radius:16px;overflow:hidden;margin-bottom:14px;box-shadow:var(--sh)}
-.grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--sep)}
-.grow:last-child{border:0}
-.grow.tap{cursor:pointer}.grow.tap:active{background:var(--sf2)}
-.g-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
-.g-lbl{flex:1;min-width:0;font-weight:500;font-size:15px}
-.g-lbl small{display:block;font-size:12px;color:var(--mut);font-weight:400}
-.chev{color:var(--mut);font-size:16px}
-
-/* Segmented Control */
-.seg{display:grid;background:var(--sf2);padding:3px;border-radius:11px;margin-bottom:12px}
-.seg.s2{grid-template-columns:1fr 1fr}.seg.s3{grid-template-columns:1fr 1fr 1fr}
-.seg button{background:none;border-radius:8.5px;padding:7px 4px;font-size:13px;color:var(--mut);font-weight:600;transition:.2s var(--sp)}
-.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.08)}
-
-/* Quick Action Pills & Stats */
-.qpills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.qpills button{background:var(--sf);padding:9px 6px;font-size:12.5px;border-radius:13px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;gap:5px;color:var(--blue)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stats.s4{grid-template-columns:repeat(4,1fr);gap:6px}
-.st{background:var(--sf);border-radius:15px;padding:11px 6px;text-align:center;box-shadow:var(--sh)}
-.st b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
-.st span{font-size:11px;color:var(--mut);font-weight:500}
-
-/* Booking Card (NO Checklist) */
-.bk{background:var(--sf);border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:var(--sh);animation:fadeUp .24s var(--sp)}
-.bk.x{opacity:.55}
-.bkh{display:flex;gap:12px;align-items:flex-start}
-.bkt{background:var(--bg);border-radius:12px;padding:7px 8px;min-width:66px;text-align:center}
-.bkt b{display:block;font-size:16.5px;font-weight:700;line-height:1.1}
-.bkt small{font-size:11px;color:var(--mut)}
-.bkb{flex:1;min-width:0}
-.bkb h3{font-size:16.5px;font-weight:700;letter-spacing:-.015em;margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.bkb p{margin:3px 0 0;font-size:13px;color:var(--mut)}
-.vip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(255,149,0,.15);color:var(--orange);cursor:pointer}
-.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sf2);color:var(--mut);margin:5px 4px 0 0}
-.tag.ok{background:rgba(52,199,89,.15);color:var(--green)}.tag.wn{background:rgba(255,149,0,.15);color:var(--orange)}.tag.bd{background:rgba(255,59,48,.15);color:var(--red)}
-.mbar{height:5px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:10px 0 5px}
-.mbar i{display:block;height:100%;background:var(--green);border-radius:99px}
-.mrow{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
-.bka{display:flex;gap:7px;margin-top:11px}
-.bka button{flex:1;padding:9px 8px;font-size:13px;border-radius:11px}
-.bka .m{background:var(--blue);color:#fff}.bka .w{background:rgba(52,199,89,.15);color:var(--green)}.bka .k{flex:0 0 40px;background:var(--sf2);padding:0;font-size:17px}
-
-/* Live Timer Banner */
-.live{background:#1C1C1E;color:#fff;border-radius:20px;padding:15px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.lt{font-size:38px;font-weight:700;letter-spacing:-.03em;text-align:center;margin:4px 0;font-variant-numeric:tabular-nums}
-.lt.w{color:#FF9F0A}.lt.r{color:#FF453A}
-.lb{height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}.lb i{display:block;height:100%;background:#30D158;transition:width 1s linear}
-.la{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.la button{flex:1;min-width:80px;padding:8px 6px;font-size:12px;background:rgba(255,255,255,.14);color:#fff;border-radius:10px}
-
-/* iOS Toggle Switch */
-.sw{position:relative;width:48px;height:28px;border-radius:99px;background:var(--sf2);transition:background .25s;cursor:pointer;flex:none}
-.sw::after{content:'';position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .25s var(--sp)}
-.sw.on{background:var(--green)}.sw.on::after{transform:translateX(20px)}
-
-/* Slots & Next Free Suggest */
-.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
-.slots button{padding:7px 2px;font-size:11.5px;min-height:38px;background:rgba(52,199,89,.12);color:var(--green);line-height:1.15}
-.slots button small{display:block;font-size:9.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.slots button.busy{background:rgba(255,59,48,.13);color:var(--red)}.slots button.near{background:var(--sf2);color:var(--mut)}.slots button.on{background:var(--blue);color:#fff}
-.stbox{border-radius:12px;padding:9px 12px;margin-top:8px;font-size:13px;font-weight:600}
-.stbox.ok{background:rgba(52,199,89,.13);color:var(--green)}.stbox.wn{background:rgba(255,149,0,.15);color:var(--orange)}.stbox.no{background:rgba(255,59,48,.13);color:var(--red)}
-.sug{margin-top:8px;background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px}
-.sug small{display:block;font-weight:600;color:var(--blue);margin-bottom:6px;font-size:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips button{padding:7px 11px;font-size:12.5px;border-radius:10px}
-.chips button.on{background:var(--blue);color:#fff}
-
-/* Calendar Heatmap & Timeline & Charts */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}
-.cal small{text-align:center;font-size:11px;color:var(--mut);font-weight:600}
-.cal button{aspect-ratio:1;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);font-size:14px;line-height:1}
-.cal button i{font-style:normal;font-size:9px;color:var(--mut);height:10px}
-.cal .c1{background:rgba(0,122,255,.14)}.cal .c2{background:rgba(0,122,255,.32)}.cal .c3{background:var(--blue);color:#fff}.cal .c3 i{color:#fff}
-.cal .td{outline:2px solid var(--blue)}.cal .on{box-shadow:0 0 0 2px var(--tx)}.cal .e{visibility:hidden}
-.tk{position:relative;height:16px;font-size:10px;color:var(--mut);margin-top:8px}.tk span{position:absolute;white-space:nowrap}
-.track{position:relative;height:30px;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:6px}
-.blk{position:absolute;top:2px;bottom:2px;border-radius:7px;color:#fff;font-size:11px;line-height:26px;padding:0 6px;overflow:hidden;white-space:nowrap}
-.bars{display:flex;align-items:flex-end;gap:4px;height:105px;margin:8px 0 10px}
-.bar,.bar2{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mut);height:100%}
-.bar i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
-.pr{flex:1;width:100%;display:flex;align-items:flex-end;gap:2px}.pr i{flex:1;display:block;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}.pr i.e{background:var(--green)}
-
-/* Push-Slide Settings Subpage */
-.subpage{animation:slideIn .28s var(--sp)}
-.sub-hd{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.back-btn{background:none;color:var(--blue);padding:6px 4px;font-size:15.5px;display:inline-flex;align-items:center;gap:4px}
-@keyframes slideIn{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
-
-/* Frosted Bottom Tab Bar + Center + Button */
-nav{
-  position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--glass);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-top:1px solid var(--sep);display:grid;grid-template-columns:1fr 1fr 62px 1fr 1fr;align-items:center;
-  padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+.hbrand h1{font-size:16.5px;font-weight:700;margin:0;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbrand small{display:block;font-size:12px;color:var(--muted)}
+.hacts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hbtn{background:var(--surface);border:1px solid var(--line-strong);padding:7px 11px;border-radius:10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.hbtn.staff-on{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+#trial,#bc{max-width:980px;margin:10px auto 0;padding:8px 14px;border-radius:11px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#trial:empty,#bc:empty{display:none}
+#trial{background:var(--indigo-soft);color:var(--indigo)}
+#trial button,#bc button{padding:5px 10px;font-size:11.5px;border-radius:8px;background:var(--surface)}
+#bc{background:var(--amber-soft);color:var(--amber)}
+#modeSwitchBar{max-width:980px;margin:12px auto 4px;padding:0 18px}
+main#app,#eventModeWrap{max-width:980px;margin:0 auto;padding:10px 18px 36px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;margin-bottom:12px;box-shadow:var(--shadow-xs);animation:zeroFadeIn .22s var(--ease) both}
+.card h2{font-size:15.5px;font-weight:700;margin:0 0 10px;letter-spacing:-.015em}
+.g2{display:grid;gap:10px}
+@media(min-width:560px){.g2{grid-template-columns:1fr 1fr}}
+.g3{display:grid;gap:10px}
+@media(min-width:560px){.g3{grid-template-columns:repeat(3,1fr)}}
+.pri{width:100%;background:var(--indigo);color:#fff;border:0;padding:11px 16px;border-radius:10px;font-size:13.5px;font-weight:700;margin-top:12px}
+.pri.wa{background:var(--emerald)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px dashed var(--line);font-size:13px}
+.li:first-of-type{border-top:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:600;background:var(--indigo-soft);color:var(--indigo)}
+.badge.ok{background:var(--emerald-soft);color:var(--emerald)}
+.badge.wn{background:var(--amber-soft);color:var(--amber)}
+.badge.no{background:var(--rose-soft);color:var(--rose)}
+nav#nav{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:32;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--line-strong);border-radius:16px;padding:5px 7px;display:flex;align-items:center;justify-content:space-around;box-shadow:var(--shadow-lg)}
+nav#nav button{background:transparent;border:0;padding:7px 9px;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px}
+nav#nav button.on{background:var(--indigo-soft);color:var(--indigo)}
+nav#nav button.fab{width:44px;height:44px;min-width:44px;border-radius:11px;padding:0;background:var(--indigo);color:#fff;font-size:22px;font-weight:700;justify-content:center}
+@media(min-width:980px){
+  nav#nav{top:0;bottom:0;left:0;right:auto;width:248px;border-radius:0;border-top:0;border-left:0;border-bottom:0;border-right:1px solid var(--line);flex-direction:column;justify-content:flex-start;align-items:stretch;padding:18px 14px;gap:4px;box-shadow:none;background:var(--surface)}
+  nav#nav::before{content:"WORKSPACE";display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding:4px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  nav#nav button{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;font-size:13px;min-width:0;border-radius:10px}
+  nav#nav button.fab{width:100%;height:auto;padding:10px 13px;font-size:13.5px;margin:8px 0}
+  nav#nav button.fab::after{content:" New Entry";font-size:13px;font-weight:700}
 }
-nav button{background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;color:var(--mut);font-size:10.5px;font-weight:600}
-nav button.on{color:var(--blue)}
-.fab{
-  width:48px;height:48px;border-radius:50%;margin:0 auto;background:var(--blue);color:#fff;
-  font-size:26px;font-weight:400;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,122,255,.35);
-}
-
-/* Bottom Sheet */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov{position:fixed;inset:0;background:rgba(7,8,10,.55);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:55;padding:0}
+@media(min-width:640px){.ov{align-items:center;padding:18px}}
 .ov.s{display:flex}
-.sh{
-  background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;
-  border-radius:24px 24px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));
-  animation:sheetUp .28s var(--sp);
-}
-.grab{width:38px;height:4.5px;border-radius:99px;background:var(--sep);margin:0 auto 12px}
-.sh h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
-.pri{background:var(--blue);color:#fff;width:100%;padding:13px;font-size:15.5px;margin-top:12px;border-radius:13px}
-.wa{background:var(--green);color:#fff}
-.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--sep);font-size:14px}
-.li:last-child{border:0}
-.empty{text-align:center;color:var(--mut);padding:34px 14px;font-size:14px}
-.hint{font-size:12.5px;color:var(--mut);margin:4px 0 8px}
-.lg{display:flex;align-items:center;gap:10px;margin-top:6px}.lg img{height:46px;border-radius:8px}
-
-/* Undo & Toast */
-#undo{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);display:none;align-items:center;gap:12px;background:var(--tx);color:var(--bg);padding:6px 8px 6px 16px;border-radius:99px;font-size:13px;z-index:75}
-#undo.s{display:flex}#undo button{background:var(--blue);color:#fff;padding:5px 12px;border-radius:99px;font-size:12px}
-#toast{position:fixed;left:50%;bottom:136px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw;text-align:center}
-#toast.s{opacity:1}
-@keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
-@keyframes fadeUp{from{transform:translateY(8px);opacity:0}}
-
-/* Apple iOS Top Notification Banner */
-#iosNotif{
-  position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);
-  width:min(94vw,420px);z-index:95;background:var(--glass);
-  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
-  border:1px solid var(--sep);border-radius:22px;padding:12px 14px;
-  box-shadow:0 16px 42px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;
-  cursor:pointer;transition:transform .45s cubic-bezier(.22,1,.36,1);
-}
-#iosNotif.s{transform:translate(-50%,0)}
-.ni-ic{width:38px;height:38px;border-radius:11px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;font-weight:700;font-size:17px}
-.ni-b{flex:1;min-width:0}
-.ni-b b{display:block;font-size:14px;line-height:1.2}
-.ni-b span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ni-t{font-size:11px;color:var(--mut);align-self:flex-start}
-.req-banner{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 22px rgba(0,122,255,.26)}
-.req-banner button{background:rgba(255,255,255,.22);color:#fff;padding:7px 13px;border-radius:99px;font-size:12.5px}
-.rem-banner{background:var(--sf);border:1px solid var(--sep);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--sh)}
-.rem-banner button{background:rgba(52,199,89,.15);color:var(--green);padding:6px 12px;border-radius:99px;font-size:12px}
-
-/* v7: Keyword Chips, Live WA Preview, Apple Setup Wizard */
-.kw-bar{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
-.kw-bar button{padding:5px 9px;font-size:11.5px;border-radius:8px;background:rgba(0,122,255,.1);color:var(--blue);font-weight:600}
-.wa-prev{
-  background:#DCF8C6;color:#111B21;border-radius:14px 14px 14px 4px;
-  padding:10px 13px;font-size:13px;line-height:1.45;margin:6px 0 12px;
-  white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative;
-}
-:root[data-theme="dark"] .wa-prev{background:#005C4B;color:#E9EDEF}
-.wa-prev small{display:block;text-align:right;font-size:10px;opacity:.65;margin-top:4px}
-#wizOv{
-  position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;
-  display:none;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
-}
-#wizOv.s{display:block;animation:fadeUp .28s var(--sp)}
-.wiz-in{max-width:520px;margin:0 auto}
-.wiz-prog{height:5px;background:var(--sf2);border-radius:99px;overflow:hidden;margin:12px 0 18px}
-.wiz-prog i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .35s var(--sp)}
-.wiz-hd{display:flex;justify-content:space-between;align-items:center}
-.wiz-hd small{color:var(--mut);font-weight:600}
-.celeb{text-align:center;padding:24px 10px}
-.celeb-ic{width:76px;height:76px;border-radius:50%;background:rgba(52,199,89,.15);color:var(--green);display:grid;place-items:center;font-size:38px;margin:0 auto 16px;animation:popCheck .45s var(--sp)}
-@keyframes popCheck{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.sh{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:20px 20px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--shadow-lg)}
+@media(min-width:640px){.sh{border-radius:20px;padding:20px}}
+.sh-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(14px);opacity:0;background:var(--accent);color:var(--accent-ink);padding:9px 16px;border-radius:99px;font-size:12.5px;font-weight:700;pointer-events:none;transition:all .2s var(--ease);z-index:70}
+#toast.s{opacity:1;transform:translateX(-50%) translateY(0)}
+#undo{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);display:none;background:var(--surface);border:1px solid var(--line-strong);padding:8px 14px;border-radius:99px;box-shadow:var(--shadow-lg);align-items:center;gap:10px;font-size:12.5px;font-weight:700;z-index:68}
+#undo.s{display:flex}
+#iosNotif{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-130%);width:min(92vw,420px);background:var(--surface);border:1px solid var(--indigo);border-radius:16px;padding:11px 14px;box-shadow:var(--shadow-lg);z-index:75;transition:transform .28s var(--ease);cursor:pointer}
+#iosNotif.s{transform:translateX(-50%) translateY(0)}
+#wizOv{position:fixed;inset:0;background:var(--canvas);z-index:65;display:none;overflow:auto;padding:20px 16px}
+#wizOv.s{display:block}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.slot{padding:8px 6px;border-radius:9px;font-size:12px;font-weight:600;text-align:center;background:var(--emerald-soft);color:var(--emerald)}
+.slot.busy{background:var(--rose-soft);color:var(--rose);opacity:.6}
+.ao-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--surface-2);border:1px solid var(--line);margin:3px}
+.ao-chip.on{background:var(--indigo-soft);color:var(--indigo);border-color:var(--indigo)}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px}
+.bar-tr{flex:1;height:7px;border-radius:99px;background:var(--canvas-2);overflow:hidden}
+.bar-fl{height:100%;border-radius:99px;background:var(--indigo)}
+@media print{header,nav,#modeSwitchBar,#trial,#bc,.pri,button{display:none!important}body{padding:0!important;background:#fff!important;color:#000!important}}
 </style>
 </head>
 <body>
+<div id="netStatus" style="display:none;max-width:960px;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:var(--amberSoft);color:var(--amber);font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:8px">
+  <span id="netStatusTxt">Offline mode — changes locally save ho rahe hain aur sync honge.</span>
+  <button type="button" id="netRetryBtn" style="padding:4px 10px;border-radius:8px;font-size:11.5px;background:var(--sf)">Sync Now</button>
+</div>
 <div id="trial"></div>
 <div id="bc"></div>
 <header>
-  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
+  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
   <div class="hacts">
     <button class="hbtn" id="staffBtn" data-a="staffToggle">Owner</button>
     <button class="hbtn" data-a="pubOpen" aria-label="Public Slots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></button>
@@ -256,14 +158,14 @@ nav button.on{color:var(--blue)}
   </div>
 </header>
 
-<div id="modeSwitchBar" style="display:flex;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:8px;margin-bottom:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-  <div style="display:flex;gap:6px;flex:1;min-width:220px">
-    <button type="button" id="modeCafeBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--blue);color:#fff;cursor:pointer">Cafe Mode</button>
-    <button type="button" id="modeEventBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--bg);color:var(--tx);cursor:pointer">Event Mode</button>
+<div id="modeSwitchBar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:8px auto 4px;padding:0 14px">
+  <div style="display:inline-flex;background:var(--sf2);padding:3px;border-radius:12px;flex:1">
+    <button type="button" id="modeCafeBtn" style="flex:1;padding:7px 12px;border-radius:9px;border:0;font-weight:700;font-size:13px;background:var(--sf);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer">Cafe Mode</button>
+    <button type="button" id="modeEventBtn" style="flex:1;padding:7px 12px;border-radius:9px;border:0;font-weight:700;font-size:13px;background:transparent;color:var(--mut);cursor:pointer">Event Mode</button>
   </div>
-  <button type="button" id="quickGuideBtn" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer">Quick Guide</button>
+  <button type="button" id="quickGuideBtn" style="padding:7px 11px;border-radius:10px;border:0;background:var(--sf2);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer">Guide</button>
 </div>
-<div id="eventModeWrap" style="display:none"></div>
+<div id="eventModeWrap" style="display:none;max-width:560px;margin:0 auto;padding:8px 14px 40px"></div>
 <main id="app">
 <p class="empty">Live data load ho raha hai…</p></main>
 
@@ -910,7 +812,7 @@ function exportExcel(){
 
 /* ==================== RENDER & EVENTS ==================== */
 
-var evSubTab='orders';
+var evFormOpen=false,evProfOpen=false;
 function calcEvMetrics(ev){
   var b=+(ev.budget||0)||0, c=+(ev.costing||0)||0, p=+(ev.paid||0)||0;
   return {budget:b,costing:c,paid:p,due:Math.max(0,b-p),profit:b-c};
@@ -938,30 +840,29 @@ function buildEventDocText(ev, kind){
   var br=getEvBrand(), m=calcEvMetrics(ev);
   var opt=ev.billOpts||{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
   var lines=[];
-  lines.push('*'+br.name+'* — '+(kind==='quote'?'*QUOTATION / ESTIMATE*':'*FINAL BILL / INVOICE*'));
-  if(br.addr)lines.push('From: '+br.addr);
-  if(br.phone)lines.push('Contact: '+br.phone);
-  lines.push('--------------------------------');
+  lines.push('*'+br.name+'* — '+(kind==='quote'?'*QUOTATION*':'*FINAL BILL*'));
+  if(br.addr)lines.push(br.addr);
+  if(br.phone)lines.push('Ph: '+br.phone);
+  lines.push('----------------');
   if(opt.name!==false&&ev.clientName)lines.push('Client: '+ev.clientName);
-  if(opt.phone!==false&&ev.clientPhone)lines.push('Phone: '+ev.clientPhone);
-  if(opt.addr!==false&&ev.clientAddr)lines.push('Venue/Address: '+ev.clientAddr);
-  if(opt.date!==false&&ev.eventDate)lines.push('Event Date: '+ev.eventDate);
-  if(opt.decor!==false&&ev.decorSummary)lines.push('Decoration: '+ev.decorSummary);
-  if(opt.balloon!==false&&ev.balloonNote)lines.push('Balloon Decor: '+ev.balloonNote);
+  if(opt.phone!==false&&ev.clientPhone)lines.push('Mobile: '+ev.clientPhone);
+  if(opt.addr!==false&&ev.clientAddr)lines.push('Venue: '+ev.clientAddr);
+  if(opt.date!==false&&ev.eventDate)lines.push('Date: '+ev.eventDate);
+  if(opt.decor!==false&&ev.decorSummary)lines.push('Decor: '+ev.decorSummary);
+  if(opt.balloon!==false&&ev.balloonNote)lines.push('Balloons: '+ev.balloonNote);
   var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
     return it&&(String(it.name||'').trim()||+(it.price||0)>0);
   });
   if(opt.items!==false&&validItems.length){
-    lines.push('Items:');
     validItems.forEach(function(it){
       lines.push('• '+(String(it.name||'Item').trim())+': ₹'+(+(it.price||0)||0).toLocaleString('en-IN'));
     });
   }
-  if(opt.budget!==false)lines.push((kind==='quote'?'Quoted Budget':'Total Bill')+': ₹'+m.budget.toLocaleString('en-IN'));
-  if(kind!=='quote'&&opt.paid!==false)lines.push('Advance / Paid: ₹'+m.paid.toLocaleString('en-IN'));
-  if(kind!=='quote'&&opt.due!==false)lines.push('Balance Due: ₹'+m.due.toLocaleString('en-IN'));
+  if(opt.budget!==false)lines.push((kind==='quote'?'Quote Total':'Bill Total')+': ₹'+m.budget.toLocaleString('en-IN'));
+  if(kind!=='quote'&&opt.paid!==false)lines.push('Paid: ₹'+m.paid.toLocaleString('en-IN'));
+  if(kind!=='quote'&&opt.due!==false)lines.push('Due: ₹'+m.due.toLocaleString('en-IN'));
   if(opt.note!==false&&ev.billNote)lines.push('Note: '+ev.billNote);
-  lines.push('--------------------------------');
+  lines.push('----------------');
   lines.push(br.footer);
   return lines.join('\n');
 }
@@ -972,78 +873,79 @@ function openEventBillModal(evId, initialMode){
   if(!ev.billOpts)ev.billOpts={name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
   var o=ev.billOpts;
   var chk=function(k,lbl){
-    return '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin:0;cursor:pointer"><input type="checkbox" data-bopt="'+k+'" '+(o[k]!==false?'checked':'')+' style="width:auto"> '+lbl+'</label>';
+    return '<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin:0;cursor:pointer"><input type="checkbox" data-bopt="'+k+'" '+(o[k]!==false?'checked':'')+' style="width:auto"> '+lbl+'</label>';
   };
   var quickTags=['Sticker','Banner','Photo','Balloon Arch','Lights','Backdrop'];
   var renderRows=function(){
     var box=document.getElementById('ebItemsList');
     if(!box)return;
     if(!ev.items.length){
-      box.innerHTML='<div style="font-size:12px;color:var(--mut);padding:4px 0">Koi item nahi hai — tag tap karein ya "+ Custom Item" dabayein.</div>';
+      box.innerHTML='<div style="font-size:12px;color:var(--mut)">Upar tag tap karein ya "+ Item" se naam aur rate likhein.</div>';
       return;
     }
     box.innerHTML=ev.items.map(function(it,idx){
-      return '<div style="display:grid;grid-template-columns:1fr 96px 32px;gap:6px;margin-bottom:6px;align-items:center">'+
-        '<input type="text" data-itn="'+idx+'" value="'+esc(it.name||'')+'" placeholder="Item naam likhein" style="padding:8px 10px;font-size:13px">'+
+      return '<div style="display:grid;grid-template-columns:1fr 90px 30px;gap:6px;margin-bottom:6px;align-items:center">'+
+        '<input type="text" data-itn="'+idx+'" value="'+esc(it.name||'')+'" placeholder="Item naam" style="padding:8px 10px;font-size:13px">'+
         '<input type="number" data-itp="'+idx+'" value="'+(+(it.price||0)||0)+'" placeholder="₹" style="padding:8px 10px;font-size:13px">'+
         '<button type="button" data-itdel="'+idx+'" style="padding:6px 0;border-radius:8px;color:var(--red);font-weight:800">×</button>'+
       '</div>';
     }).join('');
   };
   openSh(
-    '<h2>'+(initialMode==='quote'?'Quotation &amp; Share':'Final Bill Builder')+'</h2>'+
-    '<p class="hint">Har item ka naam aur price khud likhein — quick tags se turant row add karein.</p>'+
+    '<h2>'+(initialMode==='quote'?'Quotation &amp; Items':'Final Bill')+'</h2>'+
     '<div class="g2">'+
-      '<div><label style="margin-top:0">Client Name</label><input id="eb_name" value="'+esc(ev.clientName||'')+'" placeholder="Optional"></div>'+
-      '<div><label style="margin-top:0">Phone</label><input id="eb_phone" value="'+esc(ev.clientPhone||'')+'" placeholder="Optional"></div>'+
+      '<div><label style="margin-top:0">Client Name</label><input id="eb_name" value="'+esc(ev.clientName||'')+'"></div>'+
+      '<div><label style="margin-top:0">Mobile</label><input id="eb_phone" value="'+esc(ev.clientPhone||'')+'"></div>'+
     '</div>'+
     '<div class="g2">'+
-      '<div><label>Event Address</label><input id="eb_addr" value="'+esc(ev.clientAddr||'')+'" placeholder="Optional"></div>'+
+      '<div><label>Venue / Address</label><input id="eb_addr" value="'+esc(ev.clientAddr||'')+'"></div>'+
       '<div><label>Event Date</label><input id="eb_date" type="date" value="'+esc(ev.eventDate||'')+'"></div>'+
     '</div>'+
-    '<label>Decoration Summary</label><input id="eb_decor" value="'+esc(ev.decorSummary||'')+'" placeholder="Optional">'+
-    '<label>Balloon Decoration</label><input id="eb_balloon" value="'+esc(ev.balloonNote||'')+'" placeholder="Optional">'+
+    '<div class="g2">'+
+      '<div><label>Decor Summary</label><input id="eb_decor" value="'+esc(ev.decorSummary||'')+'"></div>'+
+      '<div><label>Balloons</label><input id="eb_balloon" value="'+esc(ev.balloonNote||'')+'"></div>'+
+    '</div>'+
     '<div style="background:var(--bg);padding:10px;border-radius:12px;margin-top:10px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+
-        '<b style="font-size:12.5px">Bill / Quote Items (Custom Naam + Price)</b>'+
-        '<button type="button" id="ebAddCustomRowBtn" style="padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700">+ Custom Item</button>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">'+
+        '<b style="font-size:12.5px">Items &amp; Prices</b>'+
+        '<button type="button" id="ebAddCustomRowBtn" style="padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700">+ Item</button>'+
       '</div>'+
       '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">'+
         quickTags.map(function(qt){
-          return '<button type="button" data-qtag="'+esc(qt)+'" style="padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--sf);border:1px solid var(--sep)">+ '+esc(qt)+'</button>';
+          return '<button type="button" data-qtag="'+esc(qt)+'" style="padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--sf);border:0">+ '+esc(qt)+'</button>';
         }).join('')+
       '</div>'+
       '<div id="ebItemsList"></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px">'+
         '<span>Items Total: <b id="ebItemsSumLbl">₹'+calcEvItemsSum(ev).toLocaleString('en-IN')+'</b></span>'+
-        '<button type="button" id="ebApplySumBtn" style="padding:4px 9px;border-radius:8px;font-size:11.5px">Set as Total</button>'+
+        '<button type="button" id="ebApplySumBtn" style="padding:4px 9px;border-radius:8px;font-size:11.5px">Use as Total</button>'+
       '</div>'+
     '</div>'+
     '<div class="g2">'+
-      '<div><label>Budget / Total (₹)</label><input id="eb_bud" type="number" value="'+(+(ev.budget||0)||0)+'"></div>'+
-      '<div><label>Costing (₹)</label><input id="eb_cst" type="number" value="'+(+(ev.costing||0)||0)+'"></div>'+
+      '<div><label>Total Budget (₹)</label><input id="eb_bud" type="number" value="'+(+(ev.budget||0)||0)+'"></div>'+
+      '<div><label>Our Costing (₹)</label><input id="eb_cst" type="number" value="'+(+(ev.costing||0)||0)+'"></div>'+
     '</div>'+
     '<div class="g2">'+
-      '<div><label>Received / Paid (₹)</label><input id="eb_paid" type="number" value="'+(+(ev.paid||0)||0)+'"></div>'+
-      '<div><label>Bill / Revision Note</label><input id="eb_note" value="'+esc(ev.billNote||'')+'" placeholder="Optional note"></div>'+
+      '<div><label>Paid / Advance (₹)</label><input id="eb_paid" type="number" value="'+(+(ev.paid||0)||0)+'"></div>'+
+      '<div><label>Bill Note</label><input id="eb_note" value="'+esc(ev.billNote||'')+'"></div>'+
     '</div>'+
-    '<div style="background:var(--bg);padding:10px;border-radius:12px;margin-top:10px">'+
-      '<div style="font-size:12px;font-weight:800;margin-bottom:6px">Bill Fields Toggle (Kya-Kya Bill Me Rakhein)</div>'+
-      '<div class="g2">'+
-        chk('name','Client Name')+chk('phone','Phone')+
-        chk('addr','Event Address')+chk('date','Event Date')+
-        chk('decor','Decor Summary')+chk('balloon','Balloon Decor')+
-        chk('items','Items List')+chk('budget','Budget / Total')+
-        chk('paid','Advance / Paid')+chk('due','Balance Due')+chk('note','Bill Note')+
+    '<details style="margin-top:10px;background:var(--bg);padding:9px 11px;border-radius:12px">'+
+      '<summary style="font-size:12px;font-weight:700;cursor:pointer">Bill me kya dikhana hai? (Customize)</summary>'+
+      '<div class="g2" style="margin-top:8px">'+
+        chk('name','Client')+chk('phone','Mobile')+
+        chk('addr','Venue')+chk('date','Date')+
+        chk('decor','Decor')+chk('balloon','Balloons')+
+        chk('items','Items')+chk('budget','Total')+
+        chk('paid','Paid')+chk('due','Due')+chk('note','Note')+
       '</div>'+
-    '</div>'+
+    '</details>'+
     '<div class="g2" style="margin-top:12px">'+
-      '<button type="button" id="ebSaveOnlyBtn">Save Changes</button>'+
-      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">Send Quotation (WA)</button>'+
+      '<button type="button" id="ebSaveOnlyBtn">Save</button>'+
+      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">Send Quote (WA)</button>'+
     '</div>'+
     '<div class="g2" style="margin-top:8px">'+
-      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">Share Final Bill (WA)</button>'+
-      '<button type="button" style="margin:0" id="ebPrintBtn">Print / Save Bill</button>'+
+      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">Share Bill (WA)</button>'+
+      '<button type="button" style="margin:0" id="ebPrintBtn">Print Bill</button>'+
     '</div>'
   );
   renderRows();
@@ -1103,7 +1005,7 @@ function openEventBillModal(evId, initialMode){
     });
     save();renderEventMode();
   }
-  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
+  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Saved');};
   document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'quote'));};
   document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'bill'));};
   document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();window.print();};
@@ -1126,170 +1028,134 @@ function renderEventMode(){
   var totB=0,totC=0,totP=0,totD=0;
   mEvs.forEach(function(x){var m=calcEvMetrics(x);totB+=m.budget;totC+=m.costing;totP+=m.paid;totD+=m.due;});
   var margin=totB-totC;
-  var maxVal=Math.max(totB,totC,totP,1);
-  var bPct=Math.min(100,Math.round((totB/maxVal)*100));
-  var cPct=Math.min(100,Math.round((totC/maxVal)*100));
-  var pPct=Math.min(100,Math.round((totP/maxVal)*100));
+  var maxVal=Math.max(totB,1);
 
-  var shareEvUrl=getClientEventLink();
-  var subTabs=[
-    ['orders','Orders'],
-    ['budget','Budget'],
-    ['quotations','Quotations'],
-    ['billing','Billing'],
-    ['growth','Growth']
-  ];
-  var subTabBar='<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px">'+
-    subTabs.map(function(st){
-      var act=(evSubTab===st[0]);
-      return '<button type="button" data-evtab="'+st[0]+'" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;'+(act?'background:var(--purple);color:#fff;border-color:var(--purple)':'background:var(--sf);color:var(--tx)')+'">'+st[1]+'</button>';
-    }).join('')+
-  '</div>';
-
-  var dayBarsHtml=mEvs.length
+  var miniChart=mEvs.length
     ?mEvs.map(function(ev){
       var m=calcEvMetrics(ev);
-      var w=Math.max(12,Math.min(100,Math.round(((m.budget||m.costing||1)/maxVal)*100)));
-      var dayTag=ev.eventDate?ev.eventDate.slice(8,10):'--';
-      return '<div style="margin-bottom:8px">'+
-        '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px">'+
-          '<span>'+esc(dayTag)+' · '+esc(ev.clientName||'Client')+' <span style="color:var(--mut);font-weight:500">('+(ev.decorSummary?esc(ev.decorSummary.slice(0,26)):'Decor')+')</span></span>'+
-          '<span>₹'+m.budget.toLocaleString('en-IN')+'</span>'+
+      var w=Math.max(10,Math.min(100,Math.round(((m.budget||1)/maxVal)*100)));
+      var dShort=ev.eventDate?ev.eventDate.slice(8,10):'--';
+      return '<div style="margin-bottom:7px">'+
+        '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">'+
+          '<span><b>'+esc(dShort)+'</b> · '+esc(ev.clientName||'Client')+'</span>'+
+          '<b>₹'+m.budget.toLocaleString('en-IN')+'</b>'+
         '</div>'+
-        '<div style="height:8px;border-radius:99px;background:var(--bg);overflow:hidden">'+
-          '<div style="height:100%;width:'+w+'%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--blue))"></div>'+
-        '</div>'+
+        '<div style="height:6px;border-radius:99px;background:var(--sf);overflow:hidden"><div style="height:100%;width:'+w+'%;border-radius:99px;background:var(--blue)"></div></div>'+
       '</div>';
     }).join('')
-    :'<div style="font-size:12.5px;color:var(--mut);padding:6px 0">Is month ke liye koi event chart data nahi hai.</div>';
-
-  var listHtml=mEvs.length?mEvs.map(function(ev){
-    var m=calcEvMetrics(ev);
-    var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
-    return '<div style="border-top:1px dashed var(--sep);padding:10px 0;font-size:13px">'+
-      '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(ev.eventDate||'No Date')+' · '+esc(ev.clientName||'Client')+'</b><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
-      (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+'</div>':'')+
-      (ev.decorSummary?'<div style="margin-top:3px">Decor: '+esc(ev.decorSummary)+'</div>':'')+
-      (ev.balloonNote?'<div style="color:var(--mut);font-size:12px">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
-      (itList.length?'<div style="margin-top:4px;font-size:12px;color:var(--mut)">Items: '+itList.map(function(x){return esc(x.name)+' ₹'+(+(x.price||0)||0)}).join(' · ')+'</div>':'')+
-      (ev.costNotes?'<div style="color:var(--mut);font-size:12px">Cost Breakup: '+esc(ev.costNotes)+'</div>':'')+
-      (ev.revNote?'<div style="color:var(--blue);font-size:12px">Revision: '+esc(ev.revNote)+'</div>':'')+
-      '<div style="margin-top:4px;font-size:12px">Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Margin: <b style="color:'+(m.profit>=0?'var(--green)':'var(--red)')+'">₹'+m.profit.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></div>'+
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
-        '<button type="button" data-evquote="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">Quote / Edit</button>'+
-        '<button type="button" data-evbill="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;background:var(--green);color:#fff;border:0">Final Bill</button>'+
-        '<button type="button" data-evpaid="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">+ Paid</button>'+
-        '<button type="button" data-evdel="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;color:var(--red)">Delete</button>'+
-      '</div>'+
-    '</div>';
-  }).join(''):'<p class="empty">Is month me koi event record nahi hai.</p>';
-
-  var bodyHtml='';
-  if(evSubTab==='orders'){
-    bodyHtml=
-      '<div class="card">'+
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-          '<h2 style="margin:0">Monthly Chart &amp; Orders</h2>'+
-          '<div style="display:flex;gap:5px">'+
-            '<button type="button" data-evpf="all" style="padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;'+(evPayFilter==='all'?'background:var(--blue);color:#fff;border:0':'')+'">All</button>'+
-            '<button type="button" data-evpf="due" style="padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;'+(evPayFilter==='due'?'background:var(--blue);color:#fff;border:0':'')+'">Due</button>'+
-            '<button type="button" data-evpf="paid" style="padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;'+(evPayFilter==='paid'?'background:var(--blue);color:#fff;border:0':'')+'">Paid</button>'+
-          '</div>'+
-        '</div>'+
-        '<div style="margin-top:10px;background:var(--bg);border-radius:14px;padding:12px">'+dayBarsHtml+'</div>'+
-      '</div>'+
-      '<div class="card">'+
-        '<h2>New Event Entry (Optional Fields)</h2>'+
-        '<div class="g2">'+
-          '<div><label style="margin-top:0">Client / Bhai Name</label><input id="ev_n" placeholder="Optional"></div>'+
-          '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
-          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':date)+'"></div>'+
-        '</div>'+
-        '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
-        '<label>Balloon Decoration</label><input id="ev_bal" placeholder="Arch, garland, helium, colors…">'+
-        '<div class="g2">'+
-          '<div><label>Budget / Quote (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
-          '<div><label>Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
-          '<div><label>Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Cost Breakup Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights…"></div>'+
-          '<div><label>Revision Note</label><input id="ev_rev" placeholder="v1 / call note…"></div>'+
-        '</div>'+
-        '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
-      '</div>'+
-      '<div class="card"><h2>Date-Wise Events ('+mEvs.length+')</h2>'+listHtml+'</div>';
-  }else if(evSubTab==='budget'){
-    bodyHtml=
-      '<div class="card">'+
-        '<h2>Event Budget, Costing &amp; Margin</h2>'+
-        '<div class="g2">'+
-          '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Budget</small><div style="font-size:17px;font-weight:800">₹'+totB.toLocaleString('en-IN')+'</div></div>'+
-          '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Costing</small><div style="font-size:17px;font-weight:800;color:var(--amber)">₹'+totC.toLocaleString('en-IN')+'</div></div>'+
-          '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Received</small><div style="font-size:17px;font-weight:800;color:var(--green)">₹'+totP.toLocaleString('en-IN')+'</div></div>'+
-          '<div style="background:var(--bg);padding:10px;border-radius:12px"><small style="color:var(--mut)">Net Margin</small><div style="font-size:17px;font-weight:800;color:'+(margin>=0?'var(--green)':'var(--red)')+'">₹'+margin.toLocaleString('en-IN')+'</div></div>'+
-        '</div>'+
-        '<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:12px">'+
-          '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Budget</span><b>₹'+totB.toLocaleString('en-IN')+'</b></div>'+
-          '<div style="height:7px;border-radius:99px;background:var(--sf);margin-bottom:8px"><div style="height:100%;width:'+bPct+'%;border-radius:99px;background:var(--blue)"></div></div>'+
-          '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Costing</span><b>₹'+totC.toLocaleString('en-IN')+'</b></div>'+
-          '<div style="height:7px;border-radius:99px;background:var(--sf);margin-bottom:8px"><div style="height:100%;width:'+cPct+'%;border-radius:99px;background:var(--amber)"></div></div>'+
-          '<div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:3px"><span>Received</span><b>₹'+totP.toLocaleString('en-IN')+'</b></div>'+
-          '<div style="height:7px;border-radius:99px;background:var(--sf)"><div style="height:100%;width:'+pPct+'%;border-radius:99px;background:var(--green)"></div></div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="card"><h2>Event-Wise Cost &amp; Due</h2>'+listHtml+'</div>';
-  }else if(evSubTab==='quotations'){
-    bodyHtml='<div class="card"><h2>Quotations &amp; Revisions ('+mEvs.length+')</h2><p class="hint">Kisi bhi event par "Quote / Edit" dabakar items, revision note aur WhatsApp quotation bhejein.</p>'+listHtml+'</div>';
-  }else if(evSubTab==='billing'){
-    bodyHtml='<div class="card"><h2>Event Final Billing ('+mEvs.length+')</h2><p class="hint">"Final Bill" dabakar kaun-se fields bill me rakhne hain chunein aur WhatsApp ya Print karein.</p>'+listHtml+'</div>';
-  }else{
-    var fbs=Array.isArray(S.feedbacks)?S.feedbacks:[];
-    bodyHtml=
-      '<div class="card">'+
-        '<h2>Event Business Profile &amp; Client Link</h2>'+
-        '<p class="hint">Client ko bhejne wala link: <b style="word-break:break-all">'+esc(shareEvUrl)+'</b></p>'+
-        '<button type="button" class="pri" style="margin-bottom:12px" id="copyEvLinkBtn">Copy Client Form Link</button>'+
-        '<div class="g2">'+
-          '<div><label>Event Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
-          '<div><label>Event Contact / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'" placeholder="Optional"></div>'+
-        '</div>'+
-        '<div class="g2">'+
-          '<div><label>Event Office / Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'" placeholder="Optional"></div>'+
-          '<div><label>Bill Footer Line</label><input id="ep_foot" value="'+esc((S.evProfile&&S.evProfile.footer)||'Thank you!')+'"></div>'+
-        '</div>'+
-        '<button type="button" class="pri" id="epSaveBtn">Save Event Profile</button>'+
-      '</div>'+
-      '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+(fb.rating||5)+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
-  }
+    :'<div style="font-size:12px;color:var(--mut)">Is mahine koi event nahi hai.</div>';
 
   wrap.innerHTML=
-    '<div class="card" style="padding:12px 14px">'+
+    // 1. Clean Top Header & Action Strip
+    '<div class="card" style="padding:14px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-        '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Cafe data se alag · Month: '+esc(evMonth||'All')+'</div></div>'+
-        '<div style="display:flex;gap:6px;align-items:center">'+
-          '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:6px 9px;font-size:12px">'+
-          '<button type="button" class="pri" style="margin:0;padding:7px 11px;font-size:12px" id="copyEvLinkBtn">Client Link</button>'+
-        '</div>'+
+        '<div><b style="font-size:16px">'+esc(br.name)+'</b><div style="font-size:12px;color:var(--mut)">Outside Events · '+esc(evMonth||'All')+'</div></div>'+
+        '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:6px 10px;font-size:12.5px">'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center">'+
+        '<div style="background:var(--bg);padding:9px 6px;border-radius:12px"><small style="color:var(--mut);font-size:11px">Total Quote</small><div style="font-size:15px;font-weight:800">₹'+totB.toLocaleString('en-IN')+'</div></div>'+
+        '<div style="background:var(--bg);padding:9px 6px;border-radius:12px"><small style="color:var(--mut);font-size:11px">Received</small><div style="font-size:15px;font-weight:800;color:var(--green)">₹'+totP.toLocaleString('en-IN')+'</div></div>'+
+        '<div style="background:var(--bg);padding:9px 6px;border-radius:12px"><small style="color:var(--mut);font-size:11px">Due</small><div style="font-size:15px;font-weight:800;color:var(--red)">₹'+totD.toLocaleString('en-IN')+'</div></div>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)">'+
+        '<span>Costing: ₹'+totC.toLocaleString('en-IN')+' · Profit: <b style="color:'+(margin>=0?'var(--green)':'var(--red)')+'">₹'+margin.toLocaleString('en-IN')+'</b></span>'+
+        '<button type="button" id="evProfToggleBtn" style="padding:4px 9px;border-radius:8px;font-size:11.5px">Profile</button>'+
+      '</div>'+
+      (evProfOpen?
+        '<div style="margin-top:10px;padding:10px;border-radius:12px;background:var(--bg)">'+
+          '<div class="g2">'+
+            '<div><label style="margin-top:0">Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
+            '<div><label style="margin-top:0">Mobile / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'"></div>'+
+          '</div>'+
+          '<div class="g2">'+
+            '<div><label>Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'"></div>'+
+            '<div><label>Bill Footer</label><input id="ep_foot" value="'+esc((S.evProfile&&S.evProfile.footer)||'Thank you!')+'"></div>'+
+          '</div>'+
+          '<button type="button" class="pri" style="margin-top:8px;padding:8px 12px;font-size:12px" id="epSaveBtn">Save Profile</button>'+
+        '</div>'
+      :'')+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'+
+        '<button type="button" class="pri" style="margin:0;padding:10px;font-size:13px" id="toggleEvFormBtn">'+(evFormOpen?'✕ Close Form':'+ New Event')+'</button>'+
+        '<button type="button" style="margin:0;padding:10px;font-size:13px;font-weight:700" id="copyEvLinkBtn">Share Client Form</button>'+
       '</div>'+
     '</div>'+
-    subTabBar+
-    bodyHtml;
+
+    // 2. Collapsible Quick Add Drawer (Zero Compulsory Fields)
+    (evFormOpen?
+      '<div class="card">'+
+        '<h2 style="margin-bottom:4px">New Event / Quotation</h2>'+
+        '<p class="hint">Koi bhi field zaroori nahi hai — jo pata ho wahi bharein.</p>'+
+        '<div class="g2">'+
+          '<div><label style="margin-top:0">Client Name</label><input id="ev_n" placeholder="Optional"></div>'+
+          '<div><label style="margin-top:0">Mobile</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Venue / Address</label><input id="ev_a" placeholder="Optional"></div>'+
+          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':date)+'"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Decor Summary</label><input id="ev_dec" placeholder="Theme, stage…"></div>'+
+          '<div><label>Balloons</label><input id="ev_bal" placeholder="Arch, colors…"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Quote / Budget (₹)</label><input id="ev_bud" type="number" placeholder="0"></div>'+
+          '<div><label>Our Costing (₹)</label><input id="ev_cst" type="number" placeholder="0"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Advance Paid (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
+          '<div><label>Note</label><input id="ev_nt" placeholder="Optional"></div>'+
+        '</div>'+
+        '<button type="button" class="pri" id="evSaveBtn">Save Event</button>'+
+      '</div>'
+    :'')+
+
+    // 3. Visual Month Overview
+    '<div class="card" style="padding:14px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
+        '<b style="font-size:13.5px">Month Schedule Chart</b>'+
+        '<div style="display:flex;gap:4px">'+
+          '<button type="button" data-evpf="all" style="padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;'+(evPayFilter==='all'?'background:var(--blue);color:#fff;border:0':'')+'">All</button>'+
+          '<button type="button" data-evpf="due" style="padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;'+(evPayFilter==='due'?'background:var(--blue);color:#fff;border:0':'')+'">Due</button>'+
+          '<button type="button" data-evpf="paid" style="padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;'+(evPayFilter==='paid'?'background:var(--blue);color:#fff;border:0':'')+'">Paid</button>'+
+        '</div>'+
+      '</div>'+
+      '<div style="background:var(--bg);padding:10px;border-radius:12px">'+miniChart+'</div>'+
+    '</div>'+
+
+    // 4. Clean Event Cards
+    (mEvs.length?mEvs.map(function(ev){
+      var m=calcEvMetrics(ev);
+      var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
+      return '<div class="card" style="padding:14px">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'+
+          '<div>'+
+            '<div style="font-size:11.5px;font-weight:700;color:var(--blue)">'+esc(ev.eventDate||'Date not set')+'</div>'+
+            '<div style="font-size:16px;font-weight:800">'+esc(ev.clientName||'Client')+'</div>'+
+          '</div>'+
+          '<div style="text-align:right">'+
+            '<div style="font-size:16px;font-weight:800">₹'+m.budget.toLocaleString('en-IN')+'</div>'+
+            '<div style="font-size:11.5px;color:'+(m.due>0?'var(--red)':'var(--green)')+';font-weight:700">'+(m.due>0?'Due ₹'+m.due.toLocaleString('en-IN'):'Paid')+'</div>'+
+          '</div>'+
+        '</div>'+
+        (ev.clientAddr?'<div style="font-size:12.5px;color:var(--mut);margin-top:4px">'+esc(ev.clientAddr)+'</div>':'')+
+        (ev.decorSummary||ev.balloonNote?'<div style="font-size:12.5px;margin-top:4px">'+esc([ev.decorSummary,ev.balloonNote].filter(Boolean).join(' · '))+'</div>':'')+
+        (itList.length?'<div style="font-size:12px;color:var(--mut);margin-top:4px">'+itList.map(function(x){return esc(x.name)+' ₹'+(+(x.price||0)||0)}).join(' · ')+'</div>':'')+
+        '<div style="display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;margin-top:10px">'+
+          '<button type="button" data-evquote="'+esc(ev.id)+'" style="padding:8px;border-radius:10px;font-size:12px;font-weight:700">Quote / Items</button>'+
+          '<button type="button" data-evbill="'+esc(ev.id)+'" style="padding:8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--blue);color:#fff;border:0">Final Bill</button>'+
+          '<button type="button" data-evpaid="'+esc(ev.id)+'" style="padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;color:var(--green)">+ Paid</button>'+
+          (m.due>0?'<button type="button" data-evsettle="'+esc(ev.id)+'" style="padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;background:var(--emeraldSoft);color:var(--green)">Settle</button>':'')+
+          '<button type="button" data-evdel="'+esc(ev.id)+'" style="padding:8px 9px;border-radius:10px;font-size:12px;color:var(--red)">×</button>'+
+        '</div>'+
+      '</div>';
+    }).join(''):'<div class="card empty">Is mahine koi event nahi hai. "+ New Event" dabayein ya "Share Client Form" bhejein.</div>');
 
   var mp=document.getElementById('evMonthPick');
   if(mp)mp.onchange=function(){evMonth=this.value;renderEventMode()};
-  var copyBtn=document.getElementById('copyEvLinkBtn');
-  if(copyBtn)copyBtn.onclick=function(){
-    var url=getClientEventLink();
-    if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
-    toast('Client Event Link copied!');
-  };
+  var tfBtn=document.getElementById('toggleEvFormBtn');
+  if(tfBtn)tfBtn.onclick=function(){evFormOpen=!evFormOpen;renderEventMode()};
+  var ptBtn=document.getElementById('evProfToggleBtn');
+  if(ptBtn)ptBtn.onclick=function(){evProfOpen=!evProfOpen;renderEventMode()};
   var epSave=document.getElementById('epSaveBtn');
   if(epSave)epSave.onclick=function(){
     S.evProfile={
@@ -1298,13 +1164,20 @@ function renderEventMode(){
       addr:(document.getElementById('ep_addr').value||'').trim(),
       footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!'
     };
-    save();renderEventMode();toast('Event business profile saved');
+    evProfOpen=false;save();renderEventMode();toast('Profile saved');
+  };
+  var copyBtn=document.getElementById('copyEvLinkBtn');
+  if(copyBtn)copyBtn.onclick=function(){
+    var url=getClientEventLink();
+    if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
+    openSh('<h2>Share Client Form Link</h2><p class="hint">Yeh link client ko WhatsApp par bhejein — client jo details bharega woh seedha aapke Event Mode me aayegi:</p><input readonly value="'+esc(url)+'" onclick="this.select()" style="font-size:12.5px"><button type="button" class="pri wa" onclick="sendWA('','Namaste! Apne event decoration ki details is link par bhej dijiye:\n'+esc(url)+'')">Share on WhatsApp</button>');
+    toast('Client link copied!');
   };
   var saveEvBtn=document.getElementById('evSaveBtn');
   if(saveEvBtn)saveEvBtn.onclick=function(){
     var item={
       id:uid(),
-      clientName:(document.getElementById('ev_n')&&document.getElementById('ev_n').value||'').trim()||'Event Client',
+      clientName:(document.getElementById('ev_n')&&document.getElementById('ev_n').value||'').trim()||'Client',
       clientPhone:(document.getElementById('ev_p')&&document.getElementById('ev_p').value||'').trim(),
       clientAddr:(document.getElementById('ev_a')&&document.getElementById('ev_a').value||'').trim(),
       eventDate:(document.getElementById('ev_d')&&document.getElementById('ev_d').value||'').trim(),
@@ -1314,16 +1187,12 @@ function renderEventMode(){
       costing:+(document.getElementById('ev_cst')&&document.getElementById('ev_cst').value||0)||0,
       paid:+(document.getElementById('ev_pd')&&document.getElementById('ev_pd').value||0)||0,
       billNote:(document.getElementById('ev_nt')&&document.getElementById('ev_nt').value||'').trim(),
-      costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
-      revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
       items:[],
       billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
     };
-    S.events.unshift(item);save();renderEventMode();toast('Event saved');
+    S.events.unshift(item);evFormOpen=false;save();renderEventMode();toast('Event saved');
   };
   wrap.onclick=async function(e){
-    var et=e.target.closest('[data-evtab]');
-    if(et){evSubTab=et.dataset.evtab;renderEventMode();return;}
     var pf=e.target.closest('[data-evpf]');
     if(pf){evPayFilter=pf.dataset.evpf;renderEventMode();return;}
     var eq=e.target.closest('[data-evquote]');
@@ -1332,16 +1201,22 @@ function renderEventMode(){
     if(eb){openEventBillModal(eb.dataset.evbill,'bill');return;}
     var dp=e.target.closest('[data-evpaid]');
     if(dp){
-      var v=await ask({t:'Add Received Amount',p:'Kitna paisa aur mila? (₹)',f:'number',v:'500',ok:'Add'});
+      var v=await ask({t:'Add Paid Amount',p:'Kitna paisa mila? (₹)',f:'number',v:'500',ok:'Add'});
       if(v===null)return;
       var target=S.events.find(function(x){return x.id===dp.dataset.evpaid});
-      if(target){target.paid=(+(target.paid||0)||0)+(+v||0);save();renderEventMode();toast('Payment updated');}
+      if(target){target.paid=(+(target.paid||0)||0)+(+v||0);save();renderEventMode();toast('Updated');}
+      return;
+    }
+    var es=e.target.closest('[data-evsettle]');
+    if(es){
+      var tSet=S.events.find(function(x){return x.id===es.dataset.evsettle});
+      if(tSet){tSet.paid=+(tSet.budget||0)||0;save();renderEventMode();toast('Balance settled');}
       return;
     }
     var dd=e.target.closest('[data-evdel]');
     if(dd){
       S.events=S.events.filter(function(x){return x.id!==dd.dataset.evdel});
-      save();renderEventMode();toast('Event removed');
+      save();renderEventMode();toast('Removed');
     }
   };
 }
@@ -1355,16 +1230,23 @@ function applyDashMode(){
   var cBtn=document.getElementById('modeCafeBtn'),eBtn=document.getElementById('modeEventBtn');
   if(bar)bar.style.display='flex';
   var isEv=(dashMode==='event');
-  if(cBtn){cBtn.style.background=isEv?'var(--bg)':'var(--blue)';cBtn.style.color=isEv?'var(--tx)':'#fff';}
-  if(eBtn){eBtn.style.background=isEv?'var(--purple)':'var(--bg)';eBtn.style.color=isEv?'#fff':'var(--tx)';}
+  if(cBtn){
+    cBtn.style.background=isEv?'transparent':'var(--sf)';
+    cBtn.style.color=isEv?'var(--mut)':'var(--tx)';
+    cBtn.style.boxShadow=isEv?'none':'0 1px 3px rgba(0,0,0,.08)';
+  }
+  if(eBtn){
+    eBtn.style.background=isEv?'var(--sf)':'transparent';
+    eBtn.style.color=isEv?'var(--tx)':'var(--mut)';
+    eBtn.style.boxShadow=isEv?'0 1px 3px rgba(0,0,0,.08)':'none';
+  }
   if(evWrap)evWrap.style.display=isEv?'block':'none';
   if(mainApp)mainApp.style.display=isEv?'none':'';
   if(navEl)navEl.style.display=isEv?'none':'';
   if(trEl)trEl.style.display=isEv?'none':'';
   if(bcEl)bcEl.style.display=isEv?'none':'';
-  if(isEv&&typeof renderEventMode==='function')renderEventMode();
+  if(isEv)renderEventMode();
 }
-
 function render(){
   ensure();applyRec();
   document.getElementById('ttl').textContent=S.cafe;
@@ -1976,6 +1858,21 @@ async function boot(){
     }
   };
 })();
+
+(function initNetworkResilience(){
+  var nb=document.getElementById('netStatus'),nt=document.getElementById('netStatusTxt'),rb=document.getElementById('netRetryBtn');
+  function updNetBar(){
+    if(!nb)return;
+    var off=(typeof navigator!=='undefined'&&navigator.onLine===false);
+    nb.style.display=off?'flex':'none';
+    if(off&&nt)nt.textContent='Internet connection nahi hai — data local me safe hai.';
+  }
+  window.addEventListener('online',function(){updNetBar();if(typeof save==='function')save();if(typeof toast==='function')toast('Online — syncing data');});
+  window.addEventListener('offline',updNetBar);
+  if(rb)rb.onclick=function(){if(typeof save==='function')save();if(typeof loadRequests==='function')loadRequests(false);if(typeof toast==='function')toast('Sync triggered');};
+  updNetBar();
+})();
+
 boot();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
