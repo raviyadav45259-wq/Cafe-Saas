@@ -948,7 +948,7 @@ function openInviteStudio(b){
     var x=cv.getContext('2d'),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,th[1]);g.addColorStop(1,th[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
     var txCol=th[4]||'#FFFFFF';x.textAlign='center';x.strokeStyle=th[3];x.lineWidth=5;x.strokeRect(42,42,W-84,H-84);
     function drawInvText(t,y,sz,w,col){x.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';x.fillStyle=col||txCol;x.fillText(t,W/2,y)}
-    drawInvText(S.cafe.toUpperCase(),130,32,'700',th[3]);
+    drawInvText(String(S.cafe||'').toUpperCase(),130,32,'700',th[3]);
     var gst=val('invGuest').trim();
     drawInvText(gst?'Dear '+gst+',':'You Are Invited',270,gst?48:58,'700',txCol);
     drawInvText((b.occ||'Party')+' Celebration',390,50,'700',th[3]);
@@ -997,7 +997,7 @@ function makeCatPdf(text,after){
     drawCatText(S.cafe,W/2,y+24,36,ac,'center','700');y+=58;T(C.title||'Party Packages',W/2,y,26,'#000','center','700');y+=44;
     C.items.forEach(function(it){T(it.name,45,y,26,'#000','left','700');T(it.price,W-45,y,24,ac,'right','700');y+=32;if(it.desc){T(it.desc,45,y,20,'#6E6E73');y+=34}y+=16});
     var d=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p'});d.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W,H);
-    fileOut(d.output('blob'),'Catalogue-'+S.cafe.replace(/[^\w]+/g,'_')+'.pdf','application/pdf',text,after);
+    fileOut(d.output('blob'),'Catalogue-'+String(S.cafe||'cafe').replace(/[^\w]+/g,'_')+'.pdf','application/pdf',text,after);
   };
   if(window.jspdf)run();else loadScr(PDFU,function(ok){if(ok)run();else toast('Internet required')});
 }
@@ -1616,6 +1616,7 @@ function renderEventMode(){
     }
     var dd=e.target.closest('[data-evdel]');
     if(dd){
+      if(!confirm('Is event ko delete karna hai?'))return;
       S.events=S.events.filter(function(x){return x.id!==dd.dataset.evdel});
       save();renderEventMode();toast('Event removed');
     }
@@ -2174,7 +2175,7 @@ document.addEventListener('click',function(e){
   }
   else if(a==='openRems'){openRemsSheet()}
   else if(a==='remOne'&&b){b.remSent=1;save();sendWA(b.phone,fillTpl(S.tpl.r,b));openRemsSheet();render()}
-  else if(a==='copyPub'){var u=pubUrl();if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Public Booking Link copied!')});else prompt('Copy Link:',u)}
+  else if(a==='copyPub'){var u=pubUrl();if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Public Booking Link copied!')},function(){toast('Copy nahi hua — link: '+u)});else prompt('Copy Link:',u)}
   else if(a==='qrStandee'){downloadStandee()}
   else if(a==='gdel'){S.gallery.splice(+i,1);save();render()}
   else if(a==='pkix'){var pk2=pkg(i);if(pk2){pk2.img='';save();render()}}
@@ -2261,7 +2262,7 @@ function downloadStandee(){
   g.fillStyle='#007AFF';g.fillRect(0,0,W,18);
   g.textAlign='center';
   function drawStText(t,y,sz,w,col){g.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col||'#000';g.fillText(t,W/2,y)}
-  drawStText(S.cafe.toUpperCase(),150,42,'800','#000');
+  drawStText(String(S.cafe||'').toUpperCase(),150,42,'800','#000');
   drawStText('PARTY ROOM BOOKING',185,22,'600','#007AFF');
   drawStText('Scan to Check Live Slots & Book',280,34,'700','#1C1C1E');
   var u=pubUrl();
@@ -2276,7 +2277,7 @@ function downloadStandee(){
   drawStText('3. Instant Booking Request Bhejein',960,26,'600','#6E6E73');
   if(S.rcp&&S.rcp.ph)T('Contact: '+S.rcp.ph,1080,28,'700','#000');
   drawStText('Powered by Party Room Diary',1190,20,'500','#8E8E93');
-  c.toBlob(function(bl){fileOut(bl,'QR-Standee-'+S.cafe.replace(/[^\w]+/g,'_')+'.png','image/png')},'image/png');
+  c.toBlob(function(bl){fileOut(bl,'QR-Standee-'+String(S.cafe||'cafe').replace(/[^\w]+/g,'_')+'.png','image/png')},'image/png');
 }
 
 async function loadRequests(notifyNew){
