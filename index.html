@@ -1528,8 +1528,41 @@ body.search-focus-mode .site-foot{
       out.innerHTML='<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">Mobile number ya OTP match nahi hua. Kripya WhatsApp confirmation me bheja gaya OTP check karein.</div>';
       return;
     }
+    var cdBookings=[];
+    if(sb){
+      try{
+        var rCdAll=await sb.from('cafe_data').select('data').limit(50);
+        if(!rCdAll.error&&Array.isArray(rCdAll.data)){
+          rCdAll.data.forEach(function(row){
+            var ddObj=row&&row.data;
+            if(typeof ddObj==='string'){try{ddObj=JSON.parse(ddObj);}catch(pe){}}
+            if(ddObj&&Array.isArray(ddObj.bookings)){
+              ddObj.bookings.forEach(function(b){
+                if(!b)return;
+                var bPh=String(b.phone||'').replace(/\D/g,'').slice(-10);
+                var mOtp=String(b.note||'').match(/OTP[:\s#-]*(\d{4})/i);
+                var bOtp=String(b.otp||(mOtp?mOtp[1]:'')).trim();
+                if(bPh===digits&&bOtp===otpVal){cdBookings.push(b);}
+              });
+            }
+          });
+        }
+      }catch(eCd){}
+    }
     out.innerHTML=list.map(function(rec,idx){
-      var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
+      var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0);
+      var matchedLocal=cdBookings.find(function(b){return String(b.date||'')===String(rec.date||'');})||cdBookings[0]||null;
+      if(matchedLocal){
+        var locTot=+(matchedLocal.total||tot)||tot;
+        var locAdv=+(matchedLocal.adv||0);
+        var locFin=(matchedLocal.fin!==undefined)?+(matchedLocal.fin||0):((matchedLocal.status==='done'||matchedLocal.status==='completed')?Math.max(0,locTot-locAdv):0);
+        var locPaid=locAdv+locFin;
+        if(locTot>0)tot=locTot;
+        if(locPaid>adv)adv=locPaid;
+      }
+      var stRaw=String((matchedLocal&&matchedLocal.status)||rec.status||'pending').toLowerCase();
+      if((stRaw==='done'||stRaw==='completed')&&adv<tot&&tot>0){adv=tot;}
+      var bal=Math.max(0,tot-adv);
       function cleanLabel(v, fb){
         var s=String(v==null?'':v).trim();
         if(!s)return fb;
@@ -1614,11 +1647,37 @@ body.search-focus-mode .site-foot{
       g.fillStyle='#1D4ED8';g.font='700 22px -apple-system,BlinkMacSystemFont,sans-serif';
       g.fillText('Looking forward to celebrating together!',400,820);
       var urlPng=cv.toDataURL('image/png');
-      var a=document.createElement('a');
-      a.href=urlPng;
-      a.download='Invitation-'+occName.replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
-      document.body.appendChild(a);a.click();
-      setTimeout(function(){document.body.removeChild(a);},1000);
+      var fname='Invitation-'+occName.replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
+      var cmpTitleEl=document.getElementById('cmpTitle');
+      var cmpBodyEl=document.getElementById('cmpBody');
+      var cmpModalEl=document.getElementById('cmpModal');
+      if(cmpTitleEl&&cmpBodyEl&&cmpModalEl){
+        cmpTitleEl.textContent='Invitation Card Preview';
+        cmpBodyEl.innerHTML=
+          '<p style="font-size:12.5px;color:var(--mut);margin:8px 0 10px">Card image neeche dikh rahi hai — aap ise save/share kar sakte hain (iPhone me image par long-press karke Save to Photos bhi kar sakte hain):</p>'+
+          '<img src="'+urlPng+'" alt="Invitation Card" style="width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1px solid var(--sep);background:#fff">'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+            '<a class="btn-bk" style="flex:1;padding:10px 14px" href="'+urlPng+'" download="'+esc(fname)+'">Download PNG</a>'+
+            '<button type="button" class="btn-s" id="invShareFileBtn" style="flex:1;padding:10px 14px;background:#16A34A;color:#fff">Share Image</button>'+
+          '</div>';
+        cmpModalEl.style.zIndex='110';
+        cmpModalEl.classList.add('open');
+        var shBtn=document.getElementById('invShareFileBtn');
+        if(shBtn)shBtn.onclick=function(){
+          try{
+            var b64=urlPng.split(',')[1];
+            var bin=atob(b64);
+            var arr=new Uint8Array(bin.length);
+            for(var j=0;j<bin.length;j++)arr[j]=bin.charCodeAt(j);
+            var fl=new File([arr],fname,{type:'image/png'});
+            if(navigator.canShare&&navigator.canShare({files:[fl]})&&typeof navigator.share==='function'){
+              navigator.share({files:[fl],title:'Invitation Card'}).catch(function(){});
+              return;
+            }
+          }catch(eSh){}
+          var a=document.createElement('a');a.href=urlPng;a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},1000);
+        };
+      }
     };
   });
   out.querySelectorAll('[data-fbsub]').forEach(function(fbBtn){
