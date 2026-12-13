@@ -719,6 +719,22 @@ body.search-focus-mode .site-foot{
   </div>
 </section>
 
+<section id="eventTrackPage" style="display:none;max-width:520px;margin:0 auto">
+  <div class="cust-hero" style="text-align:left">
+    <span class="opt-badge">Event Tracking</span>
+    <h1 style="margin-top:8px;font-size:24px">Aapki Event Request</h1>
+    <div id="evtBanner" class="okmsg" style="display:none;margin:8px 0">✓ Request Event Owner ko bhej di gayi hai!</div>
+    <p style="margin:6px 0 10px;max-width:none;font-size:13px;color:var(--mut)">Is tracking link ko copy karke save kar lein — isi link se baad me quotation, bill aur status dekh sakte hain.</p>
+    <input id="evtLinkBox" type="text" readonly style="font-size:12px">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button type="button" class="btn-cb" id="evtCopyBtn" style="flex:1;padding:10px">Copy Tracking Link</button>
+      <button type="button" class="btn-s" id="evtRefreshBtn" style="padding:10px 14px">↻ Refresh</button>
+    </div>
+    <div id="evtResult" style="margin-top:14px"></div>
+    <a id="evtNewLink" href="#" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--brand);font-weight:700">+ Nayi event request bhejein</a>
+  </div>
+</section>
+
 <div class="modal-bg" id="adminLoginModal">
   <div class="modal-box" style="max-width:380px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1618,13 +1634,76 @@ body.search-focus-mode .site-foot{
   (function(){
     var qp=new URLSearchParams(location.search);
     var evCid=qp.get('c')||'';
+    var evP10=String(qp.get('p')||'').replace(/\D/g,'').slice(-10);
+    function evStatusInfo(ev){
+      if(ev&&ev.status==='rejected')return {t:'Rejected',c:'#DC2626',m:'Owner ne is request ko abhi accept nahi kiya. Zyada jaankari ke liye owner se baat karein.'};
+      if(ev&&ev.billSent)return {t:'Final Bill Ready',c:'#15803D',m:''};
+      if(ev&&ev.quoteSent)return {t:'Quotation Sent',c:'#2563EB',m:''};
+      return {t:'Pending',c:'#B45309',m:'Aapki request owner ke paas pahunch gayi hai. Quotation banne par yahan dikh jayegi.'};
+    }
+    async function loadEvTrack(phone){
+      var res=document.getElementById('evtResult');
+      if(!res)return;
+      res.innerHTML='<div style="font-size:12.5px;color:var(--mut)">Status check ho raha hai…</div>';
+      var list=null;
+      if(sb&&evCid){
+        try{var r=await sb.rpc('public_track_event',{p_cafe:evCid,p_phone:phone});if(!r.error&&Array.isArray(r.data))list=r.data;}catch(e){}
+        if(list===null){
+          try{
+            var r2=await sb.from('cafe_data').select('data').eq('cafe_id',evCid).maybeSingle();
+            var d=r2&&r2.data&&r2.data.data;
+            if(d&&Array.isArray(d.events))list=d.events.filter(function(x){return x&&String(x.clientPhone||'').replace(/\D/g,'').slice(-10)===phone});
+          }catch(e){}
+        }
+      }
+      if(list===null){res.innerHTML='<div class="err">Status abhi load nahi ho paya — thodi der baad Refresh karein.</div>';return;}
+      if(!list.length)list=[{clientName:'Aapki request',status:'new'}];
+      list=list.slice().sort(function(a,b){return String(b.eventDate||'').localeCompare(String(a.eventDate||''))});
+      res.innerHTML=list.map(function(ev){
+        var st=evStatusInfo(ev);
+        var showQ=!!(ev.quoteSent||ev.billSent);
+        var items=showQ?(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(it.name||+it.price>0)}).map(function(it){
+          return '<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--sep)"><span>'+esc(it.name||'Item')+'</span><b>₹'+(+(it.price||0)||0).toLocaleString('en-IN')+'</b></div>';
+        }).join(''):'';
+        var tot=+(ev.budget||0)||0,paid=+(ev.paid||0)||0;
+        return '<div style="background:var(--sf);border:1px solid var(--sep);border-radius:14px;padding:12px;margin-bottom:10px;font-size:13px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ev.clientName||'Event')+'</b>'+
+          '<span style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:'+st.c+'1A;color:'+st.c+'">'+st.t+'</span></div>'+
+          (ev.eventDate?'<div style="color:var(--mut);margin-top:3px">Date: '+esc(ev.eventDate)+'</div>':'')+
+          (ev.balloonNote?'<div style="color:var(--mut)">Event: '+esc(ev.balloonNote)+'</div>':'')+
+          (st.m?'<div style="margin-top:8px;color:'+st.c+'">'+st.m+'</div>':'')+
+          (items?'<div style="margin-top:8px">'+items+'</div>':'')+
+          (showQ?'<div style="margin-top:8px;display:flex;justify-content:space-between"><span>'+(ev.billSent?'Total Bill':'Quoted Total')+'</span><b>₹'+tot.toLocaleString('en-IN')+'</b></div>':'')+
+          (ev.billSent?'<div style="display:flex;justify-content:space-between;color:#15803D"><span>Paid</span><b>₹'+paid.toLocaleString('en-IN')+'</b></div><div style="display:flex;justify-content:space-between;color:#B91C1C"><span>Balance Due</span><b>₹'+Math.max(0,tot-paid).toLocaleString('en-IN')+'</b></div>':'')+
+        '</div>';
+      }).join('');
+    }
+    function showEvTrack(o){
+      var form=document.getElementById('eventClientPage');if(form)form.style.display='none';
+      var pg=document.getElementById('eventTrackPage');if(pg)pg.style.display='block';
+      var bn=document.getElementById('evtBanner');if(bn)bn.style.display=o.fresh?'block':'none';
+      var box=document.getElementById('evtLinkBox');if(box)box.value=o.url;
+      var cp=document.getElementById('evtCopyBtn');
+      if(cp)cp.onclick=function(){
+        if(box)box.select();
+        if(navigator.clipboard)navigator.clipboard.writeText(o.url).catch(function(){});
+        cp.textContent='✓ Link Copied';
+      };
+      var rf=document.getElementById('evtRefreshBtn');
+      if(rf)rf.onclick=function(){loadEvTrack(o.phone)};
+      var nl=document.getElementById('evtNewLink');
+      if(nl)nl.href=location.pathname+'?event=1&c='+encodeURIComponent(evCid||'');
+      if(pg&&pg.scrollIntoView)window.scrollTo(0,0);
+      loadEvTrack(o.phone);
+    }
     if(qp.get('event')==='1'){
       Array.prototype.forEach.call(document.querySelectorAll('main > section, main > div.persp'),function(el){
-        if(el.id!=='eventClientPage')el.style.display='none';
+        if(el.id!=='eventClientPage'&&el.id!=='eventTrackPage')el.style.display='none';
       });
       var epPage=document.getElementById('eventClientPage');
       if(epPage)epPage.style.display='block';
       document.getElementById('evSendOut').innerHTML='';
+      if(evP10.length===10)showEvTrack({url:location.href,phone:evP10,fresh:false});
     }
     var gpsBtn=document.getElementById('evUseGpsBtn');
     if(gpsBtn)gpsBtn.onclick=function(){
@@ -1660,6 +1739,8 @@ body.search-focus-mode .site-foot{
         p_costing:0,
         p_paid:+(document.getElementById('ev_c_paid').value||0)||0
       };
+      if(!payload.p_client_name){out.innerHTML='<div class="err">Apna naam likhein.</div>';return;}
+      if(String(payload.p_client_phone).replace(/\D/g,'').length<10){out.innerHTML='<div class="err">10-digit mobile number daalein — isi number se aapki tracking hogi.</div>';return;}
       if(!sb||!evCid){
         out.innerHTML='<div class="okmsg">Details note kar li gayi hain (preview mode).</div>';
         return;
@@ -1670,72 +1751,9 @@ body.search-focus-mode .site-foot{
         if(r.error||!r.data||!r.data.ok){
           out.innerHTML='<div class="err">'+(r.error?esc(r.error.message):'Submit nahi ho paya')+'</div>';
         }else{
-          var subPhone=payload.p_client_phone;
-          var subName=payload.p_client_name;
           var cleanPh=String(payload.p_client_phone||'').replace(/\D/g,'').slice(-10);
           var trackUrl=location.origin+location.pathname+'?event=1&c='+encodeURIComponent(evCid||'')+(cleanPh?'&p='+encodeURIComponent(cleanPh):'');
-          out.innerHTML=
-            '<div style="background:var(--sf);border:1.5px solid var(--brand);border-radius:16px;padding:14px;box-shadow:var(--sh2)">'+
-              '<div class="okmsg" style="margin:0 0 6px">✓ Submitted to Event Owner!</div>'+
-              '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">Is tracking link ko copy kar lein — isse aap apna quotation, bill aur updates track kar sakte hain:</div>'+
-              '<input id="evTrackLinkBox" type="text" readonly value="'+esc(trackUrl)+'" style="margin-bottom:8px;font-size:12px">'+
-              '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-                '<button type="button" class="btn-cb" id="evCopyTrackLinkBtn" style="flex:1">Copy Tracking Link</button>'+
-                '<button type="button" class="btn-s" id="evTrackSubmittedBtn">Track Quote &amp; Bill</button>'+
-                '<button type="button" class="btn-s" id="evCloseAfterSubmitBtn">Done / Close</button>'+
-              '</div>'+
-            '</div>';
-          var cpTrBtn=document.getElementById('evCopyTrackLinkBtn');
-          if(cpTrBtn)cpTrBtn.onclick=function(){
-            var boxIn=document.getElementById('evTrackLinkBox');
-            if(boxIn){boxIn.select();}
-            if(navigator.clipboard)navigator.clipboard.writeText(trackUrl).catch(function(){});
-            cpTrBtn.textContent='✓ Link Copied';
-          };+
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
-              '<button type="button" class="btn-s" id="evCloseAfterSubmitBtn">Close Form</button>'+
-              '<button type="button" class="btn-cb" id="evTrackSubmittedBtn">Track Quotation &amp; Details</button>'+
-            '</div>'+
-            '<div id="evClientTrackBox" style="margin-top:10px"></div>';
-          var clBtn=document.getElementById('evCloseAfterSubmitBtn');
-          if(clBtn)clBtn.onclick=function(){
-            var pageEl=document.getElementById('eventClientPage');
-            if(pageEl)pageEl.style.display='none';
-          };
-          var trSubBtn=document.getElementById('evTrackSubmittedBtn');
-          if(trSubBtn)trSubBtn.onclick=async function(){
-            var box=document.getElementById('evClientTrackBox');
-            if(!box)return;
-            box.innerHTML='<div style="font-size:12px;color:var(--mut)">Checking quotation &amp; details…</div>';
-            try{
-              var r=await sb.from('cafe_data').select('data').eq('cafe_id',evCid).maybeSingle();
-              var d=(r&&r.data&&r.data.data)||null;
-              var list=(d&&Array.isArray(d.events))?d.events:[];
-              var matched=list.filter(function(x){
-                var pMatch=subPhone&&String(x.clientPhone||'').replace(/\D/g,'').slice(-10)===subPhone.replace(/\D/g,'').slice(-10);
-                var nMatch=subName&&String(x.clientName||'').trim().toLowerCase()===subName.trim().toLowerCase();
-                return pMatch||nMatch;
-              });
-              if(!matched.length){
-                box.innerHTML='<div style="font-size:12px;color:var(--mut)">Submitted to Event Owner — quotation banne par yahan dikhega.</div>';
-                return;
-              }
-              box.innerHTML=matched.map(function(ev){
-                var itemsHtml=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(it.name||+it.price>0)}).map(function(it){
-                  return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--sep)"><span>'+esc(it.name||'Item')+'</span><b>₹'+(+(it.price||0)||0).toLocaleString('en-IN')+'</b></div>';
-                }).join('');
-                return '<div style="background:var(--bg);border:1px solid var(--sep);border-radius:12px;padding:10px;font-size:12.5px">'+
-                  '<div><b>'+esc(ev.clientName||'Event')+'</b> · Status: <b>'+esc(ev.status||'Submitted to Event Owner')+'</b></div>'+
-                  (ev.eventDate?'<div style="color:var(--mut)">Date: '+esc(ev.eventDate)+'</div>':'')+
-                  (ev.decorSummary?'<div>Decor: '+esc(ev.decorSummary)+'</div>':'')+
-                  (itemsHtml?'<div style="margin-top:6px">'+itemsHtml+'</div>':'')+
-                  '<div style="margin-top:6px"><b>Quoted / Total: ₹'+(+(ev.budget||0)||0).toLocaleString('en-IN')+'</b></div>'+
-                '</div>';
-              }).join('');
-            }catch(err){
-              box.innerHTML='<div class="err">Status check nahi ho paya — thodi der baad try karein.</div>';
-            }
-          };
+          showEvTrack({url:trackUrl,phone:cleanPh,fresh:true});
         }
       }catch(e){
         out.innerHTML='<div class="err">Network error — dobara try karein.</div>';
