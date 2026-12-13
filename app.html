@@ -2302,6 +2302,26 @@ async function boot(){
   setInterval(syncEvDock,400);
 })();
 
+
+window.addEventListener('error',function(){
+  try{
+    var m=document.getElementById('app');
+    if(m&&(!m.innerHTML||m.innerHTML.indexOf('Live data load ho raha hai')!==-1)&&typeof render==='function'){
+      if(!S||!Array.isArray(S.rooms))S=emptyState('My Cafe');
+      ensure();render();
+    }
+  }catch(e){}
+});
+(function ensureImmediateShell(){
+  try{
+    if((!S||!Array.isArray(S.rooms))&&typeof emptyState==='function'){
+      S=emptyState('My Cafe');
+      if(typeof ensure==='function')ensure();
+      if(typeof render==='function')render();
+    }
+  }catch(e){}
+})();
+
 boot();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
