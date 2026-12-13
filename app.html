@@ -1165,16 +1165,21 @@ function renderEventMode(){
 
   var listHtml=mEvs.length?mEvs.map(function(ev){
     var m=calcEvMetrics(ev);
+    var mPct=m.budget>0?Math.round((m.profit/m.budget)*100):0;
+    var mTag=m.budget>0?(mPct>=40?'<span class="badge ok">High Margin '+mPct+'%</span>':mPct<15?'<span class="badge wn">Low Margin '+mPct+'%</span>':'<span class="badge">Margin '+mPct+'%</span>'):'';
+    var vp=+(ev.vendorPaid||0)||0;
+    var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
+    var m=calcEvMetrics(ev);
     var itList=(Array.isArray(ev.items)?ev.items:[]).filter(function(x){return x&&(String(x.name||'').trim()||+(x.price||0)>0)});
     return '<div style="border-top:1px dashed var(--sep);padding:10px 0;font-size:13px">'+
       '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(ev.eventDate||'No Date')+' · '+esc(ev.clientName||'Client')+'</b><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
-      (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+'</div>':'')+
+      (ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Address: '+esc(ev.clientAddr)+(ev.setupTime?' · Setup: '+esc(ev.setupTime):'')+'</div>':'')+(ev.setupTime&&!ev.clientAddr?'<div style="color:var(--mut);font-size:12px;margin-top:2px">Setup Time: '+esc(ev.setupTime)+'</div>':'')+
       (ev.decorSummary?'<div style="margin-top:3px">Decor: '+esc(ev.decorSummary)+'</div>':'')+
       (ev.balloonNote?'<div style="color:var(--mut);font-size:12px">Balloons: '+esc(ev.balloonNote)+'</div>':'')+
       (itList.length?'<div style="margin-top:4px;font-size:12px;color:var(--mut)">Items: '+itList.map(function(x){return esc(x.name)+' ₹'+(+(x.price||0)||0)}).join(' · ')+'</div>':'')+
       (ev.costNotes?'<div style="color:var(--mut);font-size:12px">Cost Breakup: '+esc(ev.costNotes)+'</div>':'')+
       (ev.revNote?'<div style="color:var(--blue);font-size:12px">Revision: '+esc(ev.revNote)+'</div>':'')+
-      '<div style="margin-top:4px;font-size:12px">Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Margin: <b style="color:'+(m.profit>=0?'var(--green)':'var(--red)')+'">₹'+m.profit.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></div>'+
+      '<div style="margin-top:4px;font-size:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span>Costing: <b>₹'+m.costing.toLocaleString('en-IN')+'</b> · Margin: <b style="color:'+(m.profit>=0?'var(--green)':'var(--red)')+'">₹'+m.profit.toLocaleString('en-IN')+'</b> · Vendor Paid: <b>₹'+vp.toLocaleString('en-IN')+'</b> · Paid: <b style="color:var(--green)">₹'+m.paid.toLocaleString('en-IN')+'</b> · Due: <b style="color:var(--red)">₹'+m.due.toLocaleString('en-IN')+'</b></span>'+mTag+'</div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
         '<button type="button" data-evquote="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px">Quote / Edit</button>'+
         '<button type="button" data-evbill="'+esc(ev.id)+'" style="padding:6px 10px;border-radius:9px;font-size:12px;background:var(--green);color:#fff;border:0">Final Bill</button>'+
@@ -1217,6 +1222,10 @@ function renderEventMode(){
         '<div class="g2">'+
           '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
           '<div><label>Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
+        '</div>'+
+        '<div class="g2">'+
+          '<div><label>Setup Timing</label><input id="ev_setup" placeholder="e.g. 2:00 PM"></div>'+
+          '<div><label>Vendor / Helper Paid (₹)</label><input id="ev_vp" type="number" placeholder="0"></div>'+
         '</div>'+
         '<div class="g2">'+
           '<div><label>Cost Breakup Note</label><input id="ev_cnotes" placeholder="Balloons, stand, lights…"></div>'+
@@ -1314,6 +1323,8 @@ function renderEventMode(){
       costing:+(document.getElementById('ev_cst')&&document.getElementById('ev_cst').value||0)||0,
       paid:+(document.getElementById('ev_pd')&&document.getElementById('ev_pd').value||0)||0,
       billNote:(document.getElementById('ev_nt')&&document.getElementById('ev_nt').value||'').trim(),
+      setupTime:(document.getElementById('ev_setup')&&document.getElementById('ev_setup').value||'').trim(),
+      vendorPaid:+(document.getElementById('ev_vp')&&document.getElementById('ev_vp').value||0)||0,
       costNotes:(document.getElementById('ev_cnotes')&&document.getElementById('ev_cnotes').value||'').trim(),
       revNote:(document.getElementById('ev_rev')&&document.getElementById('ev_rev').value||'').trim(),
       items:[],
@@ -1976,6 +1987,24 @@ async function boot(){
     }
   };
 })();
+
+(function initReturningGuestAutofill(){
+  document.addEventListener('input',function(e){
+    if(!e.target||e.target.id!=='f_phone')return;
+    var ph=String(e.target.value||'').replace(/[^0-9]/g,'');
+    if(ph.length<10||!S||!Array.isArray(S.bookings))return;
+    var match=S.bookings.slice().reverse().find(function(b){
+      return String(b.phone||'').replace(/[^0-9]/g,'').slice(-10)===ph.slice(-10);
+    });
+    if(match){
+      var nmEl=document.getElementById('f_name');
+      if(nmEl&&!nmEl.value.trim()&&match.name)nmEl.value=match.name;
+      var occEl=document.getElementById('f_occ');
+      if(occEl&&match.occ)occEl.value=match.occ;
+    }
+  });
+})();
+
 boot();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
