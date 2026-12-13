@@ -109,37 +109,11 @@ main{max-width:560px;margin:0 auto;padding:14px 16px 24px}
 .st-pending{background:#FEF3C7;color:#B45309}
 .st-cancelled,.st-rejected{background:#FEE2E2;color:#B91C1C}
 
-
-@keyframes fxDriftA{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(20px,-16px,0) scale(1.06)}}
-@keyframes fxDriftB{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18px,14px,0) scale(1.05)}}
-@keyframes fxCardRise{
-  0%{opacity:0;transform:translateY(18px) scale(.97)}
-  75%{opacity:1;transform:translateY(-2px) scale(1.005)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-@keyframes fxPulseGlow{0%,100%{box-shadow:0 6px 18px rgba(79,70,229,.16)}50%{box-shadow:0 12px 28px rgba(79,70,229,.28)}}
-.fx-bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.fx-orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.38}
-.fx-orb.o1{width:260px;height:260px;top:-60px;left:-50px;background:rgba(79,70,229,.22);animation:fxDriftA 9s ease-in-out infinite}
-.fx-orb.o2{width:290px;height:290px;bottom:-70px;right:-60px;background:rgba(13,148,136,.20);animation:fxDriftB 10s ease-in-out infinite}
-.card,.cafe,.bn-panel,.kpi{
-  position:relative;
-  animation:fxCardRise .38s cubic-bezier(.22,1,.36,1) both;
-  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1),border-color .22s ease;
-}
-.card:hover,.cafe:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(15,23,42,.08)}
-.pri,.go,.btn.pri,.est-btn{animation:fxPulseGlow 3.6s ease-in-out infinite}
-.pri:hover,.go:hover,.btn.pri:hover,.est-btn:hover{transform:translateY(-1px) scale(1.01)}
-.pri:active,.go:active,.btn.pri:active,.est-btn:active{transform:scale(.97)}
-@media(prefers-reduced-motion:reduce){
-  .fx-orb,.card,.cafe,.bn-panel,.kpi,.pri,.go,.btn.pri,.est-btn{animation:none!important;transition:none!important}
-}
-
 </style>
 </head>
 <body>
 <header>
-  <div class="hbrand" id="hdBrand"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="11" fill="url(#fxGrad)"/><path d="M10.5 24.5V15.4C10.5 12.42 12.92 10 15.9 10H20.1C23.08 10 25.5 12.42 25.5 15.4V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.5" fill="#FDE047"/><defs><linearGradient id="fxGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs></svg><div><h1 id="cName">Party Room</h1><small id="cAddr">Online Slot &amp; Price Check</small></div></div>
+  <div class="hbrand" id="hdBrand"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg><div><h1 id="cName">Party Room</h1><small id="cAddr">Online Slot &amp; Price Check</small></div></div>
   <div style="display:flex;gap:6px;align-items:center"><a id="cWaQuick" class="wa-quick-hdr" href="#" target="_blank" rel="noopener" style="display:none">WhatsApp</a><a id="cMap" class="map-btn" href="#" target="_blank" rel="noopener" style="display:none">Maps</a></div>
 </header>
 
@@ -270,10 +244,9 @@ function renderPage(){
     waQ.href='https://wa.me/'+waNum0+'?text='+encodeURIComponent('Namaste '+D.cafe+'! Mujhe '+dlabel(sel.date)+' ke slot aur availability ke baare me jaankari chahiye.');
   }
   var tabsHtml='<div class="top-tabs"><button type="button" class="top-tab on" id="tabBookMode">Book Slot</button><button type="button" class="top-tab" id="tabTrackMode">Track Status · Bill · Invite</button></div>';
-  var trackPanelHtml='<div id="trackPanel" style="display:none"><div class="card"><h2>Track Booking (Mobile + Date + 4-Digit OTP)</h2><p class="pkg-d" style="margin:0 0 10px">Privacy ke liye 10-digit mobile number, booking date aur WhatsApp confirmation me mila <b>4-digit OTP</b> zaroori hai.</p>'+
+  var trackPanelHtml='<div id="trackPanel" style="display:none"><div class="card"><h2>Track Booking (Mobile + Date)</h2><p class="pkg-d" style="margin:0 0 10px">Privacy ke liye apna 10-digit mobile number aur booking date daalein — match hone par Status, Bill aur Invitation Card khulega.</p>'+
     '<div class="g2"><div><label style="margin-top:0">Mobile Number *</label><input id="tr_phone" type="tel" placeholder="10-digit mobile number"></div><div><label style="margin-top:0">Booking Date *</label><input id="tr_date" type="date" value="'+esc(sel.date)+'"></div></div>'+
-    '<div style="margin-top:10px"><label style="margin-top:0">4-Digit OTP (Compulsory) *</label><input id="tr_otp" type="tel" maxlength="6" placeholder="WhatsApp confirmation me bheja gaya 4-digit OTP"></div>'+
-    '<button type="button" class="est-btn" style="width:100%;margin-top:12px" id="doTrackBtn">Verify OTP &amp; Check Bill</button>'+
+    '<button type="button" class="est-btn" style="width:100%;margin-top:12px" id="doTrackBtn">Check Status &amp; Bill</button>'+
     '<div id="trackResult" style="margin-top:12px"></div></div></div>';
   var rulesCard=D.rules?'<div class="card"><h2>Booking Rules &amp; Policy</h2><p class="pkg-d" style="margin:0">'+esc(D.rules)+'</p></div>':'';
   document.getElementById('app').innerHTML=tabsHtml+'<div id="bookFormWrap">'+gal+pkgs+slotCard+formCard+rulesCard+'</div>'+trackPanelHtml;
@@ -335,8 +308,6 @@ document.getElementById('subBtn').onclick=async function(){
 async function runCustomerTrack(){
   var phRaw=document.getElementById('tr_phone').value.trim();
   var dtVal=document.getElementById('tr_date').value;
-  var otpInp=document.getElementById('tr_otp');
-  var otpVal=(otpInp?otpInp.value:'').replace(/\D/g,'').trim();
   var digits=phRaw.replace(/\D/g,'');
   if(digits.length>10)digits=digits.slice(-10);
   var out=document.getElementById('trackResult');
@@ -344,37 +315,14 @@ async function runCustomerTrack(){
     out.innerHTML='<div class="bill-box" style="color:#DC2626">Kripya sahi 10-digit mobile number aur booking date chunein.</div>';
     return;
   }
-  if(otpVal.length<4){
-    out.innerHTML='<div class="bill-box" style="color:#DC2626">Bina 4-digit OTP ke booking track nahi ho sakti — WhatsApp confirmation message me bheja gaya OTP daalein.</div>';
-    return;
-  }
-  out.innerHTML='<div class="bill-box">Verifying OTP &amp; status…</div>';
+  out.innerHTML='<div class="bill-box">Checking status…</div>';
   var rec=null;
-  if(sb){
+  if(sb&&CID){
     try{
-      var rAny=await sb.rpc('public_track_booking_any',{p_phone:digits,p_otp:otpVal});
-      if(!rAny.error&&rAny.data&&rAny.data.ok&&rAny.data.booking){
-        var bObj=rAny.data.booking;
-        if(!dtVal||!bObj.event_date||bObj.event_date===dtVal){
-          rec={
-            found:true,
-            booking_id:bObj.booking_id||bObj.ref_code||'',
-            status:bObj.status||'confirmed',
-            date:bObj.event_date||dtVal,
-            start:bObj.start_min||0,
-            dur:bObj.dur_min||120,
-            room:bObj.room||'',
-            occasion:bObj.occasion||'Celebration',
-            package_name:bObj.package_name||'',
-            total_amount:+(bObj.total_amount||0),
-            advance_paid:+(bObj.advance_paid||0),
-            balance_due:+(bObj.balance_due||0),
-            cafe_name:bObj.cafe_name||D.name||'',
-            cafe_loc:bObj.cafe_loc||D.loc||''
-          };
-        }
-      }else if(!rAny.error&&rAny.data&&rAny.data.error){
-        out.innerHTML='<div class="bill-box" style="color:#DC2626">'+esc(rAny.data.error)+'</div>';
+      var r=await sb.rpc('public_track_booking',{p_cafe:CID,p_phone:digits,p_date:dtVal});
+      if(!r.error&&r.data&&r.data.found)rec=r.data;
+      else if(!r.error&&r.data&&r.data.message){
+        out.innerHTML='<div class="bill-box">'+esc(r.data.message)+'</div>';
         return;
       }
     }catch(e){}

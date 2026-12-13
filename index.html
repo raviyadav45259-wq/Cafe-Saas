@@ -470,9 +470,13 @@ body.search-focus-mode .site-foot{
 
   <!-- Customer Landing: Two Clear Options -->
   <div id="customerZone" style="display:none">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
     <span class="loc-chip">Customer View</span>
-    <button type="button" class="btn-s" id="backToThreeWayBtn">← Option Badlein</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn-cb" id="heroFindRoomBtn" style="padding:6px 12px;font-size:12px">Find Room</button>
+      <button type="button" class="btn-s" id="heroTrackBtn" style="padding:6px 12px;font-size:12px">Track OTP / Bill</button>
+      <button type="button" class="btn-s" id="backToThreeWayBtn" style="padding:6px 12px;font-size:12px">← Option Badlein</button>
+    </div>
   </div>
 <div class="persp">
     <div class="step-card" id="stepCard">

@@ -242,58 +242,13 @@ nav button.on{color:var(--blue)}
 .celeb{text-align:center;padding:24px 10px}
 .celeb-ic{width:76px;height:76px;border-radius:50%;background:rgba(52,199,89,.15);color:var(--green);display:grid;place-items:center;font-size:38px;margin:0 auto 16px;animation:popCheck .45s var(--sp)}
 @keyframes popCheck{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
-
-@keyframes fxDriftA{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(20px,-16px,0) scale(1.06)}}
-@keyframes fxDriftB{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18px,14px,0) scale(1.05)}}
-@keyframes fxCardRise{
-  0%{opacity:0;transform:translateY(18px) scale(.97)}
-  75%{opacity:1;transform:translateY(-2px) scale(1.005)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-@keyframes fxPulseGlow{0%,100%{box-shadow:0 6px 18px rgba(79,70,229,.16)}50%{box-shadow:0 12px 28px rgba(79,70,229,.28)}}
-.fx-bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.fx-orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.38}
-.fx-orb.o1{width:260px;height:260px;top:-60px;left:-50px;background:rgba(79,70,229,.22);animation:fxDriftA 9s ease-in-out infinite}
-.fx-orb.o2{width:290px;height:290px;bottom:-70px;right:-60px;background:rgba(13,148,136,.20);animation:fxDriftB 10s ease-in-out infinite}
-.card,.cafe,.bn-panel,.kpi{
-  position:relative;
-  animation:fxCardRise .38s cubic-bezier(.22,1,.36,1) both;
-  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1),border-color .22s ease;
-}
-.card:hover,.cafe:hover,.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(15,23,42,.08)}
-.pri,.go,.btn.pri,.est-btn{animation:fxPulseGlow 3.6s ease-in-out infinite}
-.pri:hover,.go:hover,.btn.pri:hover,.est-btn:hover{transform:translateY(-1px) scale(1.01)}
-.pri:active,.go:active,.btn.pri:active,.est-btn:active{transform:scale(.97)}
-@media(prefers-reduced-motion:reduce){
-  .fx-orb,.card,.cafe,.bn-panel,.kpi,.pri,.go,.btn.pri,.est-btn{animation:none!important;transition:none!important}
-}
-
-
-#evBottomDock{
-  display:none;position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));
-  z-index:34;background:var(--glass);backdrop-filter:blur(18px);
-  border:1px solid var(--sep);border-radius:18px;padding:6px 8px;
-  align-items:center;justify-content:space-around;box-shadow:var(--sh2);
-}
-#evBottomDock.show{display:flex}
-#evBottomDock button{
-  background:transparent;border:0;padding:7px 8px;border-radius:11px;
-  font-size:11px;font-weight:700;color:var(--mut);
-  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;
-}
-#evBottomDock button.on{background:var(--brandSoft);color:var(--brand)}
-#evBottomDock button.evfab{
-  width:44px;height:44px;min-width:44px;border-radius:13px;padding:0;
-  background:var(--purple);color:#fff;font-size:22px;font-weight:700;justify-content:center;
-}
-
 </style>
 </head>
 <body>
 <div id="trial"></div>
 <div id="bc"></div>
 <header>
-  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="11" fill="url(#fxGrad)"/><path d="M10.5 24.5V15.4C10.5 12.42 12.92 10 15.9 10H20.1C23.08 10 25.5 12.42 25.5 15.4V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.5" fill="#FDE047"/><defs><linearGradient id="fxGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
+  <div class="hbrand"><span id="hLogo"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="36" height="36" rx="10" fill="url(#lg)"/><path d="M11 24.5V15.2C11 12.33 13.33 10 16.2 10H19.8C22.67 10 25 12.33 25 15.2V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M15 24.5V17.5C15 15.84 16.34 14.5 18 14.5C19.66 14.5 21 15.84 21 17.5V24.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="11.2" r="1.4" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#007AFF"/><stop offset="1" stop-color="#5856D6"/></linearGradient></defs></svg></span><div><h1 id="ttl">Party Room Diary</h1><small id="sub">Loading…</small></div></div>
   <div class="hacts">
     <button class="hbtn" id="staffBtn" data-a="staffToggle">Owner</button>
     <button class="hbtn" data-a="pubOpen" aria-label="Public Slots"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></button>
@@ -844,10 +799,10 @@ function rcpCanvas(b,done){
   if(!window.qrcode&&!rcpCanvas.t){rcpCanvas.t=1;return loadScr(QRU,function(){rcpCanvas(b,done)})}
   var R=S.rcp,sh=R.show,W=800,c=document.createElement('canvas');c.width=W;c.height=2200;
   var g=c.getContext('2d'),y=48,ac=R.color||'#007AFF',F='-apple-system,system-ui,sans-serif',p=pkg(b.pkg),fn=fin(b),paid=(b.adv||0)+fn,bal=Math.max(0,b.total-paid);
-  function T(t,x,yy,sz,col,al,wt){g.font=(wt||'')+' '+sz+'px '+F;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy)}
+  function drawRcpText(t,x,yy,sz,col,al,wt){g.font=(wt||'')+' '+sz+'px '+F;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy)}
   function row(a,v,bold){T(a,50,y,25,'#6E6E73');T(v,W-50,y,25,'#000','right',bold?'700':'');y+=42}
   function go(){
-    T(S.cafe,W/2,y+34,38,ac,'center','700');y+=60;[R.addr,R.ph].forEach(function(t){if(t){T(t,W/2,y,22,'#6E6E73','center');y+=30}});
+    drawRcpText(S.cafe,W/2,y+34,38,ac,'center','700');y+=60;[R.addr,R.ph].forEach(function(t){if(t){T(t,W/2,y,22,'#6E6E73','center');y+=30}});
     y+=12;g.fillStyle='#E5E5EA';g.fillRect(50,y,W-100,2);y+=44;T('RECEIPT',50,y,28,'#000','left','700');T('No. R-'+b.id.slice(0,6).toUpperCase(),W-50,y,22,'#6E6E73','right');y+=52;
     row('Name',b.name,1);if(sh.date){row('Date',dlabel(b.date));row('Time',t12(b.start)+' - '+t12(b.start+b.dur))}if(sh.room)row('Room',room(b.room).name);if(sh.occ&&b.occ)row('Occasion',b.occ);if(sh.pkg&&p)row('Package',p.name);
     if(sh.pay){
@@ -887,23 +842,23 @@ function openInviteStudio(b){
     var cv=document.getElementById('invCv'),th=INV_TH[curTh],W=900,H=1150;cv.width=W;cv.height=H;
     var x=cv.getContext('2d'),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,th[1]);g.addColorStop(1,th[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
     var txCol=th[4]||'#FFFFFF';x.textAlign='center';x.strokeStyle=th[3];x.lineWidth=5;x.strokeRect(42,42,W-84,H-84);
-    function T(t,y,sz,w,col){x.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';x.fillStyle=col||txCol;x.fillText(t,W/2,y)}
-    T(S.cafe.toUpperCase(),130,32,'700',th[3]);
+    function drawInvText(t,y,sz,w,col){x.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';x.fillStyle=col||txCol;x.fillText(t,W/2,y)}
+    drawInvText(S.cafe.toUpperCase(),130,32,'700',th[3]);
     var gst=val('invGuest').trim();
-    T(gst?'Dear '+gst+',':'You Are Invited',270,gst?48:58,'700',txCol);
-    T((b.occ||'Party')+' Celebration',390,50,'700',th[3]);
-    T('Hosted by '+b.name,470,32,'500',txCol);
-    T(dlabel(b.date),600,44,'700',txCol);
-    T(t12(b.start)+' – '+t12(b.start+b.dur),670,36,'500',txCol);
-    T(S.cafe,740,28,'500',txCol);
+    drawInvText(gst?'Dear '+gst+',':'You Are Invited',270,gst?48:58,'700',txCol);
+    drawInvText((b.occ||'Party')+' Celebration',390,50,'700',th[3]);
+    drawInvText('Hosted by '+b.name,470,32,'500',txCol);
+    drawInvText(dlabel(b.date),600,44,'700',txCol);
+    drawInvText(t12(b.start)+' – '+t12(b.start+b.dur),670,36,'500',txCol);
+    drawInvText(S.cafe,740,28,'500',txCol);
     if(S.loc&&window.qrcode){
       var qr=qrcode(0,'M');qr.addData(S.loc);qr.make();
       var n=qr.getModuleCount(),cs=Math.floor(170/n),sz=cs*n,x0=(W-sz)/2,y0=800;
       x.fillStyle='#fff';x.fillRect(x0-10,y0-10,sz+20,sz+20);
       x.fillStyle='#000';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(x0+k*cs,y0+r*cs,cs,cs);
-      T('Scan for Location',1015,22,'600',th[3]);
+      drawInvText('Scan for Location',1015,22,'600',th[3]);
     }
-    T('We look forward to celebrating with you',1075,28,'600',th[3]);
+    drawInvText('We look forward to celebrating with you',1075,28,'600',th[3]);
   }
   document.getElementById('invTh').onclick=function(e){var bt=e.target.closest('button');if(!bt)return;curTh=+bt.dataset.th;document.querySelectorAll('#invTh button').forEach(function(q){q.classList.toggle('on',q===bt)});draw()};
   document.getElementById('invGuest').oninput=draw;
@@ -917,12 +872,12 @@ function makeReportPdf(m){
   var run=function(){
     var c=inc(m),te=sumx(m),pr=c.a+c.f-te,W=800,H=1131,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var g=cv.getContext('2d'),ac=S.rcp.color||'#007AFF',y=60;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=ac;g.fillRect(0,0,W,12);
-    function T(t,x,yy,sz,col,al,wt){g.font=(wt||'')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy)}
-    T(S.cafe,W/2,y+24,36,ac,'center','700');y+=60;T('Monthly Report — '+mlabel(m),40,y,26,'#000','left','700');y+=30;
+    function drawRepText(t,x,yy,sz,col,al,wt){g.font=(wt||'')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy)}
+    drawRepText(S.cafe,W/2,y+24,36,ac,'center','700');y+=60;T('Monthly Report — '+mlabel(m),40,y,26,'#000','left','700');y+=30;
     g.fillStyle=pr<0?'#FF3B30':'#34C759';g.fillRect(40,y,W-80,86);T(pr<0?'Loss':'Net Profit',60,y+34,22,'#fff');T('Rs '+Math.abs(pr),60,y+70,34,'#fff','left','700');T('Revenue Rs '+(c.a+c.f)+'  |  Expenses Rs '+te,W-60,y+52,20,'#fff','right');y+=120;
-    T('Cash Mila: Rs '+c.cash+'   |   UPI Mila: Rs '+c.upi,40,y,22,'#000','left','700');y+=44;
+    drawRepText('Cash Mila: Rs '+c.cash+'   |   UPI Mila: Rs '+c.upi,40,y,22,'#000','left','700');y+=44;
     var B=S.bookings.filter(function(b){return b.date.slice(0,7)===m&&b.status!=='cancelled'}).slice(0,22);
-    T('Bookings ('+B.length+')',40,y,24,ac,'left','700');y+=34;
+    drawRepText('Bookings ('+B.length+')',40,y,24,ac,'left','700');y+=34;
     B.forEach(function(b){T(dlabel(b.date)+'  '+b.name+' ('+(b.occ||'Party')+')',40,y,19,'#000');T('Paid Rs '+recd(b),W-40,y,19,'#34C759','right','700');y+=30});
     var d=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p'});d.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W,H);
     fileOut(d.output('blob'),'Report-'+m+'.pdf','application/pdf');
@@ -933,8 +888,8 @@ function makeCatPdf(text,after){
   var run=function(){
     var C=S.cat,W=800,H=1131,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var g=cv.getContext('2d'),ac=S.rcp.color||'#007AFF',y=60;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=ac;g.fillRect(0,0,W,12);
-    function T(t,x,yy,sz,col,al,wt){g.font=(wt||'')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy)}
-    T(S.cafe,W/2,y+24,36,ac,'center','700');y+=58;T(C.title||'Party Packages',W/2,y,26,'#000','center','700');y+=44;
+    function drawCatText(t,x,yy,sz,col,al,wt){g.font=(wt||'')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,yy)}
+    drawCatText(S.cafe,W/2,y+24,36,ac,'center','700');y+=58;T(C.title||'Party Packages',W/2,y,26,'#000','center','700');y+=44;
     C.items.forEach(function(it){T(it.name,45,y,26,'#000','left','700');T(it.price,W-45,y,24,ac,'right','700');y+=32;if(it.desc){T(it.desc,45,y,20,'#6E6E73');y+=34}y+=16});
     var d=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p'});d.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W,H);
     fileOut(d.output('blob'),'Catalogue-'+S.cafe.replace(/[^\w]+/g,'_')+'.pdf','application/pdf',text,after);
@@ -979,331 +934,6 @@ function getClientEventLink(){
   var base=location.href.split('?')[0].replace(/app\.html.*$/,'');
   return base+'index.html?event=1&c='+encodeURIComponent(UID||'');
 }
-
-
-function ensureEvExp(){
-  if(S&&!Array.isArray(S.evExpenses))S.evExpenses=[];
-}
-function buildStyledEventImageDataUrl(ev, kind){
-  ensureEvExp();
-  var br=getEvBrand(), m=calcEvMetrics(ev);
-  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
-  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
-    return it&&(String(it.name||'').trim()||+(it.price||0)>0);
-  });
-  var cv=document.createElement('canvas');
-  cv.width=720; cv.height=960;
-  var g=cv.getContext('2d');
-  g.fillStyle='#F8FAFC'; g.fillRect(0,0,720,960);
-  g.fillStyle='#1E1B4B'; g.fillRect(0,0,720,160);
-  g.fillStyle='#4F46E5'; g.fillRect(0,152,720,8);
-
-  g.fillStyle='#FFFFFF';
-  g.font='800 28px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  g.fillText(String(br.name||'Event Studio').slice(0,28),36,66);
-
-  g.fillStyle='#C7D2FE';
-  g.font='600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  g.fillText((kind==='quote'?'QUOTATION · v'+vNum:'FINAL EVENT BILL')+(br.phone?'  |  '+br.phone:''),36,102);
-  if(br.addr){g.fillText(String(br.addr).slice(0,56),36,128);}
-
-  var y=200;
-  g.fillStyle='#FFFFFF'; g.fillRect(32,y-24,656,205);
-  g.strokeStyle='#E2E8F0'; g.lineWidth=2; g.strokeRect(32,y-24,656,205);
-
-  g.fillStyle='#0F172A'; g.font='700 18px -apple-system,sans-serif';
-  g.fillText('Client: '+(ev.clientName||'Client'),52,y+8);
-  g.fillStyle='#475569'; g.font='500 15px -apple-system,sans-serif';
-  if(ev.clientPhone)g.fillText('Mobile: '+ev.clientPhone,52,y+36);
-  if(ev.eventDate)g.fillText('Date: '+ev.eventDate,52,y+64);
-  if(ev.clientAddr)g.fillText('Venue: '+String(ev.clientAddr).slice(0,52),52,y+92);
-  if(ev.decorSummary)g.fillText('Event / Decor: '+String(ev.decorSummary).slice(0,52),52,y+120);
-  if(ev.balloonNote)g.fillText('Occasion: '+String(ev.balloonNote).slice(0,52),52,y+148);
-
-  y=428;
-  g.fillStyle='#0F172A'; g.font='800 17px -apple-system,sans-serif';
-  g.fillText('Items & Details',36,y);
-  y+=24;
-  if(validItems.length){
-    validItems.slice(0,8).forEach(function(it){
-      g.fillStyle='#FFFFFF'; g.fillRect(32,y-18,656,36);
-      g.fillStyle='#1E293B'; g.font='600 15px -apple-system,sans-serif';
-      g.fillText(String(it.name||'Item').slice(0,40),48,y+5);
-      g.fillStyle='#0F172A'; g.font='700 15px -apple-system,sans-serif';
-      g.fillText('₹'+(+(it.price||0)||0).toLocaleString('en-IN'),560,y+5);
-      y+=42;
-    });
-  }else{
-    g.fillStyle='#64748B'; g.font='500 14px -apple-system,sans-serif';
-    g.fillText('Event package / quote summary below',48,y+6);
-    y+=42;
-  }
-
-  y=Math.max(y+14,720);
-  g.fillStyle='#FFFFFF'; g.fillRect(32,y-20,656,145);
-  g.strokeStyle='#CBD5E1'; g.strokeRect(32,y-20,656,145);
-
-  g.fillStyle='#0F172A'; g.font='800 20px -apple-system,sans-serif';
-  g.fillText((kind==='quote'?'Quoted Total':'Total Amount')+': ₹'+m.budget.toLocaleString('en-IN'),52,y+14);
-  if(kind!=='quote'){
-    g.fillStyle='#15803D'; g.font='700 17px -apple-system,sans-serif';
-    g.fillText('Paid / Advance: ₹'+m.paid.toLocaleString('en-IN'),52,y+50);
-    g.fillStyle='#DC2626';
-    g.fillText('Balance Due: ₹'+m.due.toLocaleString('en-IN'),380,y+50);
-  }
-  g.fillStyle='#4F46E5'; g.font='600 14px -apple-system,sans-serif';
-  g.fillText(String(br.footer||'Thank you!').slice(0,60),52,y+94);
-
-  return cv.toDataURL('image/png');
-}
-
-var evSubTab='events';
-function sendStyledEventImageDirect(ev, kind){
-  var dataUrl=buildStyledEventImageDataUrl(ev,kind);
-  var fname=(kind==='quote'?'Quotation-':'Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
-  try{
-    var byteStr=atob(dataUrl.split(',')[1]);
-    var ab=new ArrayBuffer(byteStr.length);
-    var ia=new Uint8Array(ab);
-    for(var i=0;i<byteStr.length;i++)ia[i]=byteStr.charCodeAt(i);
-    var blob=new Blob([ab],{type:'image/png'});
-    var file=new File([blob],fname,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&typeof navigator.share==='function'){
-      navigator.share({files:[file],title:(kind==='quote'?'Quotation':'Event Bill')}).then(function(){
-        toast('Image shared');
-      }).catch(function(){
-        var a=document.createElement('a');a.href=dataUrl;a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},1000);
-        toast('Image downloaded: '+fname);
-      });
-      return;
-    }
-  }catch(e){}
-  var a=document.createElement('a');a.href=dataUrl;a.download=fname;
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){document.body.removeChild(a);},1200);
-  openSh(
-    '<h2>'+(kind==='quote'?'Quotation Image':'Final Bill Image')+'</h2>'+
-    '<p class="hint">Image ready &amp; downloaded (<b>'+esc(fname)+'</b>). WhatsApp par yeh image attach/bhejein:</p>'+
-    '<img src="'+dataUrl+'" style="width:100%;border-radius:14px;border:1px solid var(--sep)">'
-  );
-}
-function openEventClientRequestsSheet(){
-  ensureEvExp();
-  var allEvs=Array.isArray(S.events)?S.events:[];
-  var newReqs=allEvs.filter(function(x){return x&&(x.status==='new'||x.source==='client_link')&&!x.reviewedByOwner;});
-  if(!newReqs.length){
-    openSh('<h2>New Client Requests</h2><p class="empty">Abhi koi nayi client event request pending nahi hai.</p>');
-    return;
-  }
-  openSh(
-    '<h2>New Client Event Requests ('+newReqs.length+')</h2>'+
-    '<p class="hint">Client ne jo details bheji hain wo yahan hain — phone par baat karke quotation banayein aur bhejein.</p>'+
-    newReqs.map(function(rq){
-      return '<div class="card" style="margin-bottom:10px">'+
-        '<b>'+esc(rq.clientName||'Client')+'</b>'+(rq.clientPhone?' <span style="color:var(--mut);font-size:12px">('+esc(rq.clientPhone)+')</span>':'')+
-        '<div style="font-size:12.5px;margin-top:4px">'+(rq.eventDate?'<b>Date:</b> '+esc(rq.eventDate)+' · ':'')+(rq.balloonNote?'<b>Event:</b> '+esc(rq.balloonNote):'')+'</div>'+
-        (rq.clientAddr?'<div style="font-size:12px;color:var(--mut);margin-top:3px"><b>Location:</b> '+esc(rq.clientAddr)+'</div>':'')+
-        (rq.decorSummary?'<div style="font-size:12.5px;margin-top:4px"><b>Decor / Details:</b> '+esc(rq.decorSummary)+'</div>':'')+
-        '<div class="g2" style="margin-top:10px">'+
-          '<button type="button" class="pri" style="margin:0" data-evreqquote="'+esc(rq.id)+'">Make Quotation</button>'+
-          '<button type="button" style="margin:0" data-evreqdone="'+esc(rq.id)+'">Mark Reviewed</button>'+
-        '</div>'+
-      '</div>';
-    }).join('')
-  );
-}
-
-function shareEventImageCard(ev, kind){
-  var dataUrl=buildStyledEventImageDataUrl(ev,kind);
-  var fname=(kind==='quote'?'Quote-':'Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
-  var a=document.createElement('a');
-  a.href=dataUrl; a.download=fname;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){document.body.removeChild(a);},1200);
-  openSh(
-    '<h2>'+(kind==='quote'?'Quotation Image Ready':'Final Bill Image Ready')+'</h2>'+
-    '<p class="hint">Designed image download ho gayi hai (<b>'+esc(fname)+'</b>). WhatsApp par bhejne ke liye neeche tap karein:</p>'+
-    '<img src="'+dataUrl+'" style="width:100%;border-radius:14px;border:1px solid var(--sep);margin-bottom:12px">'+
-    '<button type="button" class="pri wa" style="margin:0" id="evImgWaGoBtn">Send on WhatsApp</button>'
-  );
-  var goBtn=document.getElementById('evImgWaGoBtn');
-  if(goBtn)goBtn.onclick=function(){sendWA(ev.clientPhone,buildEventDocText(ev,kind));};
-}
-
-function recordQuoteVersion(ev, reasonNote){
-  if(!ev)return;
-  if(!Array.isArray(ev.quoteHistory))ev.quoteHistory=[];
-  var prev=ev.quoteHistory.length?ev.quoteHistory[ev.quoteHistory.length-1]:null;
-  var verNum=(ev.quoteHistory.length||0)+1;
-  var itemsArr=(Array.isArray(ev.items)?ev.items:[]).map(function(it){
-    return {name:String((it&&it.name)||'').trim(),price:+(it&&it.price)||0};
-  }).filter(function(it){return it.name||it.price>0;});
-  var snap={
-    v:verNum,
-    at:new Date().toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
-    budget:+(ev.budget||0)||0,
-    paid:+(ev.paid||0)||0,
-    decor:String(ev.decorSummary||'').trim(),
-    balloon:String(ev.balloonNote||'').trim(),
-    itemsCount:itemsArr.length,
-    itemsSum:itemsArr.reduce(function(a,b){return a+(+b.price||0)},0),
-    changes:[]
-  };
-  if(!prev){
-    snap.changes.push('Initial quotation (v1)');
-  }else{
-    if(prev.budget!==snap.budget){
-      var diff=snap.budget-prev.budget;
-      snap.changes.push('Budget ₹'+prev.budget.toLocaleString('en-IN')+' → ₹'+snap.budget.toLocaleString('en-IN')+' ('+(diff>=0?'+':'')+'₹'+diff.toLocaleString('en-IN')+')');
-    }
-    if(prev.itemsSum!==snap.itemsSum||prev.itemsCount!==snap.itemsCount){
-      snap.changes.push('Items ₹'+snap.itemsSum.toLocaleString('en-IN')+' ('+snap.itemsCount+' items)');
-    }
-    if(prev.decor!==snap.decor&&snap.decor)snap.changes.push('Decor: '+snap.decor);
-    if(prev.balloon!==snap.balloon&&snap.balloon)snap.changes.push('Balloons: '+snap.balloon);
-    if(reasonNote&&String(reasonNote).trim())snap.changes.push('Note: '+String(reasonNote).trim());
-    if(!snap.changes.length)snap.changes.push('Details updated');
-  }
-  ev.quoteVer=verNum;
-  ev.quoteHistory.push(snap);
-}
-function buildSimplePdfBlob(lines){
-  function pdfEsc(s){
-    return String(s||'').replace(/[^\x20-\x7E]/g,' ').replace(/([\\()])/g,'\\$1');
-  }
-  var ops=['BT','/F1 15 Tf','42 790 Td'];
-  lines.slice(0,46).forEach(function(ln,idx){
-    if(idx===0){ops.push('('+pdfEsc(ln)+') Tj');}
-    else if(idx===1){ops.push('/F1 10 Tf','0 -18 Td','('+pdfEsc(ln)+') Tj');}
-    else{ops.push('0 -15 Td','('+pdfEsc(ln)+') Tj');}
-  });
-  ops.push('ET');
-  var streamStr=ops.join('\n');
-  var obj1='1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
-  var obj2='2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
-  var obj3='3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n';
-  var obj4='4 0 obj\n<< /Length '+streamStr.length+' >>\nstream\n'+streamStr+'\nendstream\nendobj\n';
-  var obj5='5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
-  var pdf='%PDF-1.4\n';
-  var offsets=[0];
-  [obj1,obj2,obj3,obj4,obj5].forEach(function(o){
-    offsets.push(pdf.length);
-    pdf+=o;
-  });
-  var xrefPos=pdf.length;
-  pdf+='xref\n0 6\n0000000000 65535 f \n';
-  for(var k=1;k<offsets.length;k++){
-    pdf+=String(offsets[k]).padStart(10,'0')+' 00000 n \n';
-  }
-  pdf+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF';
-  return new Blob([pdf],{type:'application/pdf'});
-}
-function shareEventPdf(ev, kind){
-  var br=getEvBrand(), m=calcEvMetrics(ev);
-  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
-  var hist=Array.isArray(ev.quoteHistory)?ev.quoteHistory:[];
-  var latestChanges=(hist.length&&hist[hist.length-1].changes)?hist[hist.length-1].changes.join('; '):'';
-  var docTitle=kind==='quote'?'QUOTATION (v'+vNum+')':'FINAL INVOICE / BILL';
-  var pdfLines=[
-    br.name+' - '+docTitle,
-    (br.addr?br.addr+' | ':'')+(br.phone?'Ph: '+br.phone:''),
-    '----------------------------------------------------------------',
-    'Client: '+(ev.clientName||'Client')+'   Phone: '+(ev.clientPhone||'-'),
-    'Venue / Location: '+(ev.clientAddr||'-'),
-    'Event Date: '+(ev.eventDate||'-'),
-    'Decoration: '+(ev.decorSummary||'-'),
-    'Balloon Decor: '+(ev.balloonNote||'-')
-  ];
-  if(kind==='quote'){
-    pdfLines.push('Version: v'+vNum+(latestChanges?' ('+latestChanges+')':''));
-  }
-  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
-    return it&&(String(it.name||'').trim()||+(it.price||0)>0);
-  });
-  if(validItems.length){
-    pdfLines.push('----------------------------------------------------------------');
-    pdfLines.push('ITEMS:');
-    validItems.forEach(function(it){
-      pdfLines.push('  * '+(String(it.name||'Item').trim())+' : Rs '+(+(it.price||0)||0));
-    });
-  }
-  pdfLines.push('----------------------------------------------------------------');
-  pdfLines.push((kind==='quote'?'Quoted Total: Rs ':'Bill Total: Rs ')+m.budget);
-  if(kind!=='quote'){
-    pdfLines.push('Paid / Advance: Rs '+m.paid);
-    pdfLines.push('Balance Due: Rs '+m.due);
-  }
-  if(ev.billNote)pdfLines.push('Note: '+ev.billNote);
-  pdfLines.push(br.footer||'Thank you!');
-
-  var blob=buildSimplePdfBlob(pdfLines);
-  var fname=(kind==='quote'?'Quotation-v'+vNum+'-':'Final-Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');
-  a.href=url;a.download=fname;
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
-
-  var waMsg=buildEventDocText(ev,kind)+(kind==='quote'?'\nVersion: v'+vNum+(latestChanges?'\nChanges: '+latestChanges:''):'')+'\n(PDF generated & downloaded: '+fname+')';
-  sendWA(ev.clientPhone,waMsg);
-}
-function openCleanEventPrintView(ev, kind){
-  var br=getEvBrand(), m=calcEvMetrics(ev);
-  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
-  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(String(it.name||'').trim()||+(it.price||0)>0)});
-  var logoHtml=(S.evProfile&&S.evProfile.logo)?'<img src="'+S.evProfile.logo+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover">':'';
-  var htmlDoc=
-    '<div id="evPrintArea" style="background:#fff;color:#111;padding:18px;border-radius:14px;border:1px solid #ddd">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb;padding-bottom:10px">'+
-        '<div style="display:flex;align-items:center;gap:10px">'+logoHtml+'<div><b style="font-size:17px">'+esc(br.name)+'</b><div style="font-size:12px;color:#555">'+esc(br.addr||'')+(br.phone?' · '+esc(br.phone):'')+'</div></div></div>'+
-        '<span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#eef2ff;color:#3730a3">'+(kind==='quote'?'QUOTE v'+vNum:'FINAL BILL')+'</span>'+
-      '</div>'+
-      '<div style="margin-top:10px;font-size:13px;line-height:1.55">'+
-        (ev.clientName?'<div><b>Client:</b> '+esc(ev.clientName)+(ev.clientPhone?' ('+esc(ev.clientPhone)+')':'')+'</div>':'')+
-        (ev.clientAddr?'<div><b>Venue:</b> '+esc(ev.clientAddr)+'</div>':'')+
-        (ev.eventDate?'<div><b>Date:</b> '+esc(ev.eventDate)+'</div>':'')+
-        (ev.decorSummary?'<div><b>Decor:</b> '+esc(ev.decorSummary)+'</div>':'')+
-        (ev.balloonNote?'<div><b>Balloons:</b> '+esc(ev.balloonNote)+'</div>':'')+
-      '</div>'+
-      (validItems.length?
-        '<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px">'+
-          '<thead><tr style="border-bottom:1px solid #d1d5db;text-align:left"><th>Item</th><th style="text-align:right">Amount</th></tr></thead>'+
-          '<tbody>'+validItems.map(function(it){return '<tr style="border-bottom:1px dashed #e5e7eb"><td style="padding:6px 0">'+esc(it.name||'Item')+'</td><td style="padding:6px 0;text-align:right"><b>₹'+(+(it.price||0)||0).toLocaleString('en-IN')+'</b></td></tr>'}).join('')+'</tbody>'+
-        '</table>'
-      :'')+
-      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:13px">'+
-        '<div style="display:flex;justify-content:space-between"><span>Total</span><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
-        (kind!=='quote'?'<div style="display:flex;justify-content:space-between;color:#15803d"><span>Paid</span><b>₹'+m.paid.toLocaleString('en-IN')+'</b></div><div style="display:flex;justify-content:space-between;color:#b91c1c"><span>Balance Due</span><b>₹'+m.due.toLocaleString('en-IN')+'</b></div>':'')+
-      '</div>'+
-      '<div style="margin-top:12px;text-align:center;font-size:12px;color:#666">'+esc(br.footer||'Thank you!')+'</div>'+
-    '</div>'+
-    '<div style="display:flex;gap:8px;margin-top:12px">'+
-      '<button type="button" class="pri" style="margin:0" id="evDoPrintOnlyBtn">Print This Bill Only</button>'+
-      '<button type="button" class="pri wa" style="margin:0" id="evDownloadPdfFromPrintBtn">PDF + WhatsApp</button>'+
-    '</div>';
-  openSh(htmlDoc);
-  var pBtn=document.getElementById('evDoPrintOnlyBtn');
-  if(pBtn)pBtn.onclick=function(){
-    var area=document.getElementById('evPrintArea');
-    if(!area){window.print();return;}
-    var w=window.open('','_blank','width=640,height=800');
-    if(!w){window.print();return;}
-    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'
-<div id="evBottomDock" aria-label="Event Mode Navigation">
-  <button type="button" data-evdock="events" class="on"><span>🏠</span><span>Home</span></button>
-  <button type="button" data-evdock="billing"><span>🧾</span><span>Quote/Bill</span></button>
-  <button type="button" data-evdock="new" class="evfab" title="New Event">+</button>
-  <button type="button" data-evdock="expenses"><span>💸</span><span>Expenses</span></button>
-  <button type="button" data-evdock="settings"><span>⚙️</span><span>Settings</span></button>
-</div>
-
-</body></html>');
-    w.document.close();w.focus();w.print();
-  };
-  var dBtn=document.getElementById('evDownloadPdfFromPrintBtn');
-  if(dBtn)dBtn.onclick=function(){shareEventPdf(ev,kind);};
-}
-
 function buildEventDocText(ev, kind){
   var br=getEvBrand(), m=calcEvMetrics(ev);
   var opt=ev.billOpts||{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
@@ -1407,21 +1037,13 @@ function openEventBillModal(evId, initialMode){
         chk('paid','Advance / Paid')+chk('due','Balance Due')+chk('note','Bill Note')+
       '</div>'+
     '</div>'+
-    (Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length?
-      '<div style="margin-top:10px;background:var(--bg);padding:9px 11px;border-radius:12px;font-size:12px">'+
-        '<b>Auto Version Log (v'+(ev.quoteVer||ev.quoteHistory.length)+')</b>'+
-        ev.quoteHistory.slice().reverse().map(function(h){
-          return '<div style="margin-top:4px;border-top:1px dashed var(--sep);padding-top:4px"><b>v'+h.v+'</b> · <span style="color:var(--mut)">'+esc(h.at||'')+'</span> · ₹'+(+(h.budget||0)).toLocaleString('en-IN')+'<br><span style="color:var(--tx)">'+esc((h.changes||[]).join(' | '))+'</span></div>';
-        }).join('')+
-      '</div>'
-    :'')+
     '<div class="g2" style="margin-top:12px">'+
-      '<button type="button" id="ebSaveOnlyBtn">Save (Auto v+1)</button>'+
-      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">PDF Quote + WA</button>'+
+      '<button type="button" id="ebSaveOnlyBtn">Save Changes</button>'+
+      '<button type="button" class="pri" style="margin:0" id="ebSendQuoteBtn">Send Quotation (WA)</button>'+
     '</div>'+
     '<div class="g2" style="margin-top:8px">'+
-      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">PDF Bill + WA</button>'+
-      '<button type="button" style="margin:0" id="ebPrintBtn">Clean Bill Print</button>'+
+      '<button type="button" class="pri wa" style="margin:0" id="ebSendBillBtn">Share Final Bill (WA)</button>'+
+      '<button type="button" style="margin:0" id="ebPrintBtn">Print / Save Bill</button>'+
     '</div>'
   );
   renderRows();
@@ -1479,13 +1101,12 @@ function openEventBillModal(evId, initialMode){
     document.querySelectorAll('#sh [data-bopt]').forEach(function(cb){
       ev.billOpts[cb.dataset.bopt]=cb.checked;
     });
-    recordQuoteVersion(ev,ev.billNote);
     save();renderEventMode();
   }
-  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Saved v'+(ev.quoteVer||1));};
-  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'quote');};
-  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'bill');};
-  document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();openCleanEventPrintView(ev,'bill');};
+  document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
+  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'quote'));};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'bill'));};
+  document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();window.print();};
 }
 function renderEventMode(){
   var wrap=document.getElementById('eventModeWrap');
@@ -1518,7 +1139,13 @@ function renderEventMode(){
     ['billing','Billing'],
     ['growth','Growth']
   ];
-  
+  var subTabBar='<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px">'+
+    subTabs.map(function(st){
+      var act=(evSubTab===st[0]);
+      return '<button type="button" data-evtab="'+st[0]+'" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;'+(act?'background:var(--purple);color:#fff;border-color:var(--purple)':'background:var(--sf);color:var(--tx)')+'">'+st[1]+'</button>';
+    }).join('')+
+  '</div>';
+
   var dayBarsHtml=mEvs.length
     ?mEvs.map(function(ev){
       var m=calcEvMetrics(ev);
@@ -1557,35 +1184,6 @@ function renderEventMode(){
     '</div>';
   }).join(''):'<p class="empty">Is month me koi event record nahi hai.</p>';
 
-  
-  ensureEvExp();
-  var mOtherExp=(S.evExpenses||[]).filter(function(x){return !evMonth||String(x.date||'').indexOf(evMonth)===0;});
-  var totOtherExp=mOtherExp.reduce(function(s,x){return s+(+(x.amt||0)||0);},0);
-  var netAfterAll=totB-totC-totOtherExp;
-  var otherExpHtml=
-    '<div class="card" style="padding:14px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-        '<div><b style="font-size:15px">Other / Stock / Asset Expenses</b><div style="font-size:12px;color:var(--mut)">Event ke alawa samaan, asset ya personal kharch · Net After All: <b style="color:'+(netAfterAll>=0?'var(--green)':'var(--red)')+'">₹'+netAfterAll.toLocaleString('en-IN')+'</b></div></div>'+
-        '<div style="font-size:14px;font-weight:800;color:var(--amber)">₹'+totOtherExp.toLocaleString('en-IN')+'</div>'+
-      '</div>'+
-      '<div class="g2" style="margin-top:10px">'+
-        '<div><label style="margin-top:0">Category</label><select id="evx_cat"><option value="Stock / Samaan">Stock / Samaan</option><option value="Asset / Stand / Lights">Asset / Stand / Lights</option><option value="Personal / Misc">Personal / Misc</option></select></div>'+
-        '<div><label style="margin-top:0">Amount (₹)</label><input id="evx_amt" type="number" placeholder="0"></div>'+
-      '</div>'+
-      '<div class="g2">'+
-        '<div><label>Date</label><input id="evx_dt" type="date" value="'+esc(evMonth?evMonth+'-13':date)+'"></div>'+
-        '<div><label>Note (Optional)</label><input id="evx_nt" placeholder="Samaan / asset / note…"></div>'+
-      '</div>'+
-      '<button type="button" class="pri" id="evxAddBtn">Add Other / Asset Expense</button>'+
-      (mOtherExp.length?
-        '<div style="margin-top:10px">'+
-          mOtherExp.slice().reverse().map(function(ox){
-            return '<div class="li"><span><b>'+esc(ox.cat||'Expense')+'</b> · '+esc(ox.date||'')+(ox.note?' · '+esc(ox.note):'')+'</span><span><b>₹'+(+(ox.amt||0)||0).toLocaleString('en-IN')+'</b> <button type="button" data-evxdel="'+esc(ox.id)+'" style="padding:4px 8px;font-size:11px;color:var(--red)">×</button></span></div>';
-          }).join('')+
-        '</div>'
-      :'')+
-    '</div>';
-
   var bodyHtml='';
   if(evSubTab==='orders'){
     bodyHtml=
@@ -1607,7 +1205,7 @@ function renderEventMode(){
           '<div><label style="margin-top:0">Phone / WhatsApp</label><input id="ev_p" type="tel" placeholder="Optional"></div>'+
         '</div>'+
         '<div class="g2">'+
-          '<div><div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><label style="margin-top:0">Event Address</label><button type="button" id="evAddGpsBtn" style="padding:3px 8px;font-size:11px;border-radius:8px">📍 GPS</button></div><input id="ev_a" placeholder="Address ya GPS (optional)"></div>'+
+          '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
           '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':date)+'"></div>'+
         '</div>'+
         '<label>Decoration Summary</label><input id="ev_dec" placeholder="Theme, backdrop, stage, lights…">'+
@@ -1646,7 +1244,7 @@ function renderEventMode(){
           '<div style="height:7px;border-radius:99px;background:var(--sf)"><div style="height:100%;width:'+pPct+'%;border-radius:99px;background:var(--green)"></div></div>'+
         '</div>'+
       '</div>'+
-      otherExpHtml+'<div class="card"><h2>Event-Wise Cost &amp; Due</h2>'+listHtml+'</div>';
+      '<div class="card"><h2>Event-Wise Cost &amp; Due</h2>'+listHtml+'</div>';
   }else if(evSubTab==='quotations'){
     bodyHtml='<div class="card"><h2>Quotations &amp; Revisions ('+mEvs.length+')</h2><p class="hint">Kisi bhi event par "Quote / Edit" dabakar items, revision note aur WhatsApp quotation bhejein.</p>'+listHtml+'</div>';
   }else if(evSubTab==='billing'){
@@ -1657,7 +1255,7 @@ function renderEventMode(){
       '<div class="card">'+
         '<h2>Event Business Profile &amp; Client Link</h2>'+
         '<p class="hint">Client ko bhejne wala link: <b style="word-break:break-all">'+esc(shareEvUrl)+'</b></p>'+
-        '<button type="button" class="pri" style="margin-bottom:12px" id="copyEvGrowthLinkBtn">Copy Client Form Link</button>'+
+        '<button type="button" class="pri" style="margin-bottom:12px" id="copyEvLinkBtn">Copy Client Form Link</button>'+
         '<div class="g2">'+
           '<div><label>Event Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
           '<div><label>Event Contact / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'" placeholder="Optional"></div>'+
@@ -1666,31 +1264,12 @@ function renderEventMode(){
           '<div><label>Event Office / Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'" placeholder="Optional"></div>'+
           '<div><label>Bill Footer Line</label><input id="ep_foot" value="'+esc((S.evProfile&&S.evProfile.footer)||'Thank you!')+'"></div>'+
         '</div>'+
-        '<label>Event Logo (Optional — alag event brand ke liye)</label>'+
-        '<input id="ep_logo" type="file" accept="image/*" style="padding:6px;font-size:12px">'+
-        ((S.evProfile&&S.evProfile.logo)?'<div style="margin-top:6px"><img src="'+S.evProfile.logo+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover"></div>':'')+
         '<button type="button" class="pri" id="epSaveBtn">Save Event Profile</button>'+
       '</div>'+
       '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+(fb.rating||5)+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
   }
 
-  
-  ensureEvExp();
-  var pendingClientReqs=allEvs.filter(function(x){return x&&(x.status==='new'||x.source==='client_link')&&!x.reviewedByOwner;});
-  var evReqBannerHtml=pendingClientReqs.length?
-    '<div class="card" style="padding:12px 14px;background:var(--indigo-soft);border-color:var(--indigo);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
-      '<div><b>'+pendingClientReqs.length+' New Client Event Request'+(pendingClientReqs.length>1?'s':'')+'</b><div style="font-size:12px;color:var(--mut)">'+esc(pendingClientReqs[0].clientName||'Client')+(pendingClientReqs[0].eventDate?' · '+esc(pendingClientReqs[0].eventDate):'')+' — phone baat karke quotation banayein</div></div>'+
-      '<button type="button" class="pri" style="margin:0;width:auto;padding:8px 13px;font-size:12px" id="openEvClientReqsBtn">Open Request &amp; Quote</button>'+
-    '</div>':'';
-  var evSubNavHtml=
-    '<div class="seg s4" style="margin-bottom:12px">'+
-      '<button type="button" class="'+(evSubTab==='events'?'on':'')+'" data-evsub="events">Events</button>'+
-      '<button type="button" class="'+(evSubTab==='billing'?'on':'')+'" data-evsub="billing">Billing &amp; Quote</button>'+
-      '<button type="button" class="'+(evSubTab==='expenses'?'on':'')+'" data-evsub="expenses">Expenses</button>'+
-      '<button type="button" class="'+(evSubTab==='settings'?'on':'')+'" data-evsub="settings">Settings</button>'+
-    '</div>';
-
-  wrap.innerHTML=evReqBannerHtml+
+  wrap.innerHTML=
     '<div class="card" style="padding:12px 14px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
         '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Cafe data se alag · Month: '+esc(evMonth||'All')+'</div></div>'+
@@ -1705,46 +1284,21 @@ function renderEventMode(){
 
   var mp=document.getElementById('evMonthPick');
   if(mp)mp.onchange=function(){evMonth=this.value;renderEventMode()};
-  ['copyEvLinkBtn','copyEvGrowthLinkBtn'].forEach(function(bid){
-    var bEl=document.getElementById(bid);
-    if(bEl)bEl.onclick=function(){
-      var url=getClientEventLink();
-      if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
-      toast('Client Event Link copied!');
-    };
-  });
+  var copyBtn=document.getElementById('copyEvLinkBtn');
+  if(copyBtn)copyBtn.onclick=function(){
+    var url=getClientEventLink();
+    if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
+    toast('Client Event Link copied!');
+  };
   var epSave=document.getElementById('epSaveBtn');
   if(epSave)epSave.onclick=function(){
-    var curLogo=(S.evProfile&&S.evProfile.logo)||'';
-    var fInp=document.getElementById('ep_logo');
-    var doneSave=function(logoVal){
-      S.evProfile={
-        name:(document.getElementById('ep_name').value||'').trim(),
-        phone:(document.getElementById('ep_phone').value||'').trim(),
-        addr:(document.getElementById('ep_addr').value||'').trim(),
-        footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!',
-        logo:logoVal||curLogo
-      };
-      save();renderEventMode();toast('Event profile & logo saved');
+    S.evProfile={
+      name:(document.getElementById('ep_name').value||'').trim(),
+      phone:(document.getElementById('ep_phone').value||'').trim(),
+      addr:(document.getElementById('ep_addr').value||'').trim(),
+      footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!'
     };
-    if(fInp&&fInp.files&&fInp.files[0]){
-      var rd=new FileReader();
-      rd.onload=function(){doneSave(rd.result);};
-      rd.readAsDataURL(fInp.files[0]);
-    }else{
-      doneSave(curLogo);
-    }
-  };
-  var evGpsBtn=document.getElementById('evAddGpsBtn');
-  if(evGpsBtn)evGpsBtn.onclick=function(){
-    var aEl=document.getElementById('ev_a');
-    if(!navigator.geolocation||!aEl)return;
-    evGpsBtn.textContent='…';
-    navigator.geolocation.getCurrentPosition(function(pos){
-      var u='https://maps.google.com/?q='+pos.coords.latitude.toFixed(5)+','+pos.coords.longitude.toFixed(5);
-      aEl.value=aEl.value?(aEl.value+' ('+u+')'):u;
-      evGpsBtn.textContent='✓ GPS';
-    },function(){evGpsBtn.textContent='📍 GPS';},{timeout:8000});
+    save();renderEventMode();toast('Event business profile saved');
   };
   var saveEvBtn=document.getElementById('evSaveBtn');
   if(saveEvBtn)saveEvBtn.onclick=function(){
@@ -1765,64 +1319,11 @@ function renderEventMode(){
       items:[],
       billOpts:{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true}
     };
-    recordQuoteVersion(item,'New event entry');
-    S.events.unshift(item);save();renderEventMode();toast('Event saved (v1)');
+    S.events.unshift(item);save();renderEventMode();toast('Event saved');
   };
   wrap.onclick=async function(e){
     var et=e.target.closest('[data-evtab]');
     if(et){evSubTab=et.dataset.evtab;renderEventMode();return;}
-    
-  
-  var reqOpenBtn=document.getElementById('openEvClientReqsBtn');
-  if(reqOpenBtn)reqOpenBtn.onclick=openEventClientRequestsSheet;
-  var evSubBtn=e.target.closest('[data-evsub]');
-  if(evSubBtn){
-    evSubTab=evSubBtn.dataset.evsub||'events';
-    renderEventMode();
-    return;
-  }
-  var rqQuoteBtn=e.target.closest('[data-evreqquote]');
-  if(rqQuoteBtn){
-    var targetEv=S.events.find(function(x){return x.id===rqQuoteBtn.dataset.evreqquote});
-    if(targetEv){
-      targetEv.reviewedByOwner=true;
-      targetEv.status='quoted';
-      save();
-      openEventBillModal(targetEv.id,'quote');
-    }
-    return;
-  }
-  var rqDoneBtn=e.target.closest('[data-evreqdone]');
-  if(rqDoneBtn){
-    var targetEv2=S.events.find(function(x){return x.id===rqDoneBtn.dataset.evreqdone});
-    if(targetEv2){
-      targetEv2.reviewedByOwner=true;
-      save();renderEventMode();openEventClientRequestsSheet();toast('Marked reviewed');
-    }
-    return;
-  }
-
-  var evxBtn=document.getElementById('evxAddBtn');
-  if(evxBtn)evxBtn.onclick=function(){
-    ensureEvExp();
-    var amtVal=+(document.getElementById('evx_amt')&&document.getElementById('evx_amt').value||0)||0;
-    if(amtVal<=0){toast('Amount daalein');return;}
-    S.evExpenses.push({
-      id:uid(),
-      cat:(document.getElementById('evx_cat')&&document.getElementById('evx_cat').value)||'Stock / Samaan',
-      amt:amtVal,
-      date:(document.getElementById('evx_dt')&&document.getElementById('evx_dt').value)||date,
-      note:(document.getElementById('evx_nt')&&document.getElementById('evx_nt').value||'').trim()
-    });
-    save();renderEventMode();toast('Expense added');
-  };
-  var evxDel=e.target.closest('[data-evxdel]');
-  if(evxDel){
-    ensureEvExp();
-    S.evExpenses=S.evExpenses.filter(function(x){return x.id!==evxDel.dataset.evxdel});
-    save();renderEventMode();toast('Expense removed');return;
-  }
-
     var pf=e.target.closest('[data-evpf]');
     if(pf){evPayFilter=pf.dataset.evpf;renderEventMode();return;}
     var eq=e.target.closest('[data-evquote]');
@@ -1844,15 +1345,6 @@ function renderEventMode(){
     }
   };
 }
-function syncEvDock(){
-  var dock=document.getElementById('evBottomDock');
-  var isEv=(typeof dashMode!=='undefined'&&dashMode==='event');
-  if(!dock)return;
-  dock.classList.toggle('show',isEv);
-  dock.querySelectorAll('[data-evdock]').forEach(function(b){
-    b.classList.toggle('on',b.dataset.evdock===evSubTab);
-  });
-}
 function applyDashMode(){
   var bar=document.getElementById('modeSwitchBar');
   var evWrap=document.getElementById('eventModeWrap');
@@ -1871,6 +1363,222 @@ function applyDashMode(){
   if(trEl)trEl.style.display=isEv?'none':'';
   if(bcEl)bcEl.style.display=isEv?'none':'';
   if(isEv&&typeof renderEventMode==='function')renderEventMode();
+}
+
+
+var evSubTab='orders';
+function ensureEvExp(){
+  if(S&&!Array.isArray(S.evExpenses))S.evExpenses=[];
+}
+function recordQuoteVersion(ev, reasonNote){
+  if(!ev)return;
+  if(!Array.isArray(ev.quoteHistory))ev.quoteHistory=[];
+  var prev=ev.quoteHistory.length?ev.quoteHistory[ev.quoteHistory.length-1]:null;
+  var verNum=(ev.quoteHistory.length||0)+1;
+  var itemsArr=(Array.isArray(ev.items)?ev.items:[]).map(function(it){
+    return {name:String((it&&it.name)||'').trim(),price:+(it&&it.price)||0};
+  }).filter(function(it){return it.name||it.price>0;});
+  var snap={
+    v:verNum,
+    at:new Date().toLocaleString([],{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+    budget:+(ev.budget||0)||0,
+    paid:+(ev.paid||0)||0,
+    decor:String(ev.decorSummary||'').trim(),
+    balloon:String(ev.balloonNote||'').trim(),
+    itemsCount:itemsArr.length,
+    itemsSum:itemsArr.reduce(function(a,b){return a+(+b.price||0)},0),
+    changes:[]
+  };
+  if(!prev){
+    snap.changes.push('Initial quotation (v1)');
+  }else{
+    if(prev.budget!==snap.budget){
+      var diff=snap.budget-prev.budget;
+      snap.changes.push('Budget ₹'+prev.budget.toLocaleString('en-IN')+' -> ₹'+snap.budget.toLocaleString('en-IN')+' ('+(diff>=0?'+':'')+'₹'+diff.toLocaleString('en-IN')+')');
+    }
+    if(prev.itemsSum!==snap.itemsSum||prev.itemsCount!==snap.itemsCount){
+      snap.changes.push('Items ₹'+snap.itemsSum.toLocaleString('en-IN')+' ('+snap.itemsCount+' items)');
+    }
+    if(prev.decor!==snap.decor&&snap.decor)snap.changes.push('Decor: '+snap.decor);
+    if(prev.balloon!==snap.balloon&&snap.balloon)snap.changes.push('Balloons: '+snap.balloon);
+    if(reasonNote&&String(reasonNote).trim())snap.changes.push('Note: '+String(reasonNote).trim());
+    if(!snap.changes.length)snap.changes.push('Details updated');
+  }
+  ev.quoteVer=verNum;
+  ev.quoteHistory.push(snap);
+}
+function buildStyledEventImageDataUrl(ev, kind){
+  ensureEvExp();
+  var br=getEvBrand(), m=calcEvMetrics(ev);
+  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
+  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){
+    return it&&(String(it.name||'').trim()||+(it.price||0)>0);
+  });
+  var cv=document.createElement('canvas');
+  cv.width=720; cv.height=960;
+  var g=cv.getContext('2d');
+  g.fillStyle='#F8FAFC'; g.fillRect(0,0,720,960);
+  g.fillStyle='#1E1B4B'; g.fillRect(0,0,720,160);
+  g.fillStyle='#4F46E5'; g.fillRect(0,152,720,8);
+
+  g.fillStyle='#FFFFFF';
+  g.font='800 28px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  g.fillText(String(br.name||'Event Studio').slice(0,28),36,66);
+
+  g.fillStyle='#C7D2FE';
+  g.font='600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  g.fillText((kind==='quote'?'QUOTATION · v'+vNum:'FINAL EVENT BILL')+(br.phone?'  |  '+br.phone:''),36,102);
+  if(br.addr){g.fillText(String(br.addr).slice(0,56),36,128);}
+
+  var y=200;
+  g.fillStyle='#FFFFFF'; g.fillRect(32,y-24,656,205);
+  g.strokeStyle='#E2E8F0'; g.lineWidth=2; g.strokeRect(32,y-24,656,205);
+
+  g.fillStyle='#0F172A'; g.font='700 18px -apple-system,sans-serif';
+  g.fillText('Client: '+(ev.clientName||'Client'),52,y+8);
+  g.fillStyle='#475569'; g.font='500 15px -apple-system,sans-serif';
+  if(ev.clientPhone)g.fillText('Mobile: '+ev.clientPhone,52,y+36);
+  if(ev.eventDate)g.fillText('Date: '+ev.eventDate,52,y+64);
+  if(ev.clientAddr)g.fillText('Venue: '+String(ev.clientAddr).slice(0,52),52,y+92);
+  if(ev.decorSummary)g.fillText('Event / Decor: '+String(ev.decorSummary).slice(0,52),52,y+120);
+  if(ev.balloonNote)g.fillText('Occasion: '+String(ev.balloonNote).slice(0,52),52,y+148);
+
+  y=428;
+  g.fillStyle='#0F172A'; g.font='800 17px -apple-system,sans-serif';
+  g.fillText('Items & Details',36,y);
+  y+=24;
+  if(validItems.length){
+    validItems.slice(0,8).forEach(function(it){
+      g.fillStyle='#FFFFFF'; g.fillRect(32,y-18,656,36);
+      g.fillStyle='#1E293B'; g.font='600 15px -apple-system,sans-serif';
+      g.fillText(String(it.name||'Item').slice(0,40),48,y+5);
+      g.fillStyle='#0F172A'; g.font='700 15px -apple-system,sans-serif';
+      g.fillText('₹'+(+(it.price||0)||0).toLocaleString('en-IN'),560,y+5);
+      y+=42;
+    });
+  }else{
+    g.fillStyle='#64748B'; g.font='500 14px -apple-system,sans-serif';
+    g.fillText('Event package / quote summary below',48,y+6);
+    y+=42;
+  }
+
+  y=Math.max(y+14,720);
+  g.fillStyle='#FFFFFF'; g.fillRect(32,y-20,656,145);
+  g.strokeStyle='#CBD5E1'; g.strokeRect(32,y-20,656,145);
+
+  g.fillStyle='#0F172A'; g.font='800 20px -apple-system,sans-serif';
+  g.fillText((kind==='quote'?'Quoted Total':'Total Amount')+': ₹'+m.budget.toLocaleString('en-IN'),52,y+14);
+  if(kind!=='quote'){
+    g.fillStyle='#15803D'; g.font='700 17px -apple-system,sans-serif';
+    g.fillText('Paid / Advance: ₹'+m.paid.toLocaleString('en-IN'),52,y+50);
+    g.fillStyle='#DC2626';
+    g.fillText('Balance Due: ₹'+m.due.toLocaleString('en-IN'),380,y+50);
+  }
+  g.fillStyle='#4F46E5'; g.font='600 14px -apple-system,sans-serif';
+  g.fillText(String(br.footer||'Thank you!').slice(0,60),52,y+94);
+
+  return cv.toDataURL('image/png');
+}
+function sendStyledEventImageDirect(ev, kind){
+  var dataUrl=buildStyledEventImageDataUrl(ev,kind);
+  var fname=(kind==='quote'?'Quotation-':'Bill-')+(ev.clientName||'Event').replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
+  try{
+    var byteStr=atob(dataUrl.split(',')[1]);
+    var ab=new ArrayBuffer(byteStr.length);
+    var ia=new Uint8Array(ab);
+    for(var i=0;i<byteStr.length;i++)ia[i]=byteStr.charCodeAt(i);
+    var blob=new Blob([ab],{type:'image/png'});
+    var file=new File([blob],fname,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&typeof navigator.share==='function'){
+      navigator.share({files:[file],title:(kind==='quote'?'Quotation':'Event Bill')}).then(function(){
+        toast('Image shared');
+      }).catch(function(){
+        var a=document.createElement('a');a.href=dataUrl;a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},1000);
+        toast('Image downloaded: '+fname);
+      });
+      return;
+    }
+  }catch(e){}
+  var a=document.createElement('a');a.href=dataUrl;a.download=fname;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){document.body.removeChild(a);},1200);
+  openSh(
+    '<h2>'+(kind==='quote'?'Quotation Image':'Final Bill Image')+'</h2>'+
+    '<p class="hint">Image ready &amp; downloaded (<b>'+esc(fname)+'</b>). WhatsApp par yeh image attach/bhejein:</p>'+
+    '<img src="'+dataUrl+'" style="width:100%;border-radius:14px;border:1px solid var(--sep)">'
+  );
+}
+function openCleanEventPrintView(ev, kind){
+  var br=getEvBrand(), m=calcEvMetrics(ev);
+  var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
+  var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(String(it.name||'').trim()||+(it.price||0)>0)});
+  var logoHtml=(S.evProfile&&S.evProfile.logo)?'<img src="'+S.evProfile.logo+'" style="width:44px;height:44px;border-radius:10px;object-fit:cover">':'';
+  var htmlDoc=
+    '<div id="evPrintArea" style="background:#fff;color:#111;padding:18px;border-radius:14px;border:1px solid #ddd">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb;padding-bottom:10px">'+
+        '<div style="display:flex;align-items:center;gap:10px">'+logoHtml+'<div><b style="font-size:17px">'+esc(br.name)+'</b><div style="font-size:12px;color:#555">'+esc(br.addr||'')+(br.phone?' · '+esc(br.phone):'')+'</div></div></div>'+
+        '<span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#eef2ff;color:#3730a3">'+(kind==='quote'?'QUOTE v'+vNum:'FINAL BILL')+'</span>'+
+      '</div>'+
+      '<div style="margin-top:10px;font-size:13px;line-height:1.55">'+
+        (ev.clientName?'<div><b>Client:</b> '+esc(ev.clientName)+(ev.clientPhone?' ('+esc(ev.clientPhone)+')':'')+'</div>':'')+
+        (ev.clientAddr?'<div><b>Venue:</b> '+esc(ev.clientAddr)+'</div>':'')+
+        (ev.eventDate?'<div><b>Date:</b> '+esc(ev.eventDate)+'</div>':'')+
+        (ev.decorSummary?'<div><b>Decor:</b> '+esc(ev.decorSummary)+'</div>':'')+
+        (ev.balloonNote?'<div><b>Balloons:</b> '+esc(ev.balloonNote)+'</div>':'')+
+      '</div>'+
+      (validItems.length?
+        '<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px">'+
+          '<thead><tr style="border-bottom:1px solid #d1d5db;text-align:left"><th>Item</th><th style="text-align:right">Amount</th></tr></thead>'+
+          '<tbody>'+validItems.map(function(it){return '<tr style="border-bottom:1px dashed #e5e7eb"><td style="padding:6px 0">'+esc(it.name||'Item')+'</td><td style="padding:6px 0;text-align:right"><b>₹'+(+(it.price||0)||0).toLocaleString('en-IN')+'</b></td></tr>'}).join('')+'</tbody>'+
+        '</table>'
+      :'')+
+      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:13px">'+
+        '<div style="display:flex;justify-content:space-between"><span>Total</span><b>₹'+m.budget.toLocaleString('en-IN')+'</b></div>'+
+        (kind!=='quote'?'<div style="display:flex;justify-content:space-between;color:#15803d"><span>Paid</span><b>₹'+m.paid.toLocaleString('en-IN')+'</b></div><div style="display:flex;justify-content:space-between;color:#b91c1c"><span>Balance Due</span><b>₹'+m.due.toLocaleString('en-IN')+'</b></div>':'')+
+      '</div>'+
+      '<div style="margin-top:12px;text-align:center;font-size:12px;color:#666">'+esc(br.footer||'Thank you!')+'</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+      '<button type="button" class="pri" style="margin:0" id="evDoPrintOnlyBtn">Print This Bill Only</button>'+
+      '<button type="button" class="pri wa" style="margin:0" id="evDownloadPdfFromPrintBtn">Image + WhatsApp</button>'+
+    '</div>';
+  openSh(htmlDoc);
+  var pBtn=document.getElementById('evDoPrintOnlyBtn');
+  if(pBtn)pBtn.onclick=function(){
+    var area=document.getElementById('evPrintArea');
+    if(!area){window.print();return;}
+    var w=window.open('','_blank','width=640,height=800');
+    if(!w){window.print();return;}
+    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'</body></html>');
+    w.document.close();w.focus();w.print();
+  };
+  var dBtn=document.getElementById('evDownloadPdfFromPrintBtn');
+  if(dBtn)dBtn.onclick=function(){sendStyledEventImageDirect(ev,kind);};
+}
+function openEventClientRequestsSheet(){
+  ensureEvExp();
+  var allEvs=(S&&Array.isArray(S.events))?S.events:[];
+  var newReqs=allEvs.filter(function(x){return x&&(x.status==='new'||x.source==='client_link')&&!x.reviewedByOwner;});
+  if(!newReqs.length){
+    openSh('<h2>New Client Requests</h2><p class="empty">Abhi koi nayi client event request pending nahi hai.</p>');
+    return;
+  }
+  openSh(
+    '<h2>New Client Event Requests ('+newReqs.length+')</h2>'+
+    '<p class="hint">Client ne jo details bheji hain wo yahan hain — phone par baat karke quotation banayein aur bhejein.</p>'+
+    newReqs.map(function(rq){
+      return '<div class="card" style="margin-bottom:10px">'+
+        '<b>'+esc(rq.clientName||'Client')+'</b>'+(rq.clientPhone?' <span style="color:var(--mut);font-size:12px">('+esc(rq.clientPhone)+')</span>':'')+
+        '<div style="font-size:12.5px;margin-top:4px">'+(rq.eventDate?'<b>Date:</b> '+esc(rq.eventDate)+' · ':'')+(rq.balloonNote?'<b>Event:</b> '+esc(rq.balloonNote):'')+'</div>'+
+        (rq.clientAddr?'<div style="font-size:12px;color:var(--mut);margin-top:3px"><b>Location:</b> '+esc(rq.clientAddr)+'</div>':'')+
+        (rq.decorSummary?'<div style="font-size:12.5px;margin-top:4px"><b>Decor / Details:</b> '+esc(rq.decorSummary)+'</div>':'')+
+        '<div class="g2" style="margin-top:10px">'+
+          '<button type="button" class="pri" style="margin:0" data-evreqquote="'+esc(rq.id)+'">Make Quotation</button>'+
+          '<button type="button" style="margin:0" data-evreqdone="'+esc(rq.id)+'">Mark Reviewed</button>'+
+        '</div>'+
+      '</div>';
+    }).join('')
+  );
 }
 
 function render(){
@@ -2244,10 +1952,10 @@ function downloadStandee(){
   g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
   g.fillStyle='#007AFF';g.fillRect(0,0,W,18);
   g.textAlign='center';
-  function T(t,y,sz,w,col){g.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col||'#000';g.fillText(t,W/2,y)}
-  T(S.cafe.toUpperCase(),150,42,'800','#000');
-  T('PARTY ROOM BOOKING',185,22,'600','#007AFF');
-  T('Scan to Check Live Slots & Book',280,34,'700','#1C1C1E');
+  function drawStText(t,y,sz,w,col){g.font=(w||'700')+' '+sz+'px -apple-system,system-ui,sans-serif';g.fillStyle=col||'#000';g.fillText(t,W/2,y)}
+  drawStText(S.cafe.toUpperCase(),150,42,'800','#000');
+  drawStText('PARTY ROOM BOOKING',185,22,'600','#007AFF');
+  drawStText('Scan to Check Live Slots & Book',280,34,'700','#1C1C1E');
   var u=pubUrl();
   if(window.qrcode){
     var qr=qrcode(0,'M');qr.addData(u);qr.make();
@@ -2255,11 +1963,11 @@ function downloadStandee(){
     g.strokeStyle='#E5E5EA';g.lineWidth=4;g.strokeRect(x0-24,y0-24,sz+48,sz+48);
     g.fillStyle='#000';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(x0+k*cs,y0+r*cs,cs,cs);
   }
-  T('1. Packages & Photos Dekhein',870,26,'600','#6E6E73');
-  T('2. Free Time Slot & Estimate Check Karein',915,26,'600','#6E6E73');
-  T('3. Instant Booking Request Bhejein',960,26,'600','#6E6E73');
+  drawStText('1. Packages & Photos Dekhein',870,26,'600','#6E6E73');
+  drawStText('2. Free Time Slot & Estimate Check Karein',915,26,'600','#6E6E73');
+  drawStText('3. Instant Booking Request Bhejein',960,26,'600','#6E6E73');
   if(S.rcp&&S.rcp.ph)T('Contact: '+S.rcp.ph,1080,28,'700','#000');
-  T('Powered by Party Room Diary',1190,20,'500','#8E8E93');
+  drawStText('Powered by Party Room Diary',1190,20,'500','#8E8E93');
   c.toBlob(function(bl){fileOut(bl,'QR-Standee-'+S.cafe.replace(/[^\w]+/g,'_')+'.png','image/png')},'image/png');
 }
 
@@ -2485,12 +2193,11 @@ async function boot(){
   };
 })();
 
-(function bindEvDockAndReqButtons(){
+(function bindEvRequestSheetActions(){
   document.addEventListener('click',function(e){
     var qBtn=e.target.closest('#sh [data-evreqquote]');
     if(qBtn&&typeof S!=='undefined'&&S&&Array.isArray(S.events)){
-      var evId=qBtn.dataset.evreqquote;
-      var targetEv=S.events.find(function(x){return String(x.id)===String(evId)});
+      var targetEv=S.events.find(function(x){return String(x.id)===String(qBtn.dataset.evreqquote)});
       if(targetEv){
         targetEv.reviewedByOwner=true;
         targetEv.status='quoted';
@@ -2501,34 +2208,16 @@ async function boot(){
     }
     var dBtn=e.target.closest('#sh [data-evreqdone]');
     if(dBtn&&typeof S!=='undefined'&&S&&Array.isArray(S.events)){
-      var evId2=dBtn.dataset.evreqdone;
-      var targetEv2=S.events.find(function(x){return String(x.id)===String(evId2)});
+      var targetEv2=S.events.find(function(x){return String(x.id)===String(dBtn.dataset.evreqdone)});
       if(targetEv2){
         targetEv2.reviewedByOwner=true;
         if(typeof save==='function')save();
-        if(typeof renderEventMode==='function')renderEventMode();
         if(typeof openEventClientRequestsSheet==='function')openEventClientRequestsSheet();
         if(typeof toast==='function')toast('Marked reviewed');
       }
       return;
     }
-    var db=e.target.closest('#evBottomDock [data-evdock]');
-    if(!db)return;
-    var act=db.dataset.evdock;
-    if(act==='new'){
-      evSubTab='events';
-      evFormOpen=true;
-      if(typeof renderEventMode==='function')renderEventMode();
-      syncEvDock();
-      window.scrollTo({top:0,behavior:'smooth'});
-      return;
-    }
-    evSubTab=act;
-    if(typeof renderEventMode==='function')renderEventMode();
-    syncEvDock();
-    window.scrollTo({top:0,behavior:'smooth'});
   },true);
-  setInterval(syncEvDock,400);
 })();
 
 boot();
