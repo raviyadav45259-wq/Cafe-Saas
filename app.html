@@ -1043,11 +1043,17 @@ function getClientEventLink(){
   var base=location.href.split('?')[0].replace(/app\.html.*$/,'');
   return base+'index.html?event=1&c='+encodeURIComponent(UID||'');
 }
+function evInvNo(ev){
+  if(!ev)return '';
+  if(!ev.invNo){S.invSeq=(+S.invSeq||0)+1;ev.invNo='INV-'+String(S.invSeq).padStart(3,'0');try{save()}catch(e){}}
+  return ev.invNo;
+}
 function buildEventDocText(ev, kind){
   var br=getEvBrand(), m=calcEvMetrics(ev);
   var opt=ev.billOpts||{name:true,phone:true,addr:true,date:true,decor:true,balloon:true,items:true,budget:true,paid:true,due:true,note:true};
   var lines=[];
   lines.push('*'+br.name+'* — '+(kind==='quote'?'*QUOTATION / ESTIMATE*':'*FINAL BILL / INVOICE*'));
+  if(kind!=='quote')lines.push('Invoice No: '+evInvNo(ev));
   if(br.addr)lines.push('From: '+br.addr);
   if(br.phone)lines.push('Contact: '+br.phone);
   lines.push('--------------------------------');
@@ -1304,7 +1310,7 @@ function openEventBillModal(evId, initialMode){
   }
   document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
   document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();evMarkQuoteSent(ev);save();renderEventMode();evWaToClient(ev,'quote');};
-  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();ev.billSent=true;ev.billSentAt=Date.now();if(ev.status!=='rejected')ev.status='billed';save();renderEventMode();evWaToClient(ev,'bill');};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();ev.billSent=true;ev.billSentAt=Date.now();evInvNo(ev);if(ev.status!=='rejected')ev.status='billed';save();renderEventMode();evWaToClient(ev,'bill');};
   document.getElementById('ebImgBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,initialMode==='bill'?'bill':'quote');};
   document.getElementById('ebSubmitQuoteBtn').onclick=function(){syncFromModal();evMarkQuoteSent(ev);save();renderEventMode();closeSh();toast('Quotation client ko submit ho gayi — tracking me status update hoga');};
 }
@@ -1824,7 +1830,7 @@ function buildStyledEventImageDataUrl(ev, kind){
 
   g.fillStyle='#C7D2FE';
   g.font='600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
-  g.fillText((kind==='quote'?'QUOTATION · v'+vNum:'FINAL EVENT BILL')+(br.phone?'  |  '+br.phone:''),36,102);
+  g.fillText((kind==='quote'?'QUOTATION · v'+vNum:'FINAL EVENT BILL · '+evInvNo(ev))+(br.phone?'  |  '+br.phone:''),36,102);
   if(br.addr){g.fillText(String(br.addr).slice(0,56),36,128);}
 
   var y=200;
@@ -1914,7 +1920,7 @@ function openCleanEventPrintView(ev, kind){
     '<div id="evPrintArea" style="background:#fff;color:#111;padding:18px;border-radius:14px;border:1px solid #ddd">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb;padding-bottom:10px">'+
         '<div style="display:flex;align-items:center;gap:10px">'+logoHtml+'<div><b style="font-size:17px">'+esc(br.name)+'</b><div style="font-size:12px;color:#555">'+esc(br.addr||'')+(br.phone?' · '+esc(br.phone):'')+'</div></div></div>'+
-        '<span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#eef2ff;color:#3730a3">'+(kind==='quote'?'QUOTE v'+vNum:'FINAL BILL')+'</span>'+
+        '<span style="font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#eef2ff;color:#3730a3">'+(kind==='quote'?'QUOTE v'+vNum:'FINAL BILL · '+evInvNo(ev))+'</span>'+
       '</div>'+
       '<div style="margin-top:10px;font-size:13px;line-height:1.55">'+
         (ev.clientName?'<div><b>Client:</b> '+esc(ev.clientName)+(ev.clientPhone?' ('+esc(ev.clientPhone)+')':'')+'</div>':'')+
