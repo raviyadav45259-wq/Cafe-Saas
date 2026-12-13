@@ -1692,6 +1692,32 @@ body.search-focus-mode .site-foot{
   var backBtn=document.getElementById('backToThreeWayBtn');
   var trackBtn=document.getElementById('heroTrackBtn');
 
+  function showAuthModal(modalId){
+    var ids=['cafeLoginModal','registerCafeModal','adminLoginModal','trackBookingModal'];
+    ids.forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el)return;
+      if(id===modalId){
+        el.style.zIndex='95';
+        el.classList.add('open');
+      }else{
+        el.classList.remove('open');
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var el=document.getElementById(b.dataset.close);
+      if(el)el.classList.remove('open');
+    });
+  });
+
+  var swReg=document.getElementById('switchToRegBtn');
+  if(swReg)swReg.addEventListener('click',function(){showAuthModal('registerCafeModal');});
+  var swLog=document.getElementById('switchToLoginBtn');
+  if(swLog)swLog.addEventListener('click',function(){showAuthModal('cafeLoginModal');});
+
   function hidePortalSmooth(cb){
     if(!ov){if(cb)cb();return;}
     ov.classList.add('closing');
@@ -1699,7 +1725,7 @@ body.search-focus-mode .site-foot{
       ov.style.display='none';
       ov.classList.remove('closing');
       if(cb)cb();
-    },260);
+    },240);
   }
   function showPortalSmooth(){
     if(!ov)return;
@@ -1707,23 +1733,13 @@ body.search-focus-mode .site-foot{
     ov.style.display='flex';
   }
 
-  // If deep-linked (?event=1 or ?track=1), bypass launcher overlay directly
   var sp=new URLSearchParams(location.search);
   if(sp.get('event')==='1'||sp.get('track')==='1'){
     if(ov)ov.style.display='none';
   }
 
-  if(cCafe)cCafe.onclick=async function(){
-    if(typeof sb!=='undefined'&&sb){
-      try{
-        var sRes=await sb.auth.getSession();
-        if(sRes&&sRes.data&&sRes.data.session){
-          location.href='app.html';
-          return;
-        }
-      }catch(e){}
-    }
-    if(typeof openModalById==='function')openModalById('cafeLoginModal');
+  if(cCafe)cCafe.onclick=function(){
+    showAuthModal('cafeLoginModal');
   };
 
   if(cCust)cCust.onclick=function(){
@@ -1734,7 +1750,7 @@ body.search-focus-mode .site-foot{
   };
 
   if(cAdm)cAdm.onclick=function(){
-    if(typeof openModalById==='function')openModalById('adminLoginModal');
+    showAuthModal('adminLoginModal');
   };
 
   if(backBtn)backBtn.onclick=function(){
@@ -1744,7 +1760,7 @@ body.search-focus-mode .site-foot{
   };
 
   if(trackBtn)trackBtn.onclick=function(){
-    if(typeof openTrackModal==='function')openTrackModal();
+    showAuthModal('trackBookingModal');
   };
 })();
 </script>
