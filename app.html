@@ -349,7 +349,14 @@ function emptyState(name){
 function ensure(){
   if(!S)S=emptyState();
   var def=emptyState(S.cafe);
-  ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons','gallery','events'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=Array.isArray(def[k])?def[k]:[]});
+  ['rooms','packages','addons','bookings','leads','exp','rec','fest','coupons','gallery','events'].forEach(function(k){
+    if(!Array.isArray(S[k]))S[k]=Array.isArray(def[k])?def[k]:[];
+    if(k!=='gallery')S[k]=S[k].filter(function(item){return item&&typeof item==='object';});
+  });
+  var tdSafe=ymd(new Date());
+  S.bookings.forEach(function(b){if(!b.date)b.date=tdSafe;if(typeof b.start!=='number')b.start=1080;if(typeof b.dur!=='number')b.dur=120;});
+  S.leads.forEach(function(l){if(!l.date)l.date=tdSafe;if(!l.src)l.src='WhatsApp';});
+  S.exp.forEach(function(x){if(!x.date)x.date=tdSafe;x.amt=+x.amt||0;});
   if(!S.evProfile||typeof S.evProfile!=='object')S.evProfile={name:'',phone:'',addr:'',footer:'Thank you for choosing us!'};
   if(!Array.isArray(S.feedbacks))S.feedbacks=[];
   if(!S.recDone)S.recDone={};if(!S.sent)S.sent={};
@@ -524,10 +531,10 @@ function freeText(){
 }
 function inc(m){
   var a=0,f=0,cash=0,upi=0;
-  S.bookings.forEach(function(b){if(b.date.slice(0,7)!==m)return;var r=recd(b);if(b.status==='cancelled')a+=r;else{a+=b.adv||0;f+=fin(b)}if(b.payMode==='Cash')cash+=r;else upi+=r});
+  S.bookings.forEach(function(b){if(String(b.date||'').slice(0,7)!==m)return;var r=recd(b);if(b.status==='cancelled')a+=r;else{a+=b.adv||0;f+=fin(b)}if(b.payMode==='Cash')cash+=r;else upi+=r});
   return{a:a,f:f,cash:cash,upi:upi};
 }
-function exs(m){return (S.exp||[]).filter(function(x){return x.date&&x.date.slice(0,7)===m})}
+function exs(m){return (S.exp||[]).filter(function(x){return x.date&&String(x.date||'').slice(0,7)===m})}
 function sumx(m){return exs(m).reduce(function(s,x){return s+x.amt},0)}
 function sumText(){
   var T=ymd(new Date()),N=shift(T,1),out=[S.cafe+' — Daily Summary ('+dlabel(T)+')'];
@@ -636,7 +643,7 @@ function openTimelineSheet(){
 
 function vLeads(){
   var mo=ymd(new Date()).slice(0,7);
-  var L=S.leads.filter(function(l){return lper==='a'||l.date.slice(0,7)===mo}).reverse().sort(function(a,b){var r={f:0,n:1,s:2,w:3,x:4};return r[lst(a)]-r[lst(b)]});
+  var L=S.leads.filter(function(l){return lper==='a'||String(l.date||'').slice(0,7)===mo}).reverse().sort(function(a,b){var r={f:0,n:1,s:2,w:3,x:4};return r[lst(a)]-r[lst(b)]});
   var sn=L.filter(function(l){return l.sent}).length,w=L.filter(lwon).length,src={};
   L.forEach(function(l){var s=src[l.src]||(src[l.src]=[0,0]);s[0]++;if(lwon(l))s[1]++});
   var FL=lf==='all'?L:L.filter(function(l){return lst(l)===lf});
@@ -913,7 +920,7 @@ function makeReportPdf(m){
     drawRepText(S.cafe,W/2,y+24,36,ac,'center','700');y+=60;T('Monthly Report — '+mlabel(m),40,y,26,'#000','left','700');y+=30;
     g.fillStyle=pr<0?'#FF3B30':'#34C759';g.fillRect(40,y,W-80,86);T(pr<0?'Loss':'Net Profit',60,y+34,22,'#fff');T('Rs '+Math.abs(pr),60,y+70,34,'#fff','left','700');T('Revenue Rs '+(c.a+c.f)+'  |  Expenses Rs '+te,W-60,y+52,20,'#fff','right');y+=120;
     drawRepText('Cash Mila: Rs '+c.cash+'   |   UPI Mila: Rs '+c.upi,40,y,22,'#000','left','700');y+=44;
-    var B=S.bookings.filter(function(b){return b.date.slice(0,7)===m&&b.status!=='cancelled'}).slice(0,22);
+    var B=S.bookings.filter(function(b){return String(b.date||'').slice(0,7)===m&&b.status!=='cancelled'}).slice(0,22);
     drawRepText('Bookings ('+B.length+')',40,y,24,ac,'left','700');y+=34;
     B.forEach(function(b){T(dlabel(b.date)+'  '+b.name+' ('+(b.occ||'Party')+')',40,y,19,'#000');T('Paid Rs '+recd(b),W-40,y,19,'#34C759','right','700');y+=30});
     var d=new jspdf.jsPDF({unit:'px',format:[W,H],orientation:'p'});d.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,W,H);
@@ -1637,6 +1644,8 @@ function openEventClientRequestsSheet(){
 }
 
 function render(){
+  try{
+
   ensure();applyRec();
   document.getElementById('ttl').textContent=S.cafe;
   var mc=document.getElementById('modeCafeBtn'),me=document.getElementById('modeEventBtn'),qg=document.getElementById('quickGuideBtn');
@@ -1652,6 +1661,13 @@ function render(){
   document.querySelectorAll('#nav [data-t]').forEach(function(b){b.className=b.dataset.t===tab?'on':''});
   document.getElementById('app').innerHTML=tab==='today'?vToday():tab==='leads'?vLeads():tab==='acc'?vAcc():vSet();
   if(document.getElementById('wizOv').className==='s')renderWiz();
+
+  }catch(errRender){
+    var appBox=document.getElementById('app');
+    if(appBox){
+      appBox.innerHTML='<div class="card"><h2>View Recovery</h2><p class="hint">Kuch data format alag tha, isliye safe view khula hai: '+esc(errRender&&errRender.message||String(errRender))+'</p><button type="button" class="pri" onclick="S=emptyState(\'My Cafe\');ensure();render();">Load Clean View</button></div>';
+    }
+  }
 }
 
 document.addEventListener('input',function(e){
