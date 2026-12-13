@@ -452,6 +452,45 @@ function rfp(){return S.refund===undefined?50:S.refund}
 function recd(b){return b.status==='cancelled'?Math.max(0,(b.adv||0)-(b.ref===undefined?Math.round((b.adv||0)*rfp()/100):b.ref)):(b.adv||0)+fin(b)}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2200)}
 function val(id){var e=document.getElementById(id);return e?e.value:''}
+
+function ask(opts){
+  opts=opts||{};
+  return new Promise(function(resolve){
+    var done=false;
+    function finish(val){
+      if(done)return;
+      done=true;
+      if(typeof closeSh==='function')closeSh();
+      resolve(val);
+    }
+    var inpId='askInp_'+Date.now().toString(36);
+    var html='<h2>'+esc(opts.t||'Input')+'</h2>'+
+      (opts.p?'<p class="hint">'+esc(opts.p)+'</p>':'')+
+      '<input id="'+inpId+'" type="'+(opts.f||'text')+'" value="'+esc(opts.v||'')+'" placeholder="'+esc(opts.ph||'')+'" style="margin-top:6px">'+
+      '<div class="g2" style="margin-top:12px">'+
+        '<button type="button" id="askCancelBtn" style="margin:0">Cancel</button>'+
+        '<button type="button" class="pri" id="askOkBtn" style="margin:0">'+(esc(opts.ok||'OK'))+'</button>'+
+      '</div>';
+    openSh(html);
+    var cBtn=document.getElementById('askCancelBtn');
+    var oBtn=document.getElementById('askOkBtn');
+    var iEl=document.getElementById(inpId);
+    if(cBtn)cBtn.onclick=function(){finish(null);};
+    if(oBtn)oBtn.onclick=function(){finish(iEl?iEl.value:'');};
+    if(iEl){
+      setTimeout(function(){try{iEl.focus();}catch(e){}},120);
+      iEl.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();finish(iEl.value);}};
+    }
+    var ovEl=document.getElementById('ov');
+    if(ovEl){
+      var prevClose=ovEl.getAttribute('data-ask-bound');
+      if(!prevClose){
+        ovEl.setAttribute('data-ask-bound','1');
+      }
+    }
+  });
+}
+
 function openSh(html){
   var hdr='<div class="grab"></div><div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button type="button" data-a="closeSheetSafe" style="padding:5px 11px;font-size:12px;border-radius:99px">✕ Close</button></div>';
   document.getElementById('sh').innerHTML=hdr+html;
@@ -1955,7 +1994,7 @@ document.addEventListener('click',function(e){
     openSh('<h2>'+esc(b.name)+'</h2><div class="g2">'+
       (!x&&!b.t0?'<button class="pri" style="margin:0" data-a="ps" data-i="'+b.id+'">Start Party Timer</button>':'')+
       '<button data-a="ed" data-i="'+b.id+'">Edit Booking</button>'+
-      (!x?'<button class="wa" data-a="wr" data-i="'+b.id+'">Reminder WA</button><button class="wa" data-a="wp" data-i="'+b.id+'">Payment UPI WA</button><button data-a="rpdf" data-i="'+b.id+'">Receipt PDF</button><button data-a="inv" data-i="'+b.id+'">Invite Card</button><button class="wa" data-a="wv" data-i="'+b.id+'">Review WA</button>':'')+
+      (!x?'<button class="wa" data-a="wr" data-i="'+b.id+'">Reminder WA</button><button class="wa" data-a="wp" data-i="'+b.id+'">Payment UPI WA</button><button data-a="rpdf" data-i="'+b.id+'">Receipt PDF</button><button class="wa" data-a="wv" data-i="'+b.id+'">Review WA</button>':'')+
       (b.phone?'<button data-a="sc" data-i="'+b.id+'">Save Contact</button>':'')+
       (!x?'<button style="color:var(--red)" data-a="cx" data-i="'+b.id+'">Cancel Booking</button>':'<button data-a="re" data-i="'+b.id+'">Restore Booking</button>')+
       '</div>');
