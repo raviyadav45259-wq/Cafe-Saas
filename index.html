@@ -2042,14 +2042,14 @@ body.search-focus-mode .site-foot{
       if(epPage)epPage.style.display='block';
       document.getElementById('evSendOut').innerHTML='';
       var sv=null;
-      if(evP10.length<10&&!qp.get('new')){try{sv=JSON.parse(localStorage.getItem(evStoreKey())||'null')}catch(e){}}
+      if(evP10.length<10){try{sv=JSON.parse(localStorage.getItem(evStoreKey())||'null')}catch(e){}}
       if(evP10.length===10)showEvTrack({url:location.href,phone:evP10,otp:(evOtpQ.length===4?evOtpQ:''),fresh:false});
-      else if(sv&&sv.p&&sv.o)showEvTrack({url:location.origin+location.pathname+'?event=1&c='+encodeURIComponent(evCid||'')+'&p='+sv.p+'&otp='+sv.o,phone:sv.p,otp:sv.o,fresh:false});
       else if(epPage){
         var tc=document.createElement('div');tc.className='card';tc.style.cssText='margin-top:14px';
         tc.innerHTML='<h2 style="margin-top:0">Pehle se request bheji hai?</h2><p style="font-size:12.5px;color:var(--mut);margin:4px 0 0">Mobile number aur OTP se apni quotation / bill ka status dekhein.</p><div id="evtPre"></div>';
         epPage.appendChild(tc);
-        var pre=document.getElementById('evtPre');if(pre){pre.innerHTML=evtForm('');bindEvtForm();}
+        var pre=document.getElementById('evtPre');
+        if(pre){pre.innerHTML=evtForm(sv&&sv.p||'');bindEvtForm();if(sv&&sv.o){var fo=document.getElementById('evtF_otp');if(fo)fo.value=sv.o;}}
       }
     }
     var gpsBtn=document.getElementById('evUseGpsBtn');

@@ -376,7 +376,7 @@ function ensure(){
   if(!S.rcp)S.rcp=def.rcp;if(!S.rcp.show)S.rcp.show=def.rcp.show;
   if(!S.cat)S.cat=def.cat;if(!Array.isArray(S.cat.items))S.cat.items=[];
 }
-var dashMode='cafe',evMonth=(new Date().toISOString().slice(0,7)),evPayFilter='all';
+var dashMode='cafe',evMonth=ymd(new Date()).slice(0,7),evMonthAuto=true,_evLastYm=ymd(new Date()).slice(0,7),evPayFilter='all';
 function save(){
   if(typeof TEL!=='undefined'){
     TEL.lastSeenAt=Date.now();
@@ -1315,7 +1315,7 @@ function openEvNewForm(){
         '</div>'+
         '<div class="g2">'+
           '<div><label>Event Address</label><input id="ev_a" placeholder="Venue / address (optional)"></div>'+
-          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth?evMonth+'-15':_d)+'"></div>'+
+          '<div><label>Event Date</label><input id="ev_d" type="date" value="'+esc(evMonth&&evMonth!==_d.slice(0,7)?evMonth+'-15':_d)+'"></div>'+
         '</div>'+
         '<label>Decoration Summary</label><textarea id="ev_dec" rows="3" style="resize:vertical;min-height:76px" placeholder="Theme, backdrop, stage, lights… (nayi line ke liye Enter)"></textarea>'+
         '<label>Balloon Decoration</label><textarea id="ev_bal" rows="2" style="resize:vertical;min-height:56px" placeholder="Arch, garland, helium, colors…"></textarea>'+
@@ -1358,7 +1358,10 @@ function openEvNewForm(){
   var f=document.getElementById('ev_n');if(f)setTimeout(function(){f.focus()},250);
 }
 
+function evCurYm(){return ymd(new Date()).slice(0,7)}
+function evShiftMonth(d){var p=(evMonth||evCurYm()).split('-'),y=+p[0],m=+p[1]-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;evMonth=y+'-'+String(m+1).padStart(2,'0');evMonthAuto=(evMonth===evCurYm());renderEventMode()}
 function renderEventMode(){
+  if(evMonthAuto&&evMonth&&evMonth!==evCurYm())evMonth=evCurYm();
   var wrap=document.getElementById('eventModeWrap');
   if(!wrap)return;
   var br=getEvBrand();
@@ -1520,8 +1523,7 @@ function renderEventMode(){
     bodyHtml=
       '<div class="card">'+
         '<h2>Event Business Profile &amp; Client Link</h2>'+
-        '<p class="hint">Client ko bhejne wala link: <b style="word-break:break-all">'+esc(shareEvUrl)+'</b></p>'+
-        '<button type="button" class="pri" style="margin-bottom:12px" id="copyEvLinkBtn">Copy Client Form Link</button>'+
+        '<p class="hint">Client Link upar header ke "Client Link" button se copy karein.</p>'+
         '<div class="g2">'+
           '<div><label>Event Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
           '<div><label>Event Contact / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'" placeholder="Optional"></div>'+
@@ -1542,8 +1544,10 @@ function renderEventMode(){
     '<div class="card" style="padding:12px 14px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
         '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Cafe data se alag · Month: '+esc(evMonth||'All')+'</div></div>'+
-        '<div style="display:flex;gap:6px;align-items:center">'+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
+          '<button type="button" id="evMonthPrev" style="margin:0;padding:7px 10px;font-size:14px;border-radius:10px">‹</button>'+
           '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:6px 9px;font-size:12px">'+
+          '<button type="button" id="evMonthNext" style="margin:0;padding:7px 10px;font-size:14px;border-radius:10px">›</button>'+
           '<button type="button" class="pri" style="margin:0;padding:7px 11px;font-size:12px" id="copyEvLinkBtn">Client Link</button>'+
         '</div>'+
       '</div>'+
@@ -1551,7 +1555,10 @@ function renderEventMode(){
     bodyHtml;
 
   var mp=document.getElementById('evMonthPick');
-  if(mp)mp.onchange=function(){evMonth=this.value;renderEventMode()};
+  if(mp)mp.onchange=function(){if(!this.value)return;evMonth=this.value;evMonthAuto=(evMonth===evCurYm());renderEventMode()};
+  var mPrev=document.getElementById('evMonthPrev'),mNext=document.getElementById('evMonthNext');
+  if(mPrev)mPrev.onclick=function(){evShiftMonth(-1)};
+  if(mNext)mNext.onclick=function(){evShiftMonth(1)};
   var copyBtn=document.getElementById('copyEvLinkBtn');
   if(copyBtn)copyBtn.onclick=function(){
     var url=getClientEventLink();
@@ -1650,6 +1657,13 @@ function enforceModes(){
 }
 function syncEvDock(){
   try{enforceModes()}catch(e){}
+  try{
+    var _cy=evCurYm();
+    if(_cy!==_evLastYm){
+      _evLastYm=_cy;
+      if(evMonthAuto&&evMonth!==_cy){evMonth=_cy;if(dashMode==='event')renderEventMode();}
+    }
+  }catch(e){}
   var dock=document.getElementById('evBottomDock');
   var isEv=(typeof dashMode!=='undefined'&&dashMode==='event');
   if(!dock)return;
