@@ -1071,11 +1071,24 @@ function buildEventDocText(ev, kind){
   return lines.join('\n');
 }
 function evPhone10(p){var d=String(p||'').replace(/\D/g,'');return d.slice(-10)}
-function evTrackLink(ev){var p=evPhone10(ev&&ev.clientPhone);return getClientEventLink()+(p?'&p='+p:'')}
+function evEnsureOtp(ev,noGen){
+  if(!ev)return '';
+  if(/^\d{4}$/.test(String(ev.otp||'')))return String(ev.otp);
+  var fs=['decorSummary','balloonNote','clientAddr','note'];
+  for(var i=0;i<fs.length;i++){
+    var v=String(ev[fs[i]]||''),m=v.match(/\s*\[?OTP[:\s#-]*(\d{4})\]?/i);
+    if(m){ev.otp=m[1];ev[fs[i]]=v.replace(m[0],'').trim();return ev.otp;}
+  }
+  if(noGen)return '';
+  ev.otp=String(Math.floor(1000+Math.random()*9000));
+  return ev.otp;
+}
+function evTrackLink(ev){var p=evPhone10(ev&&ev.clientPhone),o=evEnsureOtp(ev);return getClientEventLink()+(p?'&p='+p:'')+'&otp='+o}
 function evIsPendingReq(x){return !!x&&!x.reviewedByOwner&&(x.status==='new'||x.status==='pending'||x.source==='client_link')}
 function evWaToClient(ev,kind){
   var ph=evPhone10(ev.clientPhone);
-  var txt=buildEventDocText(ev,kind)+'\n\nTrack status / quotation: '+evTrackLink(ev);
+  var lnk=evTrackLink(ev);save();
+  var txt=buildEventDocText(ev,kind)+'\n\n*Tracking OTP: '+ev.otp+'*\nTrack status / quotation / bill: '+lnk;
   if(ph.length<10){
     toast('Client ka number save nahi hai — WhatsApp me contact chunna padega');
     window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
@@ -1350,6 +1363,7 @@ function renderEventMode(){
   if(!wrap)return;
   var br=getEvBrand();
   var allEvs=Array.isArray(S.events)?S.events:[];
+  var _otpChg=false;allEvs.forEach(function(x){if(x&&!x.otp&&evEnsureOtp(x,true))_otpChg=true});if(_otpChg)save();
   var pendingReqs=allEvs.filter(evIsPendingReq);
   var mEvs=allEvs.filter(function(x){
     if(evIsPendingReq(x)||x.status==='rejected')return false;
@@ -1450,6 +1464,7 @@ function renderEventMode(){
         '<div style="margin-top:3px">'+(rq.eventDate?'<b>Date:</b> '+esc(rq.eventDate)+' · ':'')+(rq.balloonNote?'<b>Event:</b> '+esc(rq.balloonNote):'')+'</div>'+
         (rq.clientAddr?'<div style="color:var(--mut);font-size:12px">Location: '+esc(rq.clientAddr)+'</div>':'')+
         (rq.decorSummary?'<div>Details: '+esc(rq.decorSummary)+'</div>':'')+
+        (rq.otp?'<div style="color:var(--mut);font-size:12px">Tracking OTP: <b>'+esc(rq.otp)+'</b></div>':'')+
         (+rq.budget>0?'<div style="color:var(--mut);font-size:12px">Client budget: ₹'+(+rq.budget).toLocaleString('en-IN')+'</div>':'')+
         '<div class="g2" style="margin-top:8px">'+
           '<button type="button" class="pri" style="margin:0" data-rqquote="'+esc(rq.id)+'">Make Quotation</button>'+
