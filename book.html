@@ -402,43 +402,6 @@ async function runCustomerTrack(){
       }
     }catch(e){}
   }
-  if(!rec&&sb&&CID){
-    try{
-      var rCd=await sb.from('cafe_data').select('data').eq('cafe_id',CID).maybeSingle();
-      var cdData=rCd&&rCd.data&&rCd.data.data;
-      if(typeof cdData==='string'){try{cdData=JSON.parse(cdData);}catch(pe){}}
-      var bList=(cdData&&Array.isArray(cdData.bookings))?cdData.bookings:[];
-      var hitBk=bList.find(function(b){
-        if(!b)return false;
-        var bPh=String(b.phone||'').replace(/\D/g,'').slice(-10);
-        var mNote=String(b.note||'').match(/OTP[:\s#-]*(\d{4})/i);
-        var bOtp=String(b.otp||(mNote?mNote[1]:'')).trim();
-        return bPh===digits&&String(b.date||'')===dtVal&&bOtp===otpVal;
-      });
-      if(hitBk){
-        var paidAmt=+(hitBk.adv||0)+ +(hitBk.fin||0);
-        var totAmt=+(hitBk.total||0);
-        var rmObj=(Array.isArray(cdData.rooms)?cdData.rooms:[]).find(function(r){return r.id===hitBk.room});
-        var pkObj=(Array.isArray(cdData.packages)?cdData.packages:[]).find(function(p){return p.id===hitBk.pkg});
-        rec={
-          found:true,
-          booking_id:hitBk.id||'',
-          status:hitBk.status||'confirmed',
-          date:hitBk.date||dtVal,
-          start:hitBk.start||0,
-          dur:hitBk.dur||120,
-          room:rmObj?rmObj.name:(hitBk.room||''),
-          occasion:hitBk.occ||'Celebration',
-          package_name:pkObj?pkObj.name:'',
-          total_amount:totAmt,
-          advance_paid:paidAmt,
-          balance_due:Math.max(0,totAmt-paidAmt),
-          cafe_name:cdData.cafe||(D&&D.cafe)||'',
-          cafe_loc:cdData.loc||(D&&D.loc)||''
-        };
-      }
-    }catch(e2){}
-  }
   if(!rec){
     out.innerHTML='<div class="bill-box" style="color:#DC2626">Mobile number, date ya 4-digit OTP galat hai — WhatsApp confirmation wala sahi OTP check karein.</div>';
     return;
