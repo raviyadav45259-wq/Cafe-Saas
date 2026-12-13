@@ -1924,6 +1924,23 @@ body.search-focus-mode .site-foot{
       list=list.slice().sort(function(a,b){return String(b.eventDate||'').localeCompare(String(a.eventDate||''))});
       res.innerHTML=renderEvList(list);
     }
+    function evProgress(ev){
+      if(!ev||ev.status==='rejected')return '';
+      var tot=+(ev.budget||0)||0,paid=+(ev.paid||0)||0,cur=0;
+      if(ev.quoteSent)cur=1;
+      if(ev.quoteSent&&paid>0)cur=2;
+      if(ev.billSent)cur=3;
+      if(ev.billSent&&tot>0&&paid>=tot)cur=4;
+      if(!document.getElementById('evpgCss')){var st=document.createElement('style');st.id='evpgCss';st.textContent='@keyframes evpg{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.55)}50%{box-shadow:0 0 0 7px rgba(37,99,235,0)}}';document.head.appendChild(st)}
+      var L=['Request','Quotation','Approved','Bill','Paid'];
+      return '<div style="display:flex;align-items:flex-start;margin:12px 2px 6px">'+L.map(function(t,i){
+        var done=i<cur||cur===4,now=i===cur&&cur<4;
+        var dot='<div style="width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;'+
+          (done?'background:#15803D;color:#fff':now?'background:#2563EB;color:#fff;animation:evpg 1.6s infinite':'background:#CBD5E1;color:#64748B')+'">'+(done?'✓':(i+1))+'</div>';
+        var line=i<L.length-1?'<div style="flex:1;height:3px;margin-top:7.5px;background:'+(i<cur?'#15803D':'#CBD5E1')+'"></div>':'';
+        return '<div style="display:flex;flex-direction:column;align-items:center;width:18px;overflow:visible">'+dot+'<span style="font-size:9.5px;margin-top:4px;white-space:nowrap;font-weight:'+(now?'800':'600')+';color:'+(now?'#2563EB':'var(--mut)')+'">'+t+'</span></div>'+line;
+      }).join('')+'</div>';
+    }
     function renderEvList(list){
       return list.map(function(ev){
         var st=evStatusInfo(ev);
@@ -1937,6 +1954,7 @@ body.search-focus-mode .site-foot{
           (ev.cafeName?'<div style="font-size:11.5px;color:var(--mut);margin-bottom:4px">'+esc(ev.cafeName)+' · Event</div>':'')+
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+esc(ev.clientName||'Event')+'</b>'+
           '<span style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:'+st.c+'1A;color:'+st.c+'">'+st.t+'</span></div>'+
+          evProgress(ev)+
           (ev.eventDate?'<div style="color:var(--mut);margin-top:3px">Date: '+esc(ev.eventDate)+'</div>':'')+
           (ev.balloonNote?'<div style="color:var(--mut)">Event: '+esc(ev.balloonNote)+'</div>':'')+
           (st.m?'<div style="margin-top:8px;color:'+st.c+'">'+st.m+'</div>':'')+

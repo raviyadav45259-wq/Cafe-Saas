@@ -197,6 +197,10 @@ nav button.on{color:var(--blue)}
 #undo.s{display:flex}#undo button{background:var(--blue);color:#fff;padding:5px 12px;border-radius:99px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:136px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw;text-align:center}
 #toast.s{opacity:1}
+#eventModeWrap button,#modeSwitchBar button{min-height:44px;font-weight:700}
+#eventModeWrap button:not(.pri):not([style*="background:var(--green)"]):not([style*="background:var(--blue)"]):not([style*="background:var(--purple)"]){color:var(--tx);border:1.5px solid #475569;background:var(--sf)}
+.skel{border-radius:14px;background:linear-gradient(90deg,var(--bg) 25%,var(--sep) 50%,var(--bg) 75%);background-size:200% 100%;animation:skel 1.2s infinite}
+@keyframes skel{to{background-position:-200% 0}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
 @keyframes fadeUp{from{transform:translateY(8px);opacity:0}}
 
@@ -279,12 +283,12 @@ nav button.on{color:var(--blue)}
   </div>
 </header>
 
-<div id="modeSwitchBar" style="display:flex;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:8px;margin-bottom:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-  <div style="display:flex;gap:6px;flex:1;min-width:220px">
+<div id="modeSwitchBar" style="display:flex;background:var(--sf);border:1px solid var(--sep);border-radius:16px;padding:6px;margin-bottom:8px;gap:6px;align-items:center;justify-content:space-between">
+  <div style="display:flex;gap:6px;flex:1">
     <button type="button" id="modeCafeBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--blue);color:#fff;cursor:pointer">Cafe Mode</button>
     <button type="button" id="modeEventBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--bg);color:var(--tx);cursor:pointer">Event Mode</button>
   </div>
-  <button type="button" id="quickGuideBtn" style="padding:8px 12px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer">Quick Guide</button>
+  <button type="button" id="quickGuideBtn" style="padding:8px 12px;border-radius:10px;border:1.5px solid #475569;background:var(--bg);color:var(--tx);font-size:15px;font-weight:800;cursor:pointer;min-width:44px" aria-label="Quick Guide">?</button>
 </div>
 <div id="eventModeWrap" style="display:none"></div>
 <main id="app">
@@ -403,7 +407,7 @@ function save(){
   },700);
 }
 function snapUndo(){UNDO=JSON.stringify(S);var u=document.getElementById('undo');u.className='s';clearTimeout(utm);utm=setTimeout(function(){u.className=''},6000)}
-document.getElementById('undoBtn').onclick=function(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').className='';toast('Restored')};
+document.getElementById('undoBtn').onclick=function(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();if(typeof renderEventMode==='function')renderEventMode();document.getElementById('undo').className='';toast('Restored')};
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1402,6 +1406,7 @@ function openEvNewForm(){
 function evCurYm(){return ymd(new Date()).slice(0,7)}
 function evShiftMonth(d){var p=(evMonth||evCurYm()).split('-'),y=+p[0],m=+p[1]-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;evMonth=y+'-'+String(m+1).padStart(2,'0');evMonthAuto=(evMonth===evCurYm());renderEventMode()}
 function renderEventMode(){
+  if(!S){var w0=document.getElementById('eventModeWrap');if(w0)w0.innerHTML='<div class="skel" style="height:56px;margin-bottom:10px"></div><div class="skel" style="height:110px;margin-bottom:10px"></div><div class="skel" style="height:150px"></div>';return}
   if(evMonthAuto&&evMonth&&evMonth!==evCurYm())evMonth=evCurYm();
   var wrap=document.getElementById('eventModeWrap');
   if(!wrap)return;
@@ -1518,10 +1523,30 @@ function renderEventMode(){
       '</div>';
     }).join('')+
   '</div>':'';
+  var wkHtml='';
+  (function(){
+    var t0=new Date();t0.setHours(0,0,0,0);var t1=new Date(t0.getTime()+7*86400000);
+    var tk=ymd(t0),wk=ymd(t1);
+    var live=allEvs.filter(function(x){return x&&!evIsPendingReq(x)&&x.status!=='rejected'&&x.eventDate});
+    var cnt={};live.forEach(function(x){cnt[x.eventDate]=(cnt[x.eventDate]||0)+1});
+    var soon=live.filter(function(x){return x.eventDate>=tk&&x.eventDate<=wk}).sort(function(a,b){return String(a.eventDate).localeCompare(String(b.eventDate))});
+    if(!allEvs.length){
+      wkHtml='<div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:14px;margin-bottom:10px">Abhi koi event nahi hai</div><button type="button" class="pri" id="evFirstBtn" style="margin:0;min-height:48px">+ Pehla event jodein</button></div>';
+      return;
+    }
+    wkHtml='<div class="card"><h2 style="margin:0 0 6px">Aaj aur is hafte ke events ('+soon.length+')</h2>'+
+      (soon.length?soon.map(function(ev){
+        var m=calcEvMetrics(ev),isT=ev.eventDate===tk;
+        return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-top:1px dashed var(--sep);font-size:13.5px">'+
+          '<div><b>'+(isT?'<span style="color:var(--red)">AAJ</span> · ':'')+esc(ev.eventDate.slice(5).split('-').reverse().join('/'))+' · '+esc(ev.clientName||'Client')+'</b>'+
+          (cnt[ev.eventDate]>1?'<div style="font-size:12px;font-weight:700;color:#92400E">⚠ Is tareekh par '+cnt[ev.eventDate]+' events</div>':'')+'</div>'+
+          '<span style="font-size:12px;font-weight:700;color:'+(m.due>0?'var(--red)':'var(--green)')+'">'+(m.due>0?'Due ₹'+m.due.toLocaleString('en-IN'):'Paid ✓')+'</span></div>';
+      }).join(''):'<div style="font-size:12.5px;color:var(--mut);padding:6px 0">Is hafte koi event nahi.</div>')+'</div>';
+  })();
   var bodyHtml='';
   if(evSubTab==='orders'){
     bodyHtml=
-      reqHtml+
+      reqHtml+wkHtml+
       '<div class="card">'+
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
           '<h2 style="margin:0">Monthly Chart &amp; Orders</h2>'+
@@ -1584,7 +1609,7 @@ function renderEventMode(){
   wrap.innerHTML=
     '<div class="card" style="padding:12px 14px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-        '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Cafe data se alag · Month: '+esc(evMonth||'All')+'</div></div>'+
+        '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Month: '+esc(evMonth||'All')+'</div></div>'+
         '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
           '<button type="button" id="evMonthPrev" style="margin:0;padding:7px 10px;font-size:14px;border-radius:10px">‹</button>'+
           '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:6px 9px;font-size:12px">'+
@@ -1595,6 +1620,7 @@ function renderEventMode(){
     '</div>'+
     bodyHtml;
 
+  var fb=document.getElementById('evFirstBtn');if(fb)fb.onclick=function(){openEvNewForm()};
   var mp=document.getElementById('evMonthPick');
   if(mp)mp.onchange=function(){if(!this.value)return;evMonth=this.value;evMonthAuto=(evMonth===evCurYm());renderEventMode()};
   var mPrev=document.getElementById('evMonthPrev'),mNext=document.getElementById('evMonthNext');
@@ -1679,9 +1705,9 @@ function renderEventMode(){
     }
     var dd=e.target.closest('[data-evdel]');
     if(dd){
-      if(!confirm('Is event ko delete karna hai?'))return;
+      snapUndo();
       S.events=S.events.filter(function(x){return x.id!==dd.dataset.evdel});
-      save();renderEventMode();toast('Event removed');
+      save();renderEventMode();
     }
   };
 }
