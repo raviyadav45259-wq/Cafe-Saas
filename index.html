@@ -1530,6 +1530,14 @@ body.search-focus-mode .site-foot{
     }
     out.innerHTML=list.map(function(rec,idx){
       var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
+      function cleanLabel(v, fb){
+        var s=String(v==null?'':v).trim();
+        if(!s)return fb;
+        if(/^[a-z0-9]{8,}$/i.test(s))return fb;
+        return s;
+      }
+      var rmDisp=cleanLabel(rec.room,'Party Room');
+      var pkDisp=cleanLabel(rec.package_name,'Standard Package');
       var cInfo=rec.cafe||{};
       var tmStr=fmtTime(rec.start_m||1080);
       var mapHref=(cInfo.loc&&String(cInfo.loc).trim())?String(cInfo.loc).trim():('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((cInfo.name||'')+' '+(cInfo.addr||cInfo.area||cInfo.city||'')));
@@ -1541,7 +1549,7 @@ body.search-focus-mode .site-foot{
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Booking #'+(idx+1)+' · '+esc((rec.status||'pending').toUpperCase())+'</b><span style="font-size:11.5px;color:var(--mut)">'+esc(cInfo.name||'')+'</span></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Guest: <b>'+esc(rec.customer_name||'Guest')+'</b></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Date &amp; Time: <b>'+esc(rec.date)+' · '+esc(tmStr)+'</b></div>'+
-          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Room &amp; Package: <b>'+esc(rec.room)+' · '+esc(rec.package_name)+'</b></div>'+
+          '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Room &amp; Package: <b>'+esc(rmDisp)+' · '+esc(pkDisp)+'</b></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Total Bill: <b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Advance Paid: <b style="color:var(--ok)">₹'+adv.toLocaleString('en-IN')+'</b></div>'+
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Balance Due: <b style="color:var(--wn)">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
@@ -1550,11 +1558,11 @@ body.search-focus-mode .site-foot{
         '<div style="background:var(--sf2);border:1px solid var(--cb);border-radius:14px;padding:12px;margin-top:8px;text-align:center">'+
           '<div style="font-size:11px;font-weight:800;color:var(--cb);text-transform:uppercase">Invitation Card Ready</div>'+
           '<div style="font-size:15px;font-weight:800;margin:3px 0">'+esc(rec.occasion||'Celebration')+' · '+esc(cInfo.name||'')+'</div>'+
-          '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' · '+esc(tmStr)+' · '+esc(rec.room||'')+'</div>'+
+          '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' · '+esc(tmStr)+' · '+esc(rmDisp)+'</div>'+
           '<div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
             '<a class="btn-cb" style="padding:8px 12px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">WhatsApp Invite</a>'+
             '<a class="btn-s" style="padding:8px 12px;border-radius:10px" href="'+esc(mapHref)+'" target="_blank" rel="noopener">Open Maps</a>'+
-            '<button type="button" class="btn-s" onclick="window.print()">Print</button>'+
+            '<button type="button" class="btn-s" data-dl-inv="'+idx+'">Download Invite Image</button>'+
           '</div>'+
           '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--sep);text-align:left">'+
             '<div style="font-size:11.5px;font-weight:700;margin-bottom:5px">Quick Feedback / Rating</div>'+
@@ -1569,6 +1577,50 @@ body.search-focus-mode .site-foot{
       '</div>';
     }).join('');
 
+  out.querySelectorAll('[data-dl-inv]').forEach(function(dlBtn){
+    dlBtn.onclick=function(){
+      var i=+dlBtn.dataset.dlInv;
+      var item=list[i];
+      if(!item)return;
+      var cObj=item.cafe||{};
+      var vName=String(cObj.name||'Party Venue');
+      var occName=String(item.occasion||'Celebration');
+      var dtStr=String(item.date||'');
+      var tmStr2=fmtTime(item.start_m||1080);
+      var rmRaw=String(item.room||'');
+      var rmClean=/^[a-z0-9]{8,}$/i.test(rmRaw.trim())?'Party Room':(rmRaw.trim()||'Party Room');
+      var cv=document.createElement('canvas');
+      cv.width=800;cv.height=1000;
+      var g=cv.getContext('2d');
+      var gr=g.createLinearGradient(0,0,800,1000);
+      gr.addColorStop(0,'#EFF6FF');gr.addColorStop(1,'#EEF2FF');
+      g.fillStyle=gr;g.fillRect(0,0,800,1000);
+      g.strokeStyle='#2563EB';g.lineWidth=8;g.strokeRect(36,36,728,928);
+      g.fillStyle='#1D4ED8';g.textAlign='center';
+      g.font='800 22px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('YOU ARE INVITED',400,145);
+      g.fillStyle='#0F172A';g.font='800 44px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText(occName.slice(0,28),400,255);
+      g.fillStyle='#2563EB';g.font='800 32px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText(vName.slice(0,32),400,360);
+      g.fillStyle='#334155';g.font='700 24px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('Date: '+dtStr+'  ·  '+tmStr2,400,465);
+      g.fillText('Room: '+rmClean,400,520);
+      if(cObj.area||cObj.city){
+        g.font='600 21px -apple-system,BlinkMacSystemFont,sans-serif';
+        g.fillStyle='#475569';
+        g.fillText([cObj.area,cObj.city].filter(Boolean).join(', ').slice(0,42),400,575);
+      }
+      g.fillStyle='#1D4ED8';g.font='700 22px -apple-system,BlinkMacSystemFont,sans-serif';
+      g.fillText('Looking forward to celebrating together!',400,820);
+      var urlPng=cv.toDataURL('image/png');
+      var a=document.createElement('a');
+      a.href=urlPng;
+      a.download='Invitation-'+occName.replace(/[^a-zA-Z0-9_-]+/g,'_')+'.png';
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){document.body.removeChild(a);},1000);
+    };
+  });
   out.querySelectorAll('[data-fbsub]').forEach(function(fbBtn){
     fbBtn.onclick=async function(){
       var i=+fbBtn.dataset.fbsub;
