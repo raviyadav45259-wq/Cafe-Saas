@@ -238,40 +238,59 @@ function renderPage(){
     '<label>Cake / Decor Note (Optional)</label><textarea id="b_note" rows="2" placeholder="Cake flavour, name on cake, balloon colors…"></textarea></div>';
 
   var waNum0=String(D.owner_wa||'').replace(/\D/g,'');if(waNum0.length===10)waNum0='91'+waNum0;
-  var waQ=document.getElementById('cWaQuick');
-  if(waQ&&waNum0){
-    waQ.style.display='inline-block';
-    waQ.href='https://wa.me/'+waNum0+'?text='+encodeURIComponent('Namaste '+D.cafe+'! Mujhe '+dlabel(sel.date)+' ke slot aur availability ke baare me jaankari chahiye.');
-  }
-  var tabsHtml='<div class="top-tabs"><button type="button" class="top-tab on" id="tabBookMode">Book Slot</button><button type="button" class="top-tab" id="tabTrackMode">Track Status · Bill · Invite</button></div>';
-  var trackPanelHtml='<div id="trackPanel" style="display:none"><div class="card"><h2>Track Booking (Mobile + Date)</h2><p class="pkg-d" style="margin:0 0 10px">Privacy ke liye apna 10-digit mobile number aur booking date daalein — match hone par Status, Bill aur Invitation Card khulega.</p>'+
-    '<div class="g2"><div><label style="margin-top:0">Mobile Number *</label><input id="tr_phone" type="tel" placeholder="10-digit mobile number"></div><div><label style="margin-top:0">Booking Date *</label><input id="tr_date" type="date" value="'+esc(sel.date)+'"></div></div>'+
-    '<button type="button" class="est-btn" style="width:100%;margin-top:12px" id="doTrackBtn">Check Status &amp; Bill</button>'+
-    '<div id="trackResult" style="margin-top:12px"></div></div></div>';
-  var rulesCard=D.rules?'<div class="card"><h2>Booking Rules &amp; Policy</h2><p class="pkg-d" style="margin:0">'+esc(D.rules)+'</p></div>':'';
-  document.getElementById('app').innerHTML=tabsHtml+'<div id="bookFormWrap">'+gal+pkgs+slotCard+formCard+rulesCard+'</div>'+trackPanelHtml;
-  document.getElementById('estBar').style.display='block';
-  applyPkgDurationLock();renderSlots();
-  document.getElementById('tabBookMode').onclick=function(){
-    this.classList.add('on');document.getElementById('tabTrackMode').classList.remove('on');
-    document.getElementById('bookFormWrap').style.display='block';document.getElementById('trackPanel').style.display='none';
-    document.getElementById('estBar').style.display='block';
-  };
-  document.getElementById('tabTrackMode').onclick=function(){
-    this.classList.add('on');document.getElementById('tabBookMode').classList.remove('on');
-    document.getElementById('bookFormWrap').style.display='none';document.getElementById('trackPanel').style.display='block';
-    document.getElementById('estBar').style.display='none';
-  };
-  document.getElementById('doTrackBtn').onclick=runCustomerTrack;
+  var waQ=document.getElementById
+  var nm=(document.getElementById('b_name')&&document.getElementById('b_name').value||'').trim();
+  var ph=(document.getElementById('b_phone')&&document.getElementById('b_phone').value||'').trim();
+  var gst=(document.getElementById('b_guests')&&document.getElementById('b_guests').value||'').trim();
+  var noteRaw=(document.getElementById('b_note')&&document.getElementById('b_note').value||'').trim();
+  if(!nm){toast('Naam likhein');return;}
+  var cleanPh=ph.replace(/\D/g,'');
+  if(cleanPh.length>10)cleanPh=cleanPh.slice(-10);
+  if(cleanPh.length<10){toast('10-digit mobile number likhein');return;}
+  var seed=(CID||'')+':'+cleanPh+':'+sel.date+':'+sel.start+':'+Date.now();
+  var hv=0;for(var i=0;i<seed.length;i++){hv=((hv<<5)-hv+seed.charCodeAt(i))|0;}
+  var otpCode=String((Math.abs(hv)%9000)+1000);
+  var noteWithOtp=(noteRaw?noteRaw+' · ':'')+'OTP:'+otpCode;
+  var rObj=(D.rooms||[]).find(function(x){return x.id===sel.room;});
+  var pObj=(D.packages||[]).find(function(x){return x.id===sel.pkg;});
+  var adNames=sel.addons.map(function(aid){var a=(D.addons||[]).find(function(x){return x.id===aid;});return a?{n:a.name,p:+a.price||0,q:1}:null;}).filter(Boolean);
+  var tot=calcTotal(),savedToDb=false;
 
-  var pl=document.getElementById('pkgList');
-  if(pl)pl.onclick=function(e){var el=e.target.closest('[data-p]');if(!el)return;sel.pkg=el.dataset.p;pl.querySelectorAll('.pkg').forEach(function(x){x.classList.toggle('on',x.dataset.p===sel.pkg)});applyPkgDurationLock();renderSlots()};
-  var al=document.getElementById('addonList');
-  if(al)al.onclick=function(e){var el=e.target.closest('[data-ad]');if(!el)return;var id=el.dataset.ad,idx=sel.addons.indexOf(id);if(idx>=0)sel.addons.splice(idx,1);else sel.addons.push(id);el.classList.toggle('on',idx<0);applyPkgDurationLock();renderSlots()};
-  document.getElementById('roomList').onclick=function(e){var el=e.target.closest('[data-r]');if(!el)return;sel.room=el.dataset.r;document.querySelectorAll('#roomList button').forEach(function(x){x.classList.toggle('on',x.dataset.r===sel.room)});renderSlots()};
-  document.getElementById('slotGrid').onclick=function(e){var el=e.target.closest('[data-m]');if(!el||el.disabled)return;sel.start=+el.dataset.m;renderSlots()};
-  document.getElementById('b_date').onchange=function(){sel.date=this.value;renderSlots()};
-  document.getElementById('b_dur').onchange=function(){sel.dur=+this.value;renderSlots()};
+  if(sb&&CID){
+    try{
+      var res=await sb.rpc('public_submit_request',{
+        p_cafe:CID,p_name:nm,p_phone:cleanPh,p_guests:gst,p_date:sel.date,p_room:sel.room,
+        p_start:sel.start,p_dur:sel.dur,p_occ:sel.occ||'Birthday',p_pkg:sel.pkg,p_addons:adNames,p_est_total:tot,p_note:noteWithOtp
+      });
+      if(!res.error)savedToDb=true;
+    }catch(err){}
+  }
+
+  var originBase=location.href.split('?')[0];
+  var trackLink=originBase+(CID?('?c='+encodeURIComponent(CID)+'&'):'?')+'track=1&phone='+encodeURIComponent(cleanPh)+'&date='+encodeURIComponent(sel.date)+'&otp='+encodeURIComponent(otpCode);
+
+  var estBarEl=document.getElementById('estBar');
+  if(estBarEl)estBarEl.style.display='none';
+  document.getElementById('app').innerHTML=
+    '<div class="card done">'+
+      '<div class="done-ic">✓</div>'+
+      '<h2>Booking Request Sent!</h2>'+
+      '<p style="color:var(--mut)">'+(savedToDb?'Aapki request <b>'+esc(D.cafe)+'</b> ke system me pahunch gayi hai.':'Request tayyar hai.')+' Confirmation ke waqt yahi <b>4-digit OTP</b> aur <b>Tracking Link</b> WhatsApp par aayega.</p>'+
+      '<div style="background:var(--bg);border-radius:14px;padding:12px;text-align:left;font-size:13.5px;margin-top:12px">'+
+        '<div><b>Tracking OTP:</b> <span style="font-size:16px;font-weight:800;letter-spacing:2px">'+esc(otpCode)+'</span></div>'+
+        '<div style="margin-top:6px"><b>'+esc(dlabel(sel.date))+' · '+esc(t12(sel.start))+'</b> ('+(sel.dur/60)+'h)</div>'+
+        '<div style="color:var(--mut);font-size:12.5px;margin-top:2px">'+esc(rObj?rObj.name:sel.room)+' · Est ₹'+tot.toLocaleString('en-IN')+'</div>'+
+        '<div style="margin-top:10px"><label style="margin-top:0">Aapka Tracking Link</label><input id="bkTrackUrlInp" type="text" readonly value="'+esc(trackLink)+'" style="font-size:12px"></div>'+
+        '<button type="button" class="est-btn" style="width:100%;margin-top:8px" id="bkCopyTrackBtn">Copy Tracking Link</button>'+
+      '</div>'+
+    '</div>';
+  var cpBtn=document.getElementById('bkCopyTrackBtn');
+  if(cpBtn)cpBtn.onclick=function(){
+    var inp=document.getElementById('bkTrackUrlInp');
+    if(inp){inp.select();}
+    if(navigator.clipboard)navigator.clipboard.writeText(trackLink).catch(function(){});
+    cpBtn.textContent='✓ Tracking Link Copied';
+  };
 }
 
 document.getElementById('subBtn').onclick=async function(){
@@ -306,53 +325,81 @@ document.getElementById('subBtn').onclick=async function(){
 
 
 async function runCustomerTrack(){
-  var phRaw=document.getElementById('tr_phone').value.trim();
-  var dtVal=document.getElementById('tr_date').value;
+  var phRaw=(document.getElementById('tr_phone')&&document.getElementById('tr_phone').value||'').trim();
+  var dtVal=(document.getElementById('tr_date')&&document.getElementById('tr_date').value||'').trim();
+  var otpVal=((document.getElementById('tr_otp')&&document.getElementById('tr_otp').value)||'').replace(/\D/g,'').trim();
   var digits=phRaw.replace(/\D/g,'');
   if(digits.length>10)digits=digits.slice(-10);
   var out=document.getElementById('trackResult');
+  if(!out)return;
   if(digits.length<10||!dtVal){
     out.innerHTML='<div class="bill-box" style="color:#DC2626">Kripya sahi 10-digit mobile number aur booking date chunein.</div>';
     return;
   }
-  out.innerHTML='<div class="bill-box">Checking status…</div>';
+  if(otpVal.length!==4){
+    out.innerHTML='<div class="bill-box" style="color:#DC2626">Bina 4-digit OTP ke status/bill nahi khulega — WhatsApp confirmation message me aaya 4-digit OTP daalein.</div>';
+    return;
+  }
+  out.innerHTML='<div class="bill-box">OTP verify ho raha hai…</div>';
   var rec=null;
-  if(sb&&CID){
+  if(sb){
     try{
-      var r=await sb.rpc('public_track_booking',{p_cafe:CID,p_phone:digits,p_date:dtVal});
-      if(!r.error&&r.data&&r.data.found)rec=r.data;
-      else if(!r.error&&r.data&&r.data.message){
-        out.innerHTML='<div class="bill-box">'+esc(r.data.message)+'</div>';
+      var rAny=await sb.rpc('public_track_booking_any',{p_phone:digits,p_otp:otpVal});
+      if(!rAny.error&&rAny.data&&rAny.data.ok&&rAny.data.booking){
+        var bObj=rAny.data.booking;
+        if(bObj.event_date&&bObj.event_date!==dtVal){
+          out.innerHTML='<div class="bill-box" style="color:#DC2626">Booking date OTP/mobile record se match nahi karti.</div>';
+          return;
+        }
+        rec={
+          found:true,
+          booking_id:bObj.booking_id||bObj.ref_code||'',
+          status:bObj.status||'confirmed',
+          date:bObj.event_date||dtVal,
+          start:bObj.start_min||0,
+          dur:bObj.dur_min||120,
+          room:bObj.room||'',
+          occasion:bObj.occasion||'Celebration',
+          package_name:bObj.package_name||'',
+          total_amount:+(bObj.total_amount||0),
+          advance_paid:+(bObj.advance_paid||0),
+          balance_due:+(bObj.balance_due||0),
+          cafe_name:bObj.cafe_name||D.name||'',
+          cafe_loc:bObj.cafe_loc||D.loc||''
+        };
+      }else if(!rAny.error&&rAny.data&&rAny.data.error){
+        out.innerHTML='<div class="bill-box" style="color:#DC2626">'+esc(rAny.data.error)+'</div>';
         return;
       }
     }catch(e){}
   }
   if(!rec){
-    out.innerHTML='<div class="bill-box">Is mobile number ('+esc(digits)+') aur date ('+esc(dtVal)+') ke saath koi booking record nahi mila.</div>';
+    out.innerHTML='<div class="bill-box" style="color:#DC2626">Mobile number, date ya 4-digit OTP galat hai — WhatsApp confirmation wala sahi OTP check karein.</div>';
     return;
   }
   var tot=+(rec.total_amount||0),adv=+(rec.advance_paid||0),bal=Math.max(0,+(rec.balance_due!=null?rec.balance_due:(tot-adv)));
   var stLow=String(rec.status||'pending').toLowerCase();
   var stClass=(stLow==='confirmed'||stLow==='active'||stLow==='approved')?'st-confirmed':((stLow==='cancelled'||stLow==='rejected')?'st-cancelled':'st-pending');
-  var inviteMsg='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(rec.cafe&&rec.cafe.name||D.cafe)+'*'+((rec.cafe&&rec.cafe.area)?' ('+rec.cafe.area+')':'')+'\nDate: *'+dlabel(rec.date)+'*\nTime: *'+t12(rec.start_m||1080)+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*';
-  var waInvUrl='https://wa.me/?text='+encodeURIComponent(inviteMsg);
+  var inviteMsg='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(rec.cafe_name||D.name||'')+'*\nDate: *'+esc(rec.date||dtVal)+'*';
+  if(rec.cafe_loc||D.loc)inviteMsg+='\nLocation: '+(rec.cafe_loc||D.loc);
+  var mapUrl=(rec.cafe_loc||D.loc||'');
   out.innerHTML=
     '<div class="bill-box">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><b>Booking Status</b><span class="st-pill '+stClass+'">'+esc(rec.status||'pending')+'</span></div>'+
-      '<div class="bill-row"><span>Guest</span><b>'+esc(rec.customer_name||'Guest')+'</b></div>'+
-      '<div class="bill-row"><span>Date &amp; Time</span><b>'+dlabel(rec.date)+' · '+t12(rec.start_m||1080)+'</b></div>'+
-      '<div class="bill-row"><span>Room &amp; Package</span><b>'+esc(rec.room)+' · '+esc(rec.package_name)+'</b></div>'+
-      '<div class="bill-row"><span>Total Bill</span><b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
-      '<div class="bill-row"><span>Advance Paid</span><b style="color:#15803D">₹'+adv.toLocaleString('en-IN')+'</b></div>'+
-      '<div class="bill-row"><span>Balance Due</span><b style="color:#B45309">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
-    '</div>'+
-    '<div class="invite-card" id="inviteCardBox">'+
-      '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2563EB">Digital Invitation Card</div>'+
-      '<h3>'+esc(rec.occasion||'Celebration')+' Invitation</h3>'+
-      '<div class="invite-meta">Hosted by <b>'+esc(rec.customer_name||'Guest')+'</b><br>Venue: <b>'+esc((rec.cafe&&rec.cafe.name)||D.cafe)+'</b>'+((rec.cafe&&rec.cafe.area)?' ('+esc(rec.cafe.area)+')':'')+'<br><b>'+dlabel(rec.date)+'</b> · <b>'+t12(rec.start_m||1080)+'</b> ('+((+(rec.dur_m||120))/60)+'h)<br>Room: <b>'+esc(rec.room)+'</b></div>'+
-      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
-        '<a class="wa-btn" style="margin-top:0" href="'+waInvUrl+'" target="_blank" rel="noopener">Share Invite on WhatsApp</a>'+
-        '<button type="button" class="est-btn" style="padding:10px 14px;font-size:13px" onclick="window.print()">Print / Save Bill &amp; Invite</button>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">'+
+        '<b>Booking #'+(rec.booking_id?esc(String(rec.booking_id).slice(0,8)):'CONFIRMED')+'</b>'+
+        '<span class="st-pill '+stClass+'">'+esc(rec.status||'Confirmed')+'</span>'+
+      '</div>'+
+      '<div class="bill-row"><span>Venue</span><b>'+esc(rec.cafe_name||D.name||'')+'</b></div>'+
+      '<div class="bill-row"><span>Date</span><b>'+esc(rec.date||dtVal)+'</b></div>'+
+      (rec.room?'<div class="bill-row"><span>Room</span><b>'+esc(rec.room)+'</b></div>':'')+
+      (rec.occasion?'<div class="bill-row"><span>Occasion</span><b>'+esc(rec.occasion)+'</b></div>':'')+
+      (rec.package_name?'<div class="bill-row"><span>Package</span><b>'+esc(rec.package_name)+'</b></div>':'')+
+      '<div class="bill-row"><span>Total Amount</span><b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
+      '<div class="bill-row"><span>Advance Paid</span><b>₹'+adv.toLocaleString('en-IN')+'</b></div>'+
+      '<div class="bill-row"><span>Balance Due</span><b>₹'+bal.toLocaleString('en-IN')+'</b></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+        '<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(inviteMsg)+'">Share Invite on WhatsApp</a>'+
+        (mapUrl?'<a class="map-btn" target="_blank" rel="noopener" href="'+esc(mapUrl)+'">Google Maps</a>':'')+
       '</div>'+
     '</div>';
 }

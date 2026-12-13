@@ -242,6 +242,25 @@ nav button.on{color:var(--blue)}
 .celeb{text-align:center;padding:24px 10px}
 .celeb-ic{width:76px;height:76px;border-radius:50%;background:rgba(52,199,89,.15);color:var(--green);display:grid;place-items:center;font-size:38px;margin:0 auto 16px;animation:popCheck .45s var(--sp)}
 @keyframes popCheck{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+#evBottomDock{
+  display:none;position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:34;background:var(--glass);backdrop-filter:blur(18px);
+  border:1px solid var(--sep);border-radius:18px;padding:6px 8px;
+  align-items:center;justify-content:space-around;box-shadow:var(--sh2);
+}
+#evBottomDock.show{display:flex}
+#evBottomDock button{
+  background:transparent;border:0;padding:7px 8px;border-radius:11px;
+  font-size:11px;font-weight:700;color:var(--mut);
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;
+}
+#evBottomDock button.on{background:var(--brandSoft);color:var(--brand)}
+#evBottomDock button.evfab{
+  width:44px;height:44px;min-width:44px;border-radius:13px;padding:0;
+  background:var(--purple);color:#fff;font-size:22px;font-weight:700;justify-content:center;
+}
+
 </style>
 </head>
 <body>
@@ -418,6 +437,24 @@ function fileOut(blob,name,type,text,after){
   else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();toast('Downloaded');if(after)setTimeout(after,800)}
 }
 function sendWA(ph,text){var d=digits(ph);if(d.length===10)d='91'+d;window.open('https://wa.me/'+d+'?text='+encodeURIComponent(text),'_blank')}
+
+function ensureBookingOtpAndLink(b){
+  var otp='';
+  var mNote=String((b&&b.note)||'').match(/OTP[:\s#-]*(\d{4})/i);
+  if(b&&b.otp&&/^\d{4}$/.test(String(b.otp)))otp=String(b.otp);
+  else if(mNote)otp=mNote[1];
+  else{
+    var seed=String(UID||'')+':'+String((b&&b.id)||'')+':'+String((b&&b.phone)||'');
+    var h=0;for(var i=0;i<seed.length;i++){h=((h<<5)-h+seed.charCodeAt(i))|0;}
+    otp=String((Math.abs(h)%9000)+1000);
+  }
+  if(b)b.otp=otp;
+  var ph=digits(b&&b.phone);if(ph.length>10)ph=ph.slice(-10);
+  var base=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'');
+  var link=base+'book.html?'+(UID?'c='+encodeURIComponent(UID)+'&':'')+'track=1&phone='+encodeURIComponent(ph)+'&date='+encodeURIComponent((b&&b.date)||'')+'&otp='+encodeURIComponent(otp);
+  return {otp:otp,link:link};
+}
+
 function fillTpl(t,b){
   var p=pkg(b.pkg),paid=(b.adv||0)+fin(b),bal=Math.max(0,b.total-paid);
   var upi=S.upi?'upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent(S.cafe)+'&am='+bal+'&cu=INR':'(UPI Settings me daalo)';
@@ -1104,8 +1141,8 @@ function openEventBillModal(evId, initialMode){
     save();renderEventMode();
   }
   document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
-  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'quote'));};
-  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendWA(ev.clientPhone,buildEventDocText(ev,'bill'));};
+  document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'quote');};
+  document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,'bill');};
   document.getElementById('ebPrintBtn').onclick=function(){syncFromModal();window.print();};
 }
 function renderEventMode(){
@@ -1345,6 +1382,15 @@ function renderEventMode(){
     }
   };
 }
+function syncEvDock(){
+  var dock=document.getElementById('evBottomDock');
+  var isEv=(typeof dashMode!=='undefined'&&dashMode==='event');
+  if(!dock)return;
+  dock.classList.toggle('show',isEv);
+  dock.querySelectorAll('[data-evdock]').forEach(function(b){
+    b.classList.toggle('on',b.dataset.evdock===evSubTab);
+  });
+}
 function applyDashMode(){
   var bar=document.getElementById('modeSwitchBar');
   var evWrap=document.getElementById('eventModeWrap');
@@ -1549,7 +1595,16 @@ function openCleanEventPrintView(ev, kind){
     if(!area){window.print();return;}
     var w=window.open('','_blank','width=640,height=800');
     if(!w){window.print();return;}
-    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'</body></html>');
+    w.document.write('<!DOCTYPE html><html><head><title>'+esc(br.name)+' Bill</title><style>body{font-family:sans-serif;padding:20px;color:#111}</style></head><body>'+area.outerHTML+'
+<div id="evBottomDock" aria-label="Event Mode Bottom Navigation">
+  <button type="button" data-evdock="orders" class="on"><span>🏠</span><span>Home</span></button>
+  <button type="button" data-evdock="quotations"><span>🧾</span><span>Quote/Bill</span></button>
+  <button type="button" data-evdock="new" class="evfab" title="New Event">+</button>
+  <button type="button" data-evdock="budget"><span>💸</span><span>Expenses</span></button>
+  <button type="button" data-evdock="growth"><span>⚙️</span><span>Settings</span></button>
+</div>
+
+</body></html>');
     w.document.close();w.focus();w.print();
   };
   var dBtn=document.getElementById('evDownloadPdfFromPrintBtn');
@@ -1729,7 +1784,14 @@ document.addEventListener('click',function(e){
       '</div>');
   }
   else if(a==='ed'&&b){editId=b.id;openBookingForm()}
-  else if(a==='wc'&&b){markAct('Sent WA confirm','waSent');sendWA(b.phone,fillTpl(S.tpl.c,b))}
+  else if(a==='wc'&&b){
+    markAct('Sent WA confirm','waSent');
+    var info=ensureBookingOtpAndLink(b);save();
+    var msg=fillTpl(S.tpl.c,b);
+    if(msg.indexOf(info.otp)===-1)msg+='\nTracking OTP: *'+info.otp+'*';
+    if(msg.indexOf(info.link)===-1)msg+='\nTrack Booking & Bill:\n'+info.link;
+    sendWA(b.phone,msg);
+  }
   else if(a==='wr'&&b){sendWA(b.phone,fillTpl(S.tpl.r,b));closeSh()}
   else if(a==='wp'&&b){sendWA(b.phone,fillTpl(S.tpl.p,b));closeSh()}
   else if(a==='wv'&&b){sendWA(b.phone,fillTpl(S.tpl.v,b));closeSh()}
@@ -1880,14 +1942,12 @@ document.addEventListener('click',function(e){
     S.bookings.push(nb);save();
     if(sb)sb.from('booking_requests').update({status:'approved'}).eq('id',rq.id).then(function(){});
     REQS=REQS.filter(function(x){return x.id!==rq.id});
-    var cleanPh=digits(nb.phone);if(cleanPh.length>10)cleanPh=cleanPh.slice(-10);
-    var baseOrigin=location.href.replace(/app\.html.*$/,'');
-    var trackLink=baseOrigin+'index.html?track=1&phone='+encodeURIComponent(cleanPh)+'&date='+encodeURIComponent(nb.date)+'&otp='+encodeURIComponent(otpCode);
+    var info2=ensureBookingOtpAndLink(nb);
     var baseConfirmMsg=fillTpl(S.tpl.c,nb);
     var waConfirmMsg=baseConfirmMsg+
       '\n\nBooking Confirmed!'+
-      '\nTracking OTP: *'+otpCode+'*'+
-      '\nStatus, Bill aur Invitation Card yahan dekhein:\n'+trackLink;
+      '\nTracking OTP: *'+info2.otp+'*'+
+      '\nStatus, Bill aur Invitation Card yahan dekhein:\n'+info2.link;
     date=nb.date;closeSh();render();toast('Approved! OTP '+otpCode+' & link ready on WhatsApp…');
     sendWA(nb.phone,waConfirmMsg);
   }
@@ -2218,6 +2278,28 @@ async function boot(){
       return;
     }
   },true);
+})();
+
+
+(function bindEvBottomDockFinal(){
+  document.addEventListener('click',function(e){
+    var db=e.target.closest('#evBottomDock [data-evdock]');
+    if(!db)return;
+    var act=db.dataset.evdock;
+    if(act==='new'){
+      evSubTab='orders';
+      if(typeof renderEventMode==='function')renderEventMode();
+      syncEvDock();
+      var inp=document.getElementById('ev_n');
+      if(inp){inp.scrollIntoView({behavior:'smooth',block:'center'});inp.focus();}
+      return;
+    }
+    evSubTab=act;
+    if(typeof renderEventMode==='function')renderEventMode();
+    syncEvDock();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  setInterval(syncEvDock,400);
 })();
 
 boot();

@@ -691,31 +691,31 @@ body.search-focus-mode .site-foot{
 </div>
 
 
-<section id="eventClientPage" style="display:none;max-width:540px;margin:0 auto">
+<section id="eventClientPage" style="display:none;max-width:520px;margin:0 auto">
   <div class="cust-hero" style="text-align:left">
-    <span class="opt-badge">Event Inquiry · Client Form</span>
-    <h1 style="margin-top:8px;font-size:24px">Apne Event Ki Details Bhejein</h1>
-    <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Aapko event kab, kahan aur kis cheez ka karana hai — bas wahi share karein.</p>
+    <span class="opt-badge">Event Inquiry · Basic Details</span>
+    <h1 style="margin-top:8px;font-size:24px">Apne Event Ki Basic Details Bhejein</h1>
+    <p id="evCafeLbl" style="margin:0 0 14px;max-width:none;font-size:13px;color:var(--mut)">Bas naam, mobile number, kab, kis cheez ka aur kahan ka event hai — itna hi bharein.</p>
     <div style="display:grid;gap:10px">
-      <div><label class="lbl" for="ev_c_name">Aapka Naam</label><input id="ev_c_name" type="text" placeholder="Aapka naam (optional)"></div>
-      <div><label class="lbl" for="ev_c_phone">Mobile / WhatsApp Number</label><input id="ev_c_phone" type="tel" placeholder="Mobile number (optional)"></div>
+      <div><label class="lbl" for="ev_c_name">Aapka Naam</label><input id="ev_c_name" type="text" placeholder="Aapka naam"></div>
+      <div><label class="lbl" for="ev_c_phone">Mobile Number</label><input id="ev_c_phone" type="tel" placeholder="10-digit mobile number"></div>
       <div class="area-pair">
         <div><label class="lbl" for="ev_c_date">Kab? (Event Date)</label><input id="ev_c_date" type="date"></div>
-        <div><label class="lbl" for="ev_c_balloon">Kis Cheez Ka Event Hai?</label><input id="ev_c_balloon" type="text" placeholder="Birthday, Anniversary, Kids, Engagement…"></div>
+        <div><label class="lbl" for="ev_c_balloon">Kis Cheez Ka Event Hai?</label><input id="ev_c_balloon" type="text" placeholder="Birthday, Anniversary, Wedding…"></div>
       </div>
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
-          <label class="lbl" for="ev_c_addr" style="margin:0">Kahan? (Address / Current GPS)</label>
+          <label class="lbl" for="ev_c_addr" style="margin:0">Kahan? (Address / Location)</label>
           <button type="button" class="btn-s" id="evUseGpsBtn" style="padding:4px 9px;font-size:11px">📍 Current GPS</button>
         </div>
-        <input id="ev_c_addr" type="text" placeholder="Address likhein ya Current GPS dabayein (optional)">
+        <input id="ev_c_addr" type="text" placeholder="Jahan event hai wahan ka pata ya GPS">
       </div>
-      <div><label class="lbl" for="ev_c_decor">Kya Karana Hai? (Decoration / Theme)</label><input id="ev_c_decor" type="text" placeholder="Theme, balloon arch, backdrop, lights…"></div>
+      <input id="ev_c_decor" type="hidden" value="">
       <input id="ev_c_budget" type="hidden" value="0">
       <input id="ev_c_paid" type="hidden" value="0">
     </div>
-    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:14px" id="evSendBtn">Details Bhejein</button>
-    <div id="evSendOut" style="margin-top:10px"></div>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:14px" id="evSendBtn">Submit Event Details</button>
+    <div id="evSendOut" style="margin-top:12px"></div>
   </div>
 </section>
 
@@ -1672,7 +1672,26 @@ body.search-focus-mode .site-foot{
         }else{
           var subPhone=payload.p_client_phone;
           var subName=payload.p_client_name;
-          out.innerHTML='<div class="okmsg">Submitted to Event Owner</div>'+
+          var cleanPh=String(payload.p_client_phone||'').replace(/\D/g,'').slice(-10);
+          var trackUrl=location.origin+location.pathname+'?event=1&c='+encodeURIComponent(evCid||'')+(cleanPh?'&p='+encodeURIComponent(cleanPh):'');
+          out.innerHTML=
+            '<div style="background:var(--sf);border:1.5px solid var(--brand);border-radius:16px;padding:14px;box-shadow:var(--sh2)">'+
+              '<div class="okmsg" style="margin:0 0 6px">✓ Submitted to Event Owner!</div>'+
+              '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">Is tracking link ko copy kar lein — isse aap apna quotation, bill aur updates track kar sakte hain:</div>'+
+              '<input id="evTrackLinkBox" type="text" readonly value="'+esc(trackUrl)+'" style="margin-bottom:8px;font-size:12px">'+
+              '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+                '<button type="button" class="btn-cb" id="evCopyTrackLinkBtn" style="flex:1">Copy Tracking Link</button>'+
+                '<button type="button" class="btn-s" id="evTrackSubmittedBtn">Track Quote &amp; Bill</button>'+
+                '<button type="button" class="btn-s" id="evCloseAfterSubmitBtn">Done / Close</button>'+
+              '</div>'+
+            '</div>';
+          var cpTrBtn=document.getElementById('evCopyTrackLinkBtn');
+          if(cpTrBtn)cpTrBtn.onclick=function(){
+            var boxIn=document.getElementById('evTrackLinkBox');
+            if(boxIn){boxIn.select();}
+            if(navigator.clipboard)navigator.clipboard.writeText(trackUrl).catch(function(){});
+            cpTrBtn.textContent='✓ Link Copied';
+          };+
             '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
               '<button type="button" class="btn-s" id="evCloseAfterSubmitBtn">Close Form</button>'+
               '<button type="button" class="btn-cb" id="evTrackSubmittedBtn">Track Quotation &amp; Details</button>'+
