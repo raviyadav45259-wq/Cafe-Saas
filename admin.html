@@ -444,7 +444,7 @@ function draw(){
     '<div class="swr"><div><b>Personal Mode</b><small>Owner ko private income / kharcha tracker dikhe</small></div><button type="button" class="sw'+(pOn?' on':'')+'" '+i+' data-pm="1" role="switch" aria-checked="'+pOn+'" aria-label="Personal Mode"></button></div>'+
     '<div class="swr"><div><b>Featured (Top Pick)</b><small>Marketplace me sabse upar dikhe</small></div><button type="button" class="sw'+(isFt?' on':'')+'" '+i+' data-ft="1" role="switch" aria-checked="'+isFt+'" aria-label="Featured"></button></div>'+
     '<details class="more"><summary>Aur options</summary>'+
-      '<div class="grid2"><button '+i+' data-ar="1">Area set karein</button><button '+i+' data-cd="1">Custom days</button><button '+i+' data-pw="1">Password reset</button><button '+i+' data-rn="1">Renewal msg</button></div>'+
+      '<div class="grid2"><button '+i+' data-ar="1">Area set karein</button><button '+i+' data-cd="1">Custom days</button><button '+i+' data-pw="1">Password reset</button><button '+i+' data-rn="1">Renewal msg</button><button '+i+' data-vd="1" style="grid-column:1/-1">Validity badlo (kam / zyada)</button></div>'+
       '<div class="danger"><button '+i+' data-s="blocked" data-d="0" data-n="'+esc(nm)+'">Block</button><button '+i+' data-del="1" data-n="'+esc(nm)+'">Delete</button></div>'+
     '</details></article>';
   }).join('');
@@ -627,6 +627,18 @@ $('L').onclick=async function(e){
     await load();toast('Cafe permanently deleted');return;
   }
   if(b.dataset.pw){var np=await ask({t:'Reset Password',p:'Minimum 8 characters.',f:'text',ph:'New password',ok:'Update'});if(np===null)return;if(np.length<8){toast('8+ characters required');return}r=await sb.rpc('admin_set_password',{p_cafe:id,p_password:np});toast(r.error?r.error.message:'Password updated');return}
+  if(b.dataset.vd){
+    var cv=DATA.find(function(x){return x.id===id});if(!cv)return;
+    var curEnd=new Date(cv.paid_until||cv.trial_ends);
+    var curStr=new Date(curEnd.getTime()-curEnd.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    var nv=await ask({t:'Validity badlo',p:'Abhi: '+ed(cv)+' tak. Nayi last date chunein (kam ya zyada, dono chalega).',f:'date',v:curStr,ok:'Save date'});
+    if(!nv)return;
+    var nd=new Date(nv+'T23:59:59');
+    if(isNaN(nd.getTime())){toast('Sahi date chunein');return}
+    var rv=await sb.rpc('admin_set_validity',{p_cafe:id,p_until:nd.toISOString()});
+    if(rv.error){toast(/admin_set_validity|function|schema cache/i.test(rv.error.message||'')?'Pehle SQL v31 (supabase_v31_admin_validity.sql) Supabase me chalayein':rv.error.message);return}
+    await load();toast('Validity: '+ed(DATA.find(function(x){return x.id===id})||cv)+' tak');return;
+  }
   if(b.dataset.cd){var v=await ask({t:'Custom Days',p:'Add days to plan.',f:'number',v:'30',ok:'Add Days'});days=parseInt(v);if(!(days>0))return;st='active'}
   if(st==='blocked'){if(!(await ask({t:'Block '+b.dataset.n+'?',p:'Data safe rahega, par app access band ho jayega.',ok:'Block',dg:1})))return}
   r=await sb.rpc('admin_set',{p_cafe:id,p_status:st,p_days:days});if(r.error){toast(r.error.message);return}
