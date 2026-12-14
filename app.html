@@ -326,7 +326,7 @@ var PDFU='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 var XLU='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var WN=['Ravivar','Somvar','Mangalvar','Budhvar','Guruvar','Shukravar','Shanivar'];
-var CATS=['Decoration saaman','Cake / Food','Staff salary','Rent','Bijli / Paani','Marketing','Dusra'];
+var CATS=['Decoration saaman','Cake / Food','Staff salary','Rent','Bijli / Paani','Marketing','Personal','Dusra'];
 var SRC=['Instagram','WhatsApp','Phone call','Walk-in','Google','Reference'];
 var COL=['#007AFF','#34C759','#5856D6','#FF9500','#FF2D55'];
 
@@ -753,7 +753,7 @@ function vLeads(){
   var FK=[['all','Sab'],['n','Naye'],['f','Follow-up'],['s','Sent'],['w','Booked']];
   var h='<div class="seg s2"><button class="'+(lper==='m'?'on':'')+'" data-a="lp" data-i="m">Is Mahine</button><button class="'+(lper==='a'?'on':'')+'" data-a="lp" data-i="a">Sab</button></div>'+
     '<div class="stats s4"><div class="st"><b>'+L.length+'</b><span>Lead</span></div><div class="st"><b>'+sn+'</b><span>Sent</span></div><div class="st"><b style="color:var(--green)">'+w+'</b><span>Book</span></div><div class="st"><b>'+(L.length?Math.round(w/L.length*100):0)+'%</b><span>Conv</span></div></div>'+
-    '<div class="card"><h2>Nayi Lead</h2><div class="g2"><input id="l_name" placeholder="Name"><input id="l_phone" type="tel" placeholder="WhatsApp Number"></div><div class="g2" style="margin-top:8px"><select id="l_occ"><option>Birthday</option><option>Anniversary</option><option>Kitty / Get-together</option><option>Baby shower</option><option>Proposal</option><option>Dusra</option></select><select id="l_src">'+SRC.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></div><button class="pri wa" data-a="las">Add Lead &amp; Send Inquiry</button><button style="width:100%;margin-top:7px" data-a="la">Save Only</button></div>'+
+    '<div class="card"><h2>Nayi Lead</h2><div class="g2"><input id="l_name" placeholder="Name"><input id="l_phone" type="tel" placeholder="WhatsApp Number"></div><div class="g2" style="margin-top:8px"><select id="l_occ"><option>Birthday</option><option>Anniversary</option><option>Kitty / Get-together</option><option>Baby shower</option><option>Bride to be</option><option>Proposal</option><option>Others</option></select><select id="l_src">'+SRC.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></div><button class="pri wa" data-a="las">Add Lead &amp; Send Inquiry</button><button style="width:100%;margin-top:7px" data-a="la">Save Only</button></div>'+
     '<div class="chips" style="margin-bottom:10px">'+FK.map(function(k){var c=k[0]==='all'?L.length:L.filter(function(l){return lst(l)===k[0]}).length;return '<button class="'+(lf===k[0]?'on':'')+'" data-a="lf" data-i="'+k[0]+'">'+k[1]+' '+c+'</button>'}).join('')+'</div>';
 
   h+=FL.length?FL.map(function(l){
@@ -807,7 +807,7 @@ function vGrow(){
   h+='<div class="card"><h2>Wapas Bulao (Anniversary)</h2>'+(W.length?W.map(function(w){var s=S.sent[w.key];return '<div class="li"><span><b>'+esc(w.b.name)+'</b> · '+esc(w.b.occ||'Party')+'<br><small>'+dlabel(w.n)+'</small></span><button class="wa" data-a="wm" data-i="'+w.b.id+'" data-k="'+w.key+'">'+(s?'Resend':'WA Msg')+'</button></div>'}).join(''):'<p class="hint">Agle 10 din me koi saalgirah nahi.</p>')+'</div>';
   if(B.length>=3){
     var rev=0,mo=[0,0,0,0,0,0,0,0,0,0,0,0],wd=[0,0,0,0,0,0,0],oc={},pk={},cu={};
-    B.forEach(function(b){var d=dd(b.date),p=pkg(b.pkg),ph=digits(b.phone);rev+=b.total;mo[d.getMonth()]++;wd[d.getDay()]++;oc[b.occ||'Dusra']=(oc[b.occ||'Dusra']||0)+1;if(p)pk[p.name]=(pk[p.name]||0)+1;if(ph)cu[ph]=(cu[ph]||0)+1});
+    B.forEach(function(b){var d=dd(b.date),p=pkg(b.pkg),ph=digits(b.phone);rev+=b.total;mo[d.getMonth()]++;wd[d.getDay()]++;var ock=(b.occ&&b.occ!=='Dusra'&&b.occ!=='Other')?b.occ:'Others';oc[ock]=(oc[ock]||0)+1;if(p)pk[p.name]=(pk[p.name]||0)+1;if(ph)cu[ph]=(cu[ph]||0)+1});
     var np=Object.keys(cu),rp=np.filter(function(k){return cu[k]>1}).length,mx=Math.max(1,Math.max.apply(null,mo));
     var bm=mo.indexOf(mx),bw=wd.indexOf(Math.max.apply(null,wd)),to=topOf(oc),tp=topOf(pk);
     h+='<div class="card"><h2>Business Analysis</h2><div class="stats"><div class="st"><b>'+B.length+'</b><span>Bookings</span></div><div class="st"><b>₹'+rev+'</b><span>Revenue</span></div><div class="st"><b>₹'+Math.round(rev/B.length)+'</b><span>Avg Bill</span></div></div>'+
@@ -880,7 +880,7 @@ function openBookingForm(prefill){
   var tot=b.disc?(b.gross!==undefined?b.gross:b.total+b.disc):b.total;
   openSh(
     '<h2><span><button type="button" data-a="closeSheetSafe" style="padding:5px 10px;font-size:12px;margin-right:6px;background:var(--sf2);color:var(--tx)">← Back</button>'+(editId?'Edit Booking':'Nayi Booking')+'</span> <button type="button" style="padding:6px 12px;font-size:12px;background:rgba(0,122,255,.12);color:var(--blue)" data-a="voice">Voice Fill</button></h2>'+
-    '<div class="card"><div class="g2"><div><label style="margin-top:0">Customer Name *</label><input id="f_name" value="'+esc(b.name)+'"></div><div><label style="margin-top:0">Mobile / WhatsApp</label><input id="f_phone" type="tel" value="'+esc(b.phone)+'"></div></div><div id="cust"></div><div class="g2"><div><label>Guests Count</label><input id="f_guests" type="number" placeholder="e.g. 15" value="'+esc(b.guests||'')+'"></div><div><label>Occasion</label><select id="f_occ">'+['Birthday','Anniversary','Kitty / Get-together','Baby shower','Proposal','Dusra'].map(function(o){return '<option'+(o===b.occ?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div></div>'+
+    '<div class="card"><div class="g2"><div><label style="margin-top:0">Customer Name *</label><input id="f_name" value="'+esc(b.name)+'"></div><div><label style="margin-top:0">Mobile / WhatsApp</label><input id="f_phone" type="tel" value="'+esc(b.phone)+'"></div></div><div id="cust"></div><div class="g2"><div><label>Guests Count</label><input id="f_guests" type="number" placeholder="e.g. 15" value="'+esc(b.guests||'')+'"></div><div><label>Occasion</label><select id="f_occ">'+['Birthday','Anniversary','Kitty / Get-together','Baby shower','Bride to be','Proposal','Others'].map(function(o){return '<option'+((o===b.occ||(o==='Others'&&(b.occ==='Dusra'||b.occ==='Other')))?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div></div>'+
     '<div class="card"><div class="g2"><div><label style="margin-top:0">Date</label><input id="f_date" type="date" value="'+b.date+'"></div><div><label style="margin-top:0">Room</label><select id="f_room">'+S.rooms.map(function(r){return '<option value="'+r.id+'"'+(r.id===b.room?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')+'</select></div></div><div class="g2"><div><label>Start Time</label><input id="f_time" type="time" value="'+hm(b.start)+'"></div><div><label>Duration</label><select id="f_dur">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===b.dur?' selected':'')+'>'+(d/60)+' Hour</option>'}).join('')+'</select></div></div><div id="slots" class="slots"></div><div id="slotCheck"></div></div>'+
     '<div class="card"><label style="margin-top:0">Decoration Package</label><select id="f_pkg"><option value="">None</option>'+S.packages.map(function(p){return '<option value="'+p.id+'"'+(p.id===b.pkg?' selected':'')+'>'+esc(p.name)+' (₹'+p.price+')</option>'}).join('')+'</select>'+(S.addons.length?'<label>Extra Add-ons</label><div class="chips">'+S.addons.map(function(a){return '<button type="button" data-a="ao" data-i="'+a.id+'">+ '+esc(a.name)+' ₹'+a.price+'</button>'}).join('')+'</div>':'')+'<div class="g3"><div><label>Total ₹</label><input id="f_total" type="number" value="'+tot+'"></div><div><label>Advance ₹</label><input id="f_adv" type="number" value="'+(b.adv||0)+'"></div><div><label>Mode</label><select id="f_mode"><option'+(b.payMode==='UPI'?' selected':'')+'>UPI</option><option'+(b.payMode==='Cash'?' selected':'')+'>Cash</option></select></div></div><div class="g2"><div><label>Discount ₹</label><input id="f_disc" type="number" value="'+(b.disc||0)+'"></div><div><label>Net / Baaki</label><div id="f_net" style="padding:11px;background:var(--bg);border-radius:12px;font-weight:600;font-size:13px"></div></div></div>'+(S.coupons.length?'<div class="row" style="margin-top:8px"><input id="f_cpn" placeholder="Coupon code"><button type="button" data-a="cp">Apply</button></div>':'')+'<label>Notes (Cake name, flavor, balloons — goes to Samaan List)</label><textarea id="f_note" rows="2" placeholder="1kg Chocolate Truffle, Happy Bday Riya">'+esc(b.note)+'</textarea></div>'+
     '<button class="pri" style="margin-top:0" data-a="sv">Save Booking</button>'
@@ -1128,7 +1128,7 @@ function buildEventDocText(ev, kind){
     });
   }
   if(opt.budget!==false)lines.push((kind==='quote'?'Quoted Budget':'Total Bill')+': ₹'+m.budget.toLocaleString('en-IN'));
-  if(kind!=='quote'&&opt.paid!==false)lines.push('Advance / Paid: ₹'+m.paid.toLocaleString('en-IN'));
+  if(kind!=='quote'&&opt.paid!==false)lines.push('Advance / Paid: ₹'+m.paid.toLocaleString('en-IN')+(m.paid>0&&ev.payMode?' ('+ev.payMode+')':''));
   if(kind!=='quote'&&opt.due!==false)lines.push('Balance Due: ₹'+m.due.toLocaleString('en-IN'));
   if(kind!=='quote'&&m.due>0&&evUpi()){lines.push('Pay by UPI: '+evUpi());lines.push(evUpiLink(m.due,ev));}
   if(opt.note!==false&&ev.billNote)lines.push('Note: '+ev.billNote);
@@ -1176,7 +1176,7 @@ function openEvExpenseForm(){
     '<label>Expense Title *</label><input id="ex_t" placeholder="e.g. Balloons purchase, Labour, Petrol">'+
     '<div class="g2"><div><label>Amount (₹) *</label><input id="ex_a" type="number" inputmode="decimal" placeholder="0"></div>'+
     '<div><label>Date</label><input id="ex_d" type="date" value="'+esc(_d)+'"></div></div>'+
-    '<div class="g2"><div><label>Category</label><select id="ex_c"><option>Material</option><option>Labour</option><option>Transport</option><option>Rent</option><option>Marketing</option><option>Other</option></select></div>'+
+    '<div class="g2"><div><label>Category</label><select id="ex_c"><option>Material</option><option>Labour</option><option>Transport</option><option>Rent</option><option>Marketing</option><option>Personal</option><option>Other</option></select></div>'+
     '<div><label>Event (optional)</label><select id="ex_e">'+evOpts+'</select></div></div>'+
     '<label>Note</label><input id="ex_n" placeholder="Optional">'+
     '<button type="button" class="pri" id="exSaveBtn">Save Expense</button>'
@@ -1285,6 +1285,7 @@ function openEventBillModal(evId, initialMode){
     '</div>'+
     '<div class="g2">'+
       '<div><label>Received / Paid (₹)</label><input id="eb_paid" type="number" value="'+(+(ev.paid||0)||0)+'"></div>'+
+      '<div><label>Received Via</label><select id="eb_pmode">'+['UPI','Cash','Mixed'].map(function(o){return '<option'+(o===(ev.payMode||'UPI')?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'+
       '<div><label>Bill / Revision Note</label><input id="eb_note" value="'+esc(ev.billNote||'')+'" placeholder="Optional note"></div>'+
     '</div>'+
     '<div style="background:var(--bg);padding:10px;border-radius:12px;margin-top:10px">'+
@@ -1360,6 +1361,7 @@ function openEventBillModal(evId, initialMode){
     ev.budget=+(document.getElementById('eb_bud').value||0)||0;
     ev.costing=+(document.getElementById('eb_cst').value||0)||0;
     ev.paid=+(document.getElementById('eb_paid').value||0)||0;
+    var _pm=document.getElementById('eb_pmode');if(_pm)ev.payMode=_pm.value;
     ev.billNote=(document.getElementById('eb_note').value||'').trim();
     document.querySelectorAll('#sh [data-bopt]').forEach(function(cb){
       ev.billOpts[cb.dataset.bopt]=cb.checked;
@@ -1386,7 +1388,7 @@ function openEventBillModal(evId, initialMode){
 }
 function openEvNewForm(){
   var _d=(typeof date==='string'&&date)?date:new Date().toISOString().slice(0,10);
-  var IDS=['ev_n','ev_p','ev_d','ev_a','ev_dec','ev_bal','ev_bud','ev_cst','ev_pd','ev_nt','ev_cnotes','ev_rev'];
+  var IDS=['ev_n','ev_p','ev_d','ev_a','ev_dec','ev_bal','ev_bud','ev_cst','ev_pd','ev_pm','ev_nt','ev_cnotes','ev_rev'];
   var DK='evDraft_'+(typeof UID!=='undefined'&&UID?UID:'x');
   var STEPS=['Client','Date & Place','Decor & Money'];
   var cur=0;
@@ -1417,6 +1419,7 @@ function openEvNewForm(){
         '</div>'+
         '<div class="g2">'+
           '<div><label>Received / Advance (₹)</label><input id="ev_pd" type="number" placeholder="0"></div>'+
+          '<div><label>Received Via</label><select id="ev_pm"><option>UPI</option><option>Cash</option><option>Mixed</option></select></div>'+
           '<div><label>Note</label><input id="ev_nt" placeholder="Optional note"></div>'+
         '</div>'+
         '<div class="g2">'+
@@ -1467,6 +1470,7 @@ function openEvNewForm(){
       budget:+g('ev_bud')||0,
       costing:+g('ev_cst')||0,
       paid:+g('ev_pd')||0,
+      payMode:(document.getElementById('ev_pm')||{}).value||'UPI',
       billNote:g('ev_nt'),
       costNotes:g('ev_cnotes'),
       revNote:g('ev_rev'),
@@ -1967,7 +1971,7 @@ function buildStyledEventImageDataUrl(ev, kind){
   g.fillText((kind==='quote'?'Quoted Total':'Total Amount')+': ₹'+m.budget.toLocaleString('en-IN'),52,y+14);
   if(kind!=='quote'){
     g.fillStyle='#15803D'; g.font='700 17px -apple-system,sans-serif';
-    g.fillText('Paid / Advance: ₹'+m.paid.toLocaleString('en-IN'),52,y+50);
+    g.fillText('Paid / Advance: ₹'+m.paid.toLocaleString('en-IN')+(m.paid>0&&ev.payMode?' ('+ev.payMode+')':''),52,y+50);
     g.fillStyle='#DC2626';
     g.fillText('Balance Due: ₹'+m.due.toLocaleString('en-IN'),380,y+50);
   }
@@ -2308,7 +2312,7 @@ document.addEventListener('click',function(e){
   else if(a==='lsc'){var l7=S.leads.find(function(x){return x.id===i});if(l7)saveContact(l7.name,l7.phone)}
   else if(a==='led'){
     var lx=S.leads.find(function(x){return x.id===i});if(!lx)return;
-    var occOpts=['Birthday','Anniversary','Kitty / Get-together','Baby shower','Proposal','Dusra'];
+    var occOpts=['Birthday','Anniversary','Kitty / Get-together','Baby shower','Bride to be','Proposal','Others'];
     openSh('<h2>Edit Lead</h2><div class="card">'+
       '<label style="margin-top:0">Name *</label><input id="el_name" value="'+esc(lx.name)+'">'+
       '<label>WhatsApp Number</label><input id="el_phone" type="tel" value="'+esc(lx.phone||'')+'">'+
@@ -2482,7 +2486,7 @@ function alertStatusText(){
   if(!('Notification' in window))return 'Is browser me alerts support nahi hain. App khula ho tab request aate hi awaaz aur popup aata hai.';
   var p=Notification.permission;
   var base=p==='granted'?'Alerts ON hain.':p==='denied'?'Alerts blocked hain — phone Settings me is app/site ko Allow karein.':'Alerts abhi OFF hain.';
-  return base+' App khula ya background me ho tab nayi request par popup aur awaaz aayegi. App poori band ho to server push chahiye (abhi nahi).';
+  return base+' App khula ya background me ho tab nayi request par popup aur awaaz aayegi. App poori band ho to notification nahi aayegi.';
 }
 function enableAlerts(){
   if(!('Notification' in window)){toast('Alerts support nahi');return}
