@@ -425,7 +425,7 @@ body.search-focus-mode .site-foot{
           </div>
           <span class="p-kicker">02 · Explore &amp; Book</span>
           <h2>Customers Who Want to Find Good Cafes</h2>
-          <p>Apne area aur date ke best celebration rooms dekhein, compare karein ya 4-digit OTP se bill &amp; invite kholein.</p>
+          <p>Apne area aur date ke best celebration rooms dekhein, compare karein ya 4-digit OTP se booking status &amp; bill dekhein.</p>
         </div>
         <div class="p-cta"><span>Find Good Cafes</span><span>→</span></div>
       </div>
@@ -683,14 +683,14 @@ body.search-focus-mode .site-foot{
 <div class="modal-bg" id="trackBookingModal">
   <div class="modal-box" style="max-width:460px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div><b style="font-size:17px">Track Booking</b><div style="font-size:12px;color:var(--mut)">Status · Bill · Invitation Card</div></div>
+      <div><b style="font-size:17px">Track Booking</b><div style="font-size:12px;color:var(--mut)">Status · Bill</div></div>
       <button type="button" class="btn-s" data-close="trackBookingModal">Close</button>
     </div>
     <div style="display:grid;gap:9px">
       <div><label class="lbl" for="idx_tr_phone">Mobile Number *</label><input id="idx_tr_phone" type="tel" placeholder="10-digit mobile"></div>
       <div><label class="lbl" for="idx_tr_otp">4-Digit OTP *</label><input id="idx_tr_otp" type="tel" maxlength="6" placeholder="WhatsApp confirmation OTP"></div>
     </div>
-    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:12px" id="idxDoTrackBtn">Check Status, Bill &amp; Invite</button>
+    <button type="button" class="btn-cb" style="width:100%;padding:11px;margin-top:12px" id="idxDoTrackBtn">Check Status &amp; Bill</button>
     <div id="idxTrackOut" style="margin-top:12px"></div>
   </div>
 </div>
@@ -1605,23 +1605,10 @@ body.search-focus-mode .site-foot{
           '<div style="padding:4px 0;border-bottom:1px dashed var(--sep)">Balance Due: <b style="color:var(--wn)">₹'+bal.toLocaleString('en-IN')+'</b></div>'+
           payLogHtml+
         '</div>'+
-        '<div style="background:var(--sf2);border:1px solid var(--cb);border-radius:16px;padding:14px;margin-top:10px;text-align:center">'+
-          '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--cb);text-transform:uppercase">Compact Designer Invitation Card</div>'+
-          '<div style="font-size:16px;font-weight:800;margin:4px 0">'+esc(rec.occasion||'Celebration')+' &middot; '+esc(cInfo.name||'')+'</div>'+
-          '<div style="font-size:12px;color:var(--mut)">'+esc(rec.date)+' &middot; '+esc(tmStr)+' &middot; '+esc(rmDisp)+'</div>'+
-          '<div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
-            '<a class="btn-cb" style="padding:8px 12px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">WhatsApp Invite</a>'+
-            '<a class="btn-s" style="padding:8px 12px;border-radius:10px" href="'+esc(mapHref)+'" target="_blank" rel="noopener">Open Maps</a>'+
-            '<button type="button" class="btn-cb" style="padding:8px 12px;border-radius:10px" data-dl-inv="'+idx+'">View &amp; Download Card</button>'+
-          '</div>'+
-          '<div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--sep);text-align:left">'+
-            '<div style="font-size:12px;font-weight:800;margin-bottom:4px">Guest Names ke Alag-Alag Invitation Cards Banayein</div>'+
-            '<div style="font-size:11.5px;color:var(--mut);margin-bottom:6px">Har guest ka naam comma (,) ya nayi line me likhein &mdash; har naam ka alag compact card image ban jayega:</div>'+
-            '<textarea id="invGuestNames_'+idx+'" rows="2" placeholder="e.g. Rahul Sharma, Priya Verma, Aman Gupta" style="width:100%;padding:9px 11px;border-radius:11px;border:1px solid var(--sep);background:var(--bg);color:var(--tx);font-size:13px;resize:vertical"></textarea>'+
-            '<button type="button" class="btn-s" id="genGuestCardsBtn_'+idx+'" style="margin-top:8px;width:100%;background:var(--cb);color:#fff;font-weight:700;padding:9px 12px">Generate Guest Cards</button>'+
-            '<div id="guestCardsGrid_'+idx+'" style="display:grid;gap:10px;margin-top:10px"></div>'+
-          '</div>'+
-        '</div>'
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+          '<a class="btn-cb" style="padding:10px 14px;border-radius:10px;background:#16A34A" href="'+waInv+'" target="_blank" rel="noopener">Share Invite on WhatsApp</a>'+
+          '<a class="btn-s" style="padding:10px 14px;border-radius:10px" href="'+esc(mapHref)+'" target="_blank" rel="noopener">Open Maps</a>'+
+        '</div>'+
       '</div>';
     }).join('');
     if(evHtml)out.innerHTML+='<div style="margin-top:14px">'+evHtml+'</div>';

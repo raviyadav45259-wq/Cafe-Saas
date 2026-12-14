@@ -427,11 +427,6 @@ async function runCustomerTrack(){
       '<div class="bill-row"><span>Total Amount</span><b>₹'+tot.toLocaleString('en-IN')+'</b></div>'+
       '<div class="bill-row"><span>Advance Paid</span><b>₹'+adv.toLocaleString('en-IN')+'</b></div>'+
       '<div class="bill-row"><span>Balance Due</span><b>₹'+bal.toLocaleString('en-IN')+'</b></div>'+
-      '<div class="invite-card" style="margin-top:12px;text-align:center">'+
-        '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2563EB">Customer Invitation Card</div>'+
-        '<h3>'+esc(rec.occasion||'Celebration')+'</h3>'+
-        '<div class="invite-meta"><b>'+esc(rec.cafe_name||(D&&D.cafe)||'')+'</b><br>Date: <b>'+esc(rec.date||dtVal)+'</b>'+(rec.room?' · Room: <b>'+esc(rec.room)+'</b>':'')+'</div>'+
-      '</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
         '<a class="wa-btn" style="margin-top:0" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(inviteMsg)+'">Share Invite on WhatsApp</a>'+
         (mapUrl?'<a class="map-btn" target="_blank" rel="noopener" href="'+esc(mapUrl)+'">Google Maps</a>':'')+
