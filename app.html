@@ -894,7 +894,11 @@ function openBookingForm(prefill){
     '<h2><span><button type="button" data-a="closeSheetSafe" style="padding:5px 10px;font-size:12px;margin-right:6px;background:var(--sf2);color:var(--tx)">← Back</button>'+(editId?'Edit Booking':'Nayi Booking')+'</span> <button type="button" style="padding:6px 12px;font-size:12px;background:rgba(0,122,255,.12);color:var(--blue)" data-a="voice">Voice Fill</button></h2>'+
     '<div class="card"><div class="g2"><div><label style="margin-top:0">Customer Name *</label><input id="f_name" value="'+esc(b.name)+'"></div><div><label style="margin-top:0">Mobile / WhatsApp</label><input id="f_phone" type="tel" value="'+esc(b.phone)+'"></div></div><div id="cust"></div><div class="g2"><div><label>Guests Count</label><input id="f_guests" type="number" placeholder="e.g. 15" value="'+esc(b.guests||'')+'"></div><div><label>Occasion</label><select id="f_occ">'+['Birthday','Anniversary','Kitty / Get-together','Baby shower','Bride to be','Proposal','Others'].map(function(o){return '<option'+((o===b.occ||(o==='Others'&&(b.occ==='Dusra'||b.occ==='Other')))?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div></div>'+
     '<div class="card"><div class="g2"><div><label style="margin-top:0">Date</label><input id="f_date" type="date" value="'+b.date+'"></div><div><label style="margin-top:0">Room</label><select id="f_room">'+S.rooms.map(function(r){return '<option value="'+r.id+'"'+(r.id===b.room?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')+'</select></div></div><div class="g2"><div><label>Start Time</label><input id="f_time" type="time" value="'+hm(b.start)+'"></div><div><label>Duration</label><select id="f_dur">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===b.dur?' selected':'')+'>'+(d/60)+' Hour</option>'}).join('')+'</select></div></div><div id="slots" class="slots"></div><div id="slotCheck"></div></div>'+
-    '<div class="card"><label style="margin-top:0">Decoration Package</label><select id="f_pkg"><option value="">None</option>'+S.packages.map(function(p){return '<option value="'+p.id+'"'+(p.id===b.pkg?' selected':'')+'>'+esc(p.name)+' (₹'+p.price+')</option>'}).join('')+'</select>'+(S.addons.length?'<label>Extra Add-ons</label><div class="chips">'+S.addons.map(function(a){return '<button type="button" data-a="ao" data-i="'+a.id+'">+ '+esc(a.name)+' ₹'+a.price+'</button>'}).join('')+'</div>':'')+'<div class="g3"><div><label>Total ₹</label><input id="f_total" type="number" value="'+tot+'"></div><div><label>Advance ₹</label><input id="f_adv" type="number" value="'+(b.adv||0)+'"></div><div><label>Mode</label><select id="f_mode"><option'+(b.payMode==='UPI'?' selected':'')+'>UPI</option><option'+(b.payMode==='Cash'?' selected':'')+'>Cash</option></select></div></div><div class="g2"><div><label>Discount ₹</label><input id="f_disc" type="number" value="'+(b.disc||0)+'"></div><div><label>Net / Baaki</label><div id="f_net" style="padding:11px;background:var(--bg);border-radius:12px;font-weight:600;font-size:13px"></div></div></div>'+(S.coupons.length?'<div class="row" style="margin-top:8px"><input id="f_cpn" placeholder="Coupon code"><button type="button" data-a="cp">Apply</button></div>':'')+'<label>Notes (Cake name, flavor, balloons — goes to Samaan List)</label><textarea id="f_note" rows="2" placeholder="1kg Chocolate Truffle, Happy Bday Riya">'+esc(b.note)+'</textarea></div>'+
+    '<div class="card"><label style="margin-top:0">Decoration Package</label><select id="f_pkg"><option value="">None</option>'+S.packages.map(function(p){return '<option value="'+p.id+'"'+(p.id===b.pkg?' selected':'')+'>'+esc(p.name)+' (₹'+p.price+')</option>'}).join('')+'</select>'+(S.addons.length?'<label>Extra Add-ons</label><div class="chips">'+S.addons.map(function(a){return '<button type="button" data-a="ao" data-i="'+a.id+'">+ '+esc(a.name)+' ₹'+a.price+'</button>'}).join('')+'</div>':'')+'<div class="g3"><div><label>Total ₹</label><input id="f_total" type="number" value="'+tot+'"></div><div><label>Advance ₹</label><input id="f_adv" type="number" value="'+(b.adv||0)+'"></div><div><label>Mode</label><select id="f_mode"><option'+(b.payMode==='UPI'?' selected':'')+'>UPI</option><option'+(b.payMode==='Cash'?' selected':'')+'>Cash</option></select></div></div><div class="g2"><div><label>Discount ₹</label><input id="f_disc" type="number" value="'+(b.disc||0)+'"></div><div><label>Net / Baaki</label><div id="f_net" style="padding:11px;background:var(--bg);border-radius:12px;font-weight:600;font-size:13px"></div></div></div>'+(S.coupons.length?'<div class="row" style="margin-top:8px"><input id="f_cpn" placeholder="Coupon code"><button type="button" data-a="cp">Apply</button></div>':'')+'<label>Notes (Cake name, flavor, balloons — goes to Samaan List)</label><textarea id="f_note" rows="2" placeholder="1kg Chocolate Truffle, Happy Bday Riya">'+esc(b.note)+'</textarea>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--sep)">'+
+      '<div style="font-size:12.5px"><b>Client Tracking OTP &amp; Link (Optional)</b><div style="font-size:11.5px;color:var(--mut)">On karne par 4-digit OTP banega jisse client status &amp; bill track kar sakega</div></div>'+
+      '<input type="checkbox" id="f_gen_otp"'+((b.otp||/OTP[:\s#-]*\d{4}/i.test(b.note||''))?' checked':'')+'>'+
+    '</div></div>'+
     '<button class="pri" style="margin-top:0" data-a="sv">Save Booking</button>'
   );
   checkSlotUI();updNet();custHint();
@@ -2348,11 +2352,32 @@ document.addEventListener('click',function(e){
     var d=val('f_date'),rm=val('f_room'),st=tmin(val('f_time')),du=+val('f_dur')||120;
     if(hardClashOf(d,rm,st,du,editId)){toast('Slot conflict — select a free slot');return}
     var gross=+val('f_total')||0,disc=Math.min(Math.max(0,+val('f_disc')||0),gross);
+    var wantOtp=!!(document.getElementById('f_gen_otp')&&document.getElementById('f_gen_otp').checked);
     var nb={id:editId||uid(),name:nm,phone:val('f_phone').trim(),guests:val('f_guests').trim(),date:d,room:rm,start:st,dur:du,pkg:val('f_pkg'),occ:val('f_occ'),gross:gross,disc:disc,total:Math.max(0,gross-disc),adv:+val('f_adv')||0,payMode:val('f_mode')||'UPI',note:val('f_note').trim(),status:'confirmed'};
-    if(editId){var old=find(editId);if(old)S.bookings[S.bookings.indexOf(old)]=Object.assign({},old,nb)}
-    else S.bookings.push(nb);
+    var savedBk=nb;
+    if(editId){
+      var old=find(editId);
+      if(old){
+        savedBk=Object.assign({},old,nb);
+        S.bookings[S.bookings.indexOf(old)]=savedBk;
+      }
+    }else{
+      S.bookings.push(savedBk);
+    }
+    var otpInfo=null;
+    if(wantOtp){
+      otpInfo=ensureBookingOtpAndLink(savedBk);
+      if(!/OTP[:\s#-]*\d{4}/i.test(savedBk.note||'')){
+        savedBk.note=(savedBk.note?savedBk.note+' · ':'')+'OTP:'+otpInfo.otp;
+      }
+    }
     if(curLead){var l2=S.leads.find(function(x){return x.id===curLead});if(l2)l2.won=1;curLead=null}
-    save();date=d;editId=null;closeSh();render();toast('Booking saved');
+    save();date=d;editId=null;closeSh();render();
+    if(otpInfo){
+      toast('Booking saved · Tracking OTP: '+otpInfo.otp);
+    }else{
+      toast('Booking saved');
+    }
   }
   else if(a==='vip'&&b){
     var vis=custVisits(b),totSpent=vis.reduce(function(s,x){return s+recd(x)},0);
@@ -2363,13 +2388,44 @@ document.addEventListener('click',function(e){
     var x=b.status==='cancelled';
     openSh('<h2>'+esc(b.name)+'</h2><div class="g2">'+
       (!x&&!b.t0?'<button class="pri" style="margin:0" data-a="ps" data-i="'+b.id+'">Start Party Timer</button>':'')+
-      '<button data-a="ed" data-i="'+b.id+'">Edit Booking</button>'+
+      '<button data-a="ed" data-i="'+b.id+'">Edit Booking</button><button data-a="genOtp" data-i="'+b.id+'">'+((b.otp||/OTP[:\s#-]*\d{4}/i.test(b.note||''))?'Tracking OTP / Link':'Generate Tracking OTP')+'</button>'+
       (!x?'<button class="wa" data-a="wr" data-i="'+b.id+'">Reminder WA</button><button class="wa" data-a="wp" data-i="'+b.id+'">Payment UPI WA</button><button data-a="rpdf" data-i="'+b.id+'">Receipt PDF</button><button class="wa" data-a="wv" data-i="'+b.id+'">Review WA</button>':'')+
       (b.phone?'<button data-a="sc" data-i="'+b.id+'">Save Contact</button>':'')+
       (!x?'<button style="color:var(--red)" data-a="cx" data-i="'+b.id+'">Cancel Booking</button>':'<button data-a="re" data-i="'+b.id+'">Restore Booking</button>')+
       '</div>');
   }
   else if(a==='ed'&&b){editId=b.id;openBookingForm()}
+  else if(a==='genOtp'&&b){
+    var infoOtp=ensureBookingOtpAndLink(b);
+    if(!/OTP[:\s#-]*\d{4}/i.test(b.note||'')){
+      b.note=(b.note?b.note+' · ':'')+'OTP:'+infoOtp.otp;
+    }
+    save();render();
+    var waShareTxt=fillTpl(S.tpl.c,b)+'\n\nTracking OTP: *'+infoOtp.otp+'*\nTrack Booking & Bill:\n'+infoOtp.link;
+    openSh(
+      '<h2>Client Tracking OTP</h2>'+
+      '<div class="card" style="text-align:center">'+
+        '<small style="color:var(--mut);font-weight:700">4-DIGIT TRACKING OTP</small>'+
+        '<div style="font-size:32px;font-weight:800;letter-spacing:6px;color:var(--blue);margin:6px 0">'+esc(infoOtp.otp)+'</div>'+
+        '<div style="font-size:12.5px;color:var(--mut)">Mobile: <b>'+esc(b.phone||'Number add karein')+'</b> · Date: <b>'+esc(b.date)+'</b></div>'+
+      '</div>'+
+      '<label style="margin-top:8px">Customer Tracking Link</label>'+
+      '<input id="manTrLinkInp" type="text" readonly value="'+esc(infoOtp.link)+'" style="font-size:12px">'+
+      '<div class="g2" style="margin-top:12px">'+
+        '<button type="button" id="copyManTrBtn">Copy Link</button>'+
+        '<button type="button" class="pri wa" style="margin:0" id="waManTrBtn">Send on WhatsApp</button>'+
+      '</div>'
+    );
+    var cpB=document.getElementById('copyManTrBtn');
+    if(cpB)cpB.onclick=function(){
+      var inp=document.getElementById('manTrLinkInp');
+      if(inp)inp.select();
+      if(navigator.clipboard)navigator.clipboard.writeText(infoOtp.link).catch(function(){});
+      toast('Tracking link & OTP copied!');
+    };
+    var waB=document.getElementById('waManTrBtn');
+    if(waB)waB.onclick=function(){sendWA(b.phone,waShareTxt);};
+  }
   else if(a==='wc'&&b){
     markAct('Sent WA confirm','waSent');
     var info=ensureBookingOtpAndLink(b);save();
