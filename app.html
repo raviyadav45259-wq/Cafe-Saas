@@ -844,7 +844,8 @@ function vSet(){
     '<div class="card"><h2>Custom Festivals</h2>'+S.fest.map(function(f){return '<div class="li"><span>'+esc(f.name)+' — '+dlabel(f.date)+'</span><button style="color:var(--red)" data-a="rf" data-i="'+f.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_fn" placeholder="Festival"><input id="n_fd" type="date" style="max-width:145px"><button data-a="af">Add</button></div></div></div>';
 
   return hd+'<div class="card"><h2>Bulk Data Import</h2><p class="hint">Format per line: YYYY-MM-DD, Name, Phone, Occasion, Amount</p><textarea id="imp" rows="4" placeholder="2025-12-14, Rohit, 9876543210, Birthday, 3500"></textarea><button class="pri" data-a="im">Import Bookings</button></div>'+
-    '<div class="card"><h2>Export &amp; Backup</h2><div class="g2"><button data-a="xl">Excel (.xlsx)</button><button data-a="bk">Backup JSON</button></div><label>Restore Backup JSON</label><textarea id="bk_in" rows="2"></textarea><button style="width:100%;margin-top:6px" data-a="rs">Restore</button></div>'+
+    '<div class="card"><h2>Export &amp; Backup</h2>'+bkStatusHtml()+'<div class="g2"><button data-a="xl">Excel (.xlsx)</button><button data-a="bk">Backup JSON</button></div><label>Restore: Backup file chunein</label><input id="bk_file" type="file" accept=".json,application/json" style="padding:8px"><details style="margin-top:8px"><summary style="font-size:12.5px;color:var(--mut)">Ya JSON paste karein</summary><textarea id="bk_in" rows="2"></textarea><button style="width:100%;margin-top:6px" data-a="rs">Restore</button></details></div>'+
+    '<div class="card"><h2>Request Alerts</h2><p class="hint">'+alertStatusText()+'</p><button class="pri" style="margin:0" data-a="notifOn">Alerts ON karein</button></div>'+
     '<div class="grp"><div class="grow tap" data-a="openWiz"><span style="color:var(--blue);font-weight:600">Run Setup Wizard Again</span><span class="chev">›</span></div><div class="grow tap" data-a="resetData"><span style="color:var(--red);font-weight:600">Reset All Data</span></div><div class="grow tap" data-a="logout"><span style="color:var(--red);font-weight:600">Logout</span></div></div></div>';
 }
 
@@ -1041,6 +1042,7 @@ function exportExcel(){
     function sh(n,rows){X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(rows),n)}
     sh('Bookings',[['Date','Time','Name','Phone','Guests','Room','Occasion','Total','Advance','Paid','Mode','Status','Note']].concat(S.bookings.map(function(b){return[b.date,t12(b.start),b.name,b.phone||'',b.guests||'',room(b.room).name,b.occ||'',b.total,b.adv||0,recd(b),b.payMode||'UPI',b.status,b.note||'']})));
     sh('Leads',[['Date','Name','Phone','Occasion','Source','Status']].concat(S.leads.map(function(l){return[l.date,l.name,l.phone||'',l.occ,l.src,lst(l)]})));
+    sh('Events',[['Event Date','Client','Phone','Address','Decor','Budget','Costing','Received','Due','Status','Invoice No']].concat((S.events||[]).filter(function(x){return x&&!evIsPendingReq(x)}).map(function(x){var m=calcEvMetrics(x);return[x.eventDate||'',x.clientName||'',x.clientPhone||'',x.clientAddr||'',x.decorSummary||'',m.budget,x.costing||0,x.paid||0,m.due,x.status||'',x.invNo||'']})));
     sh('Expenses',[['Date','Category','Amount','Mode','Note']].concat(S.exp.map(function(x){return[x.date,x.cat,x.amt,x.mode||'Cash',x.note||'']})));
     fileOut(new Blob([X.write(wb,{type:'array',bookType:'xlsx'})]),'Cafe-Data-'+ymd(new Date())+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   };
@@ -1195,7 +1197,7 @@ async function refreshEvLeads(){
     S.events=add.concat(S.events||[]);
     try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
     if(typeof renderEventMode==='function')renderEventMode();
-    toast('🔔 Naya client request aaya hai');
+    notifyOwner('New Event Request · '+(add[0].clientName||'Client'),(add[0].eventDate?dlabel(add[0].eventDate)+' · ':'')+'Naya client request aaya hai');
   }catch(e){}finally{_evPoll=false}
 }
 setInterval(refreshEvLeads,20000);
@@ -2320,8 +2322,9 @@ document.addEventListener('click',function(e){
     });save();render();toast(cnt+' bookings imported');
   }
   else if(a==='xl'){exportExcel()}
-  else if(a==='bk'){fileOut(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'Party-Diary-Backup-'+ymd(new Date())+'.json','application/json')}
-  else if(a==='rs'){try{var d3=JSON.parse(val('bk_in'));if(!d3.rooms||!d3.bookings)throw 0;S=d3;save();render();toast('Restored')}catch(err){toast('Invalid JSON')}}
+  else if(a==='bk'){S.lastBackup=Date.now();save();fileOut(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'Party-Diary-Backup-'+ymd(new Date())+'.json','application/json');toast('Backup ban gaya');if(setSub==='data')render()}
+  else if(a==='notifOn'){enableAlerts()}
+  else if(a==='rs'){try{restoreBackup(JSON.parse(val('bk_in')))}catch(err){toast('Invalid JSON')}}
   else if(a==='resetData'){if(prompt('Type RESET to wipe all data:')==='RESET'){S=emptyState(S.cafe);save();setSub=null;render();toast('Data reset')}}
   else if(a==='openReqs'){openReqsSheet()}
   else if(a==='testNotif'){showIosNotif('New Booking Request · Rohit Sharma','Tomorrow 6:00 PM · Est ₹3,500 (Test)')}
@@ -2393,6 +2396,58 @@ document.addEventListener('click',function(e){
 
 
 function pubUrl(){return location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'book.html'+(UID?'?c='+UID:'')}
+function bkStatusHtml(){
+  var t=+S.lastBackup||0,days=t?Math.floor((Date.now()-t)/864e5):null;
+  var txt=t?('Last backup: '+(days===0?'aaj':days+' din pehle')):'Abhi tak backup nahi liya';
+  var bad=(!t||days>7);
+  return '<p class="hint" style="font-weight:700;color:'+(bad?'var(--red)':'var(--green)')+'">'+txt+(bad?' — ab Backup JSON le lein':'')+'</p>';
+}
+function restoreBackup(d){
+  if(!d||!Array.isArray(d.rooms)||!Array.isArray(d.bookings)){toast('Ye backup file sahi nahi hai');return}
+  var ev=Array.isArray(d.events)?d.events.length:0;
+  if(!confirm('Restore karein?\nBackup me '+d.bookings.length+' bookings, '+ev+' events hain.\nAbhi ka saara data badal jayega (Undo se wapas aa sakta hai).'))return;
+  snapUndo();S=d;ensure();save();render();if(typeof renderEventMode==='function')renderEventMode();toast('Backup restore ho gaya');
+}
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||t.id!=='bk_file'||!t.files||!t.files[0])return;
+  var fr=new FileReader();
+  fr.onload=function(){try{restoreBackup(JSON.parse(fr.result))}catch(err){toast('Invalid backup file')}t.value=''};
+  fr.readAsText(t.files[0]);
+});
+function pendingCount(){
+  var n=(typeof REQS!=='undefined'&&REQS?REQS.length:0);
+  try{n+=(S.events||[]).filter(function(x){return x&&evIsPendingReq(x)}).length}catch(e){}
+  return n;
+}
+function updateBadge(){
+  var n=pendingCount();
+  try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
+  try{document.title=(n?'('+n+') ':'')+'Party Room Diary'}catch(e){}
+}
+function alertStatusText(){
+  if(!('Notification' in window))return 'Is browser me alerts support nahi hain. App khula ho tab request aate hi awaaz aur popup aata hai.';
+  var p=Notification.permission;
+  var base=p==='granted'?'Alerts ON hain.':p==='denied'?'Alerts blocked hain — phone Settings me is app/site ko Allow karein.':'Alerts abhi OFF hain.';
+  return base+' App khula ya background me ho tab nayi request par popup aur awaaz aayegi. App poori band ho to server push chahiye (abhi nahi).';
+}
+function enableAlerts(){
+  if(!('Notification' in window)){toast('Alerts support nahi');return}
+  Notification.requestPermission().then(function(p){
+    toast(p==='granted'?'Alerts ON ho gaye':p==='denied'?'Blocked — phone Settings me Allow karein':'Alerts allow nahi hue');
+    if(setSub==='data')render();
+  });
+}
+function notifyOwner(title,msg){
+  showIosNotif(title,msg);updateBadge();
+  try{
+    if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){
+      var opt={body:msg,icon:'icon-owner-192.png',tag:'pr-req',renotify:true};
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification(title,opt)}).catch(function(){try{new Notification(title,opt)}catch(e){}})}
+      else new Notification(title,opt);
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){updateBadge()}});
 function playAppleChime(){
   try{var ctx=new(window.AudioContext||window.webkitAudioContext)();[880,1174.66].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.001,ctx.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.14,ctx.currentTime+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.11+.32);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.11);o.stop(ctx.currentTime+i*.11+.35)})}catch(e){}
 }
@@ -2454,8 +2509,9 @@ async function loadRequests(notifyNew){
     var oldIds=REQS.map(function(x){return x.id});
     REQS=r.data;
     if(notifyNew&&REQS.length&&oldIds.indexOf(REQS[0].id)<0){
-      showIosNotif('New Booking Request · '+REQS[0].name,dlabel(REQS[0].date)+' '+t12(REQS[0].start)+' · Est ₹'+(REQS[0].est_total||0));
+      notifyOwner('New Booking Request · '+REQS[0].name,dlabel(REQS[0].date)+' '+t12(REQS[0].start)+' · Est ₹'+(REQS[0].est_total||0));
     }
+    updateBadge();
     if(tab==='today')render();
   }catch(e){}
 }
@@ -2652,7 +2708,7 @@ async function boot(){
       sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
         var nr=payload.new;if(!nr||nr.status!=='pending')return;
         if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
-        showIosNotif('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
+        notifyOwner('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
         if(tab==='today')render();
       }).subscribe();
     }catch(e){}
