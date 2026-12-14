@@ -197,7 +197,15 @@ nav button.on{color:var(--blue)}
 #undo.s{display:flex}#undo button{background:var(--blue);color:#fff;padding:5px 12px;border-radius:99px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:136px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw;text-align:center}
 #toast.s{opacity:1}
-#eventModeWrap button,#modeSwitchBar button{min-height:44px;font-weight:700}
+#eventModeWrap button,#modeSwitchBar button,#personalModeWrap button{min-height:44px;font-weight:700}
+.mrow{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+.mrow .mnav{margin:0;padding:0;width:40px;min-width:40px;flex:0 0 40px;font-size:18px;border-radius:10px}
+.mrow .mpick{flex:1 1 auto;min-width:0;width:auto;margin:0;padding:6px 8px;font-size:13px;text-align:center}
+.mrow .mlink{margin:0;flex:0 0 auto;width:auto;padding:0 12px;font-size:12.5px;white-space:nowrap;border-radius:10px}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--sep)}
+.prow:last-child{border-bottom:0}
+.pbar{height:7px;border-radius:99px;background:var(--bg);margin:4px 0 10px}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--red)}
 #eventModeWrap button:not(.pri):not([style*="background:var(--green)"]):not([style*="background:var(--blue)"]):not([style*="background:var(--purple)"]){color:var(--tx);border:1.5px solid #475569;background:var(--sf)}
 .skel{border-radius:14px;background:linear-gradient(90deg,var(--bg) 25%,var(--sep) 50%,var(--bg) 75%);background-size:200% 100%;animation:skel 1.2s infinite}
 @keyframes skel{to{background-position:-200% 0}}
@@ -287,10 +295,12 @@ nav button.on{color:var(--blue)}
   <div style="display:flex;gap:6px;flex:1">
     <button type="button" id="modeCafeBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--blue);color:#fff;cursor:pointer">Cafe Mode</button>
     <button type="button" id="modeEventBtn" style="flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--bg);color:var(--tx);cursor:pointer">Event Mode</button>
+    <button type="button" id="modePersonalBtn" style="display:none;flex:1;padding:9px 12px;border-radius:11px;border:0;font-weight:700;font-size:13px;background:var(--bg);color:var(--tx);cursor:pointer">Personal</button>
   </div>
   <button type="button" id="quickGuideBtn" style="padding:8px 12px;border-radius:10px;border:1.5px solid #475569;background:var(--bg);color:var(--tx);font-size:15px;font-weight:800;cursor:pointer;min-width:44px" aria-label="Quick Guide">?</button>
 </div>
 <div id="eventModeWrap" style="display:none"></div>
+<div id="personalModeWrap" style="display:none"></div>
 <main id="app">
 <p class="empty">Live data load ho raha hai…</p></main>
 
@@ -368,6 +378,7 @@ function ensure(){
     if(!Array.isArray(S[k]))S[k]=Array.isArray(def[k])?def[k]:[];
     if(k!=='gallery')S[k]=S[k].filter(function(item){return item&&typeof item==='object';});
   });
+  if(!Array.isArray(S.personalTx))S.personalTx=[];
   var tdSafe=ymd(new Date());
   S.bookings.forEach(function(b){if(!b.date)b.date=tdSafe;if(typeof b.start!=='number')b.start=1080;if(typeof b.dur!=='number')b.dur=120;});
   S.leads.forEach(function(l){if(!l.date)l.date=tdSafe;if(!l.src)l.src='WhatsApp';});
@@ -398,6 +409,7 @@ function save(){
       var pl={cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()};
       if(sd){
         if(sd.modes!==undefined){pl.data.modes=sd.modes;S.modes=sd.modes}
+        if(sd.personal!==undefined){pl.data.personal=sd.personal;S.personal=sd.personal}
         if(sd.featured!==undefined)pl.data.featured=sd.featured;
       }
       return sb.from('cafe_data').upsert(pl).then(function(r){
@@ -843,7 +855,7 @@ function vSet(){
     '<div class="card"><h2>Rooms</h2>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red)" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_room" placeholder="New room"><button data-a="ar">Add</button></div></div>'+
     '<div class="card"><h2>Public Booking Link &amp; Standee</h2><p class="hint">Instagram bio ya reception counter ke liye link aur printable QR Standee.</p><div class="g2"><button class="pri" style="margin:0" data-a="copyPub">Copy Public Link</button><button data-a="qrStandee">QR Standee PNG</button></div></div>'+
     '<div class="card"><h2>Cafe Photo Gallery (Max 5)</h2><p class="hint">Public booking page par swipe gallery me dikhengi.</p><div class="chips">'+(S.gallery||[]).map(function(u,idx){return '<div style="position:relative"><img src="'+u+'" style="width:76px;height:56px;object-fit:cover;border-radius:10px"><button data-a="gdel" data-i="'+idx+'" style="position:absolute;top:-5px;right:-5px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:11px">×</button></div>'}).join('')+'</div>'+((S.gallery||[]).length<5?'<input id="gal_add" type="file" accept="image/*" style="margin-top:8px">':'')+'</div>'+
-    '<div class="card"><h2>Decoration Packages (Photo, Hours &amp; Details)</h2>'+S.packages.map(function(p){var pd=+p.dur||120;return '<div style="border-bottom:1px solid var(--sep);padding:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(p.name)+' — ₹'+p.price+' ('+(pd/60)+'h)</b><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></div><div class="row" style="margin-top:6px"><small style="color:var(--mut);font-weight:600">Fixed Time:</small><select data-pkdur="'+p.id+'" style="max-width:125px;padding:7px 10px;font-size:13px">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===pd?' selected':'')+'>'+(d/60)+' Hour'+(d===60?'':'s')+'</option>'}).join('')+'</select></div><textarea data-pkd="'+p.id+'" rows="2" placeholder="Package me kya-kya milega (public page par dikhega)" style="margin-top:6px;font-size:13px">'+esc(p.desc||'')+'</textarea>'+(p.img?'<div class="lg"><img src="'+p.img+'"><button data-a="pkix" data-i="'+p.id+'" style="font-size:12px">Remove Photo</button></div>':'<input type="file" accept="image/*" data-pki="'+p.id+'" style="margin-top:6px;font-size:12.5px">')+'</div>'}).join('')+'<div class="row" style="margin-top:10px"><input id="n_pn" placeholder="Package name"><select id="n_pdur" style="max-width:95px">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===120?' selected':'')+'>'+(d/60)+'h</option>'}).join('')+'</select><input id="n_pp" type="number" placeholder="Rs" style="max-width:82px"><button data-a="ap">Add</button></div></div>'+
+    '<div class="card"><h2>Decoration Packages (Photo, Hours &amp; Details)</h2>'+S.packages.map(function(p){var pd=+p.dur||120;return '<div style="border-bottom:1px solid var(--sep);padding:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(p.name)+' — ₹'+p.price+' ('+(pd/60)+'h)</b><span style="display:flex;gap:6px"><button style="padding:5px 9px;font-size:12px" data-a="pke" data-i="'+p.id+'">Edit</button><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></span></div><div class="row" style="margin-top:6px"><small style="color:var(--mut);font-weight:600">Fixed Time:</small><select data-pkdur="'+p.id+'" style="max-width:125px;padding:7px 10px;font-size:13px">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===pd?' selected':'')+'>'+(d/60)+' Hour'+(d===60?'':'s')+'</option>'}).join('')+'</select></div><textarea data-pkd="'+p.id+'" rows="2" placeholder="Package me kya-kya milega (public page par dikhega)" style="margin-top:6px;font-size:13px">'+esc(p.desc||'')+'</textarea>'+(p.img?'<div class="lg"><img src="'+p.img+'"><button data-a="pkix" data-i="'+p.id+'" style="font-size:12px">Remove Photo</button></div>':'<input type="file" accept="image/*" data-pki="'+p.id+'" style="margin-top:6px;font-size:12.5px">')+'</div>'}).join('')+'<div class="row" style="margin-top:10px"><input id="n_pn" placeholder="Package name"><select id="n_pdur" style="max-width:95px">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===120?' selected':'')+'>'+(d/60)+'h</option>'}).join('')+'</select><input id="n_pp" type="number" placeholder="Rs" style="max-width:82px"><button data-a="ap">Add</button></div></div>'+
     '<div class="card"><h2>Extra Add-ons</h2>'+S.addons.map(function(a){return '<div class="li"><span>'+esc(a.name)+' — ₹'+a.price+'</span><button style="color:var(--red)" data-a="ra" data-i="'+a.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_an" placeholder="Add-on"><input id="n_ap2" type="number" placeholder="Rs" style="max-width:90px"><button data-a="aa">Add</button></div></div></div>';
 
   if(setSub==='wa') return hd+'<div class="card"><h2>WhatsApp Templates</h2><p class="hint">Tag tap karo to message me jud jayega, neeche live WhatsApp preview dikhega.</p>'+
@@ -1212,6 +1224,10 @@ async function refreshEvLeads(){
         enforceModes();
         toast('Aapka plan access update hua: '+(nm==='both'?'Cafe + Event':nm==='cafe'?'Sirf Cafe Mode':'Sirf Event Mode'));
       }
+    }
+    if(d&&typeof d==='object'){
+      var np=(d.personal===true||d.personal==='true'||d.personal===1);
+      if(np!==personalOn()){S.personal=np;try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}enforceModes();toast(np?'Personal Mode ON ho gaya':'Personal Mode band kar diya gaya')}
     }
     if(!d||!Array.isArray(d.events))return;
     var have={};(S.events||[]).forEach(function(x){have[String(x.id)]=1});
@@ -1691,14 +1707,12 @@ function renderEventMode(){
 
   wrap.innerHTML=
     '<div class="card" style="padding:12px 14px">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'+
-        '<div><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Month: '+esc(evMonth||'All')+'</div></div>'+
-        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
-          '<button type="button" id="evMonthPrev" style="margin:0;padding:7px 10px;font-size:14px;border-radius:10px">‹</button>'+
-          '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" style="width:auto;padding:6px 9px;font-size:12px">'+
-          '<button type="button" id="evMonthNext" style="margin:0;padding:7px 10px;font-size:14px;border-radius:10px">›</button>'+
-          '<button type="button" class="pri" style="margin:0;padding:7px 11px;font-size:12px" id="copyEvLinkBtn">Client Link</button>'+
-        '</div>'+
+      '<div style="margin-bottom:9px"><b style="font-size:16px">'+esc(br.name)+' · Event Business</b><div style="font-size:11.5px;color:var(--mut)">Month: '+esc(evMonth||'All')+'</div></div>'+
+      '<div class="mrow">'+
+        '<button type="button" id="evMonthPrev" class="mnav">‹</button>'+
+        '<input type="month" id="evMonthPick" value="'+esc(evMonth)+'" class="mpick">'+
+        '<button type="button" id="evMonthNext" class="mnav">›</button>'+
+        '<button type="button" class="pri mlink" id="copyEvLinkBtn">Client Link</button>'+
       '</div>'+
     '</div>'+
     bodyHtml;
@@ -1799,6 +1813,95 @@ function renderEventMode(){
   };
 }
 
+
+/* ===== PERSONAL MODE (private income / kharcha tracker) ===== */
+var perMonth=ymd(new Date()).slice(0,7);
+var PER_EXP_CATS=['Khana / Chai','Petrol / Travel','Shopping','Bills / Recharge','Rent / EMI','Health','Ghoomna / Movie','Ghar / Family','Udhaar diya','Dusra'];
+var PER_INC_CATS=['Salary','Business se','Udhaar wapas','Gift','Dusra'];
+function perFmt(n){return '₹'+(Math.round(+n||0)).toLocaleString('en-IN')}
+function perShift(d){var p=perMonth.split('-'),y=+p[0],m=+p[1]-1+d;y+=Math.floor(m/12);m=((m%12)+12)%12;perMonth=y+'-'+String(m+1).padStart(2,'0');renderPersonal()}
+function openPerForm(type){
+  var isInc=type==='in',cats=isInc?PER_INC_CATS:PER_EXP_CATS;
+  var _d=ymd(new Date());
+  openSh(
+    '<h2>'+(isInc?'Income Add Karein':'Kharcha Add Karein')+'</h2>'+
+    '<label>'+(isInc?'Paisa kahan se aaya? *':'Kispe kharcha kiya? *')+'</label><input id="pr_t" placeholder="'+(isInc?'e.g. Salary, Client payment':'e.g. Petrol, Chai, Mobile recharge')+'">'+
+    '<div class="g2"><div><label>Amount (₹) *</label><input id="pr_a" type="number" inputmode="decimal" placeholder="0"></div>'+
+    '<div><label>Date</label><input id="pr_d" type="date" value="'+_d+'"></div></div>'+
+    '<label>Category</label><select id="pr_c">'+cats.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select>'+
+    '<label>Kahan kharcha hua / Note (optional)</label><input id="pr_n" placeholder="e.g. Reliance Mart, Zomato, Friend ke saath">'+
+    '<button type="button" class="pri" id="prSaveBtn">Save</button>'
+  );
+  var b=document.getElementById('prSaveBtn');
+  if(b)b.onclick=function(){
+    var t=(document.getElementById('pr_t').value||'').trim();
+    var a=+(document.getElementById('pr_a').value||0)||0;
+    if(!t||a<=0){toast('Title aur amount daalein');return}
+    var dt=document.getElementById('pr_d').value||_d;
+    if(!Array.isArray(S.personalTx))S.personalTx=[];
+    S.personalTx.unshift({id:uid(),type:isInc?'in':'out',title:t,amount:a,date:dt,cat:document.getElementById('pr_c').value,note:(document.getElementById('pr_n').value||'').trim()});
+    if(dt.slice(0,7)!==perMonth)perMonth=dt.slice(0,7);
+    save();closeSh();renderPersonal();toast(isInc?'Income add hui':'Kharcha add hua');
+  };
+  var f=document.getElementById('pr_t');if(f)setTimeout(function(){f.focus()},250);
+}
+function renderPersonal(){
+  var wrap=document.getElementById('personalModeWrap');
+  if(!wrap)return;
+  if(!S){wrap.innerHTML='<div class="skel" style="height:110px"></div>';return}
+  if(!Array.isArray(S.personalTx))S.personalTx=[];
+  var tx=S.personalTx.filter(function(x){return x&&String(x.date||'').indexOf(perMonth)===0}).sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+  var inc=0,out=0,cat={};
+  tx.forEach(function(x){var a=+x.amount||0;if(x.type==='in')inc+=a;else{out+=a;cat[x.cat||'Dusra']=(cat[x.cat||'Dusra']||0)+a}});
+  var bal=inc-out;
+  var opening=0;
+  S.personalTx.forEach(function(x){if(x&&String(x.date||'').slice(0,7)<perMonth){opening+=(x.type==='in'?1:-1)*(+x.amount||0)}});
+  var closing=opening+bal;
+  function sgn(n){return (n<0?'−':'')+perFmt(Math.abs(n))}
+  var catKeys=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]});
+  var catHtml=catKeys.length?catKeys.map(function(k){
+    var pc=out?Math.round(cat[k]/out*100):0;
+    return '<div style="font-size:12.5px;display:flex;justify-content:space-between"><span>'+esc(k)+' <span style="color:var(--mut)">('+pc+'%)</span></span><b>'+perFmt(cat[k])+'</b></div><div class="pbar"><i style="width:'+pc+'%"></i></div>';
+  }).join(''):'<p class="empty" style="padding:14px">Is mahine koi kharcha nahi.</p>';
+  var listHtml=tx.length?tx.map(function(x){
+    var isIn=x.type==='in';
+    return '<div class="prow"><div style="min-width:0"><b style="font-size:14px">'+esc(x.title||'')+'</b><div style="font-size:11.5px;color:var(--mut)">'+esc(dlabel(x.date))+' · '+esc(x.cat||'')+(x.note?' · '+esc(x.note):'')+'</div></div>'+
+      '<div style="display:flex;align-items:center;gap:8px;flex:0 0 auto"><b style="color:var(--'+(isIn?'green':'red')+')">'+(isIn?'+':'−')+perFmt(x.amount)+'</b><button type="button" data-perdel="'+esc(x.id)+'" style="margin:0;padding:0;width:34px;min-height:34px;font-size:13px;border-radius:9px" aria-label="Delete">✕</button></div></div>';
+  }).join(''):'<p class="empty">Is mahine koi entry nahi. Upar se Income ya Kharcha add karein.</p>';
+  wrap.innerHTML=
+    '<div class="card" style="padding:12px 14px">'+
+      '<div style="margin-bottom:9px"><b style="font-size:16px">Personal Hisaab</b><div style="font-size:11.5px;color:var(--mut)">Sirf aapko dikhta hai · Month: '+esc(perMonth)+'</div></div>'+
+      '<div class="mrow"><button type="button" id="perPrev" class="mnav">‹</button><input type="month" id="perPick" value="'+esc(perMonth)+'" class="mpick"><button type="button" id="perNext" class="mnav">›</button></div>'+
+    '</div>'+
+    '<div class="g2" style="margin-bottom:12px">'+
+      '<button type="button" class="pri" id="perAddIn" style="margin:0;background:var(--green)">+ Income</button>'+
+      '<button type="button" class="pri" id="perAddOut" style="margin:0;background:var(--red)">+ Kharcha</button>'+
+    '</div>'+
+    '<div class="card"><h2>Monthly Report</h2>'+
+      '<div class="g2" style="margin-bottom:10px">'+
+        '<div style="background:var(--bg);border-radius:14px;padding:12px"><div style="font-size:12px;color:var(--mut)">Total Income</div><b style="font-size:20px;color:var(--green)">'+perFmt(inc)+'</b></div>'+
+        '<div style="background:var(--bg);border-radius:14px;padding:12px"><div style="font-size:12px;color:var(--mut)">Total Kharcha</div><b style="font-size:20px;color:var(--red)">'+perFmt(out)+'</b></div>'+
+      '</div>'+
+      '<div style="background:var(--bg);border-radius:14px;padding:12px;margin-bottom:10px"><div style="font-size:12px;color:var(--mut)">Is mahine ka Bacha (Income − Kharcha)</div><b style="font-size:20px;color:var(--'+(bal>=0?'green':'red')+')">'+sgn(bal)+'</b></div>'+
+      '<div class="g2"><div style="background:var(--bg);border-radius:14px;padding:12px"><div style="font-size:12px;color:var(--mut)">Pichle mahine tak ka Bacha</div><b style="font-size:17px">'+sgn(opening)+'</b></div>'+
+      '<div style="background:var(--bg);border-radius:14px;padding:12px"><div style="font-size:12px;color:var(--mut)">Total Savings (abhi)</div><b style="font-size:17px;color:var(--'+(closing>=0?'green':'red')+')">'+sgn(closing)+'</b></div></div>'+
+    '</div>'+
+    '<div class="card"><h2>Kispe kitna kharcha</h2>'+catHtml+'</div>'+
+    '<div class="card"><h2>Saari Entries ('+tx.length+')</h2>'+listHtml+'</div>';
+  var mp=document.getElementById('perPick');if(mp)mp.onchange=function(){if(!this.value)return;perMonth=this.value;renderPersonal()};
+  document.getElementById('perPrev').onclick=function(){perShift(-1)};
+  document.getElementById('perNext').onclick=function(){perShift(1)};
+  document.getElementById('perAddIn').onclick=function(){openPerForm('in')};
+  document.getElementById('perAddOut').onclick=function(){openPerForm('out')};
+  wrap.onclick=function(e){
+    var d=e.target.closest('[data-perdel]');
+    if(d){snapUndo();S.personalTx=S.personalTx.filter(function(x){return String(x.id)!==String(d.dataset.perdel)});save();renderPersonal();}
+  };
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#modePersonalBtn')&&personalOn()){dashMode='personal';applyDashMode()}
+});
+function personalOn(){return !!(S&&(S.personal===true||S.personal==='true'||S.personal===1))}
 function ownerModes(){var m=(typeof S!=='undefined'&&S)?S.modes:'';return (m==='cafe'||m==='event')?m:'both'}
 function enforceModes(){
   var om=ownerModes();
@@ -1807,7 +1910,11 @@ function enforceModes(){
   if(eB)eB.style.display=(om==='cafe')?'none':'';
   var pb=document.querySelector('[data-a="pubOpen"]');
   if(pb)pb.style.display=(om==='event')?'none':'';
+  var pB=document.getElementById('modePersonalBtn');
+  if(pB)pB.style.display=personalOn()?'':'none';
+  if(dashMode==='personal'&&!personalOn()){dashMode=(om==='event')?'event':'cafe';if(typeof applyDashMode==='function')applyDashMode();}
   var want=(om==='cafe')?'cafe':(om==='event')?'event':null;
+  if(dashMode==='personal'&&personalOn())want=null;
   if(want&&typeof dashMode!=='undefined'&&dashMode!==want){dashMode=want;if(typeof applyDashMode==='function')applyDashMode();}
 }
 function syncEvDock(){
@@ -1839,15 +1946,22 @@ function applyDashMode(){
   var bcEl=document.getElementById('bc');
   var cBtn=document.getElementById('modeCafeBtn'),eBtn=document.getElementById('modeEventBtn');
   if(bar)bar.style.display='flex';
+  var isPer=(dashMode==='personal');
   var isEv=(dashMode==='event');
-  if(cBtn){cBtn.style.background=isEv?'var(--bg)':'var(--blue)';cBtn.style.color=isEv?'var(--tx)':'#fff';}
+  var isCafe=!isEv&&!isPer;
+  var pBtn=document.getElementById('modePersonalBtn'),perWrap=document.getElementById('personalModeWrap');
+  if(cBtn){cBtn.style.background=isCafe?'var(--blue)':'var(--bg)';cBtn.style.color=isCafe?'#fff':'var(--tx)';}
   if(eBtn){eBtn.style.background=isEv?'var(--purple)':'var(--bg)';eBtn.style.color=isEv?'#fff':'var(--tx)';}
+  if(pBtn){pBtn.style.display=personalOn()?'':'none';pBtn.style.background=isPer?'var(--green)':'var(--bg)';pBtn.style.color=isPer?'#fff':'var(--tx)';}
   if(evWrap)evWrap.style.display=isEv?'block':'none';
-  if(mainApp){mainApp.style.display=isEv?'none':'block';}
-  if(navEl)navEl.style.display=isEv?'none':'';
-  if(trEl)trEl.style.display=isEv?'none':'';
-  if(bcEl)bcEl.style.display=isEv?'none':'';
+  if(perWrap)perWrap.style.display=isPer?'block':'none';
+  if(mainApp){mainApp.style.display=isCafe?'block':'none';}
+  if(navEl)navEl.style.display=isCafe?'':'none';
+  if(trEl)trEl.style.display=isCafe?'':'none';
+  if(bcEl)bcEl.style.display=isCafe?'':'none';
   if(isEv&&typeof renderEventMode==='function')renderEventMode();
+  if(isPer)renderPersonal();
+  try{syncEvDock()}catch(e){}
 }
 
 
@@ -2355,6 +2469,22 @@ document.addEventListener('click',function(e){
   else if(a==='ar'){var rn=val('n_room').trim();if(rn){S.rooms.push({id:uid(),name:rn});save();render()}}
   else if(a==='rr'){snapUndo();S.rooms=S.rooms.filter(function(r){return r.id!==i});save();render()}
   else if(a==='ap'){var pn=val('n_pn').trim(),pp=+val('n_pp')||0,pdur=+val('n_pdur')||120;if(pn){S.packages.push({id:uid(),name:pn,price:pp,dur:pdur});save();render()}}
+  else if(a==='pke'){
+    var pk=S.packages.find(function(p){return p.id===i});if(!pk)return;
+    var pkd=+pk.dur||120;
+    openSh('<h2>Package Edit Karein</h2>'+
+      '<label>Package Name</label><input id="pe_n" value="'+esc(pk.name)+'">'+
+      '<div class="g2"><div><label>Price (₹)</label><input id="pe_p" type="number" inputmode="decimal" value="'+esc(pk.price)+'"></div>'+
+      '<div><label>Time</label><select id="pe_d">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===pkd?' selected':'')+'>'+(d/60)+' Hour'+(d===60?'':'s')+'</option>'}).join('')+'</select></div></div>'+
+      '<p class="hint">Price badalne se purani bookings ka total nahi badlega, sirf naye bookings par asar hoga.</p>'+
+      '<button type="button" class="pri" id="peSave">Save Changes</button>');
+    document.getElementById('peSave').onclick=function(){
+      var nn=(document.getElementById('pe_n').value||'').trim(),np=+(document.getElementById('pe_p').value||0)||0;
+      if(!nn){toast('Package ka naam likhein');return}
+      pk.name=nn;pk.price=np;pk.dur=+document.getElementById('pe_d').value||120;
+      save();closeSh();render();toast('Package update ho gaya');
+    };
+  }
   else if(a==='rp'){snapUndo();S.packages=S.packages.filter(function(p){return p.id!==i});save();render()}
   else if(a==='aa'){var an=val('n_an').trim(),ap=+val('n_ap2')||0;if(an){S.addons.push({id:uid(),name:an,price:ap});save();render()}}
   else if(a==='ra'){snapUndo();S.addons=S.addons.filter(function(x){return x.id!==i});save();render()}
@@ -2618,7 +2748,7 @@ function renderWiz(){
     body='<div class="card"><h2>2. Rooms &amp; Packages</h2><p class="hint">Apne party rooms aur decoration packages set karein.</p>'+
       '<label>Rooms</label>'+S.rooms.map(function(r){return '<div class="li"><span>'+esc(r.name)+'</span><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rr" data-i="'+r.id+'">Remove</button></div>'}).join('')+
       '<div class="row" style="margin-top:6px"><input id="n_room" placeholder="New room name"><button data-a="ar">Add</button></div>'+
-      '<label style="margin-top:14px">Decoration Packages</label>'+S.packages.map(function(p){return '<div class="li"><span>'+esc(p.name)+' — ₹'+p.price+'</span><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></div>'}).join('')+
+      '<label style="margin-top:14px">Decoration Packages</label>'+S.packages.map(function(p){return '<div class="li"><span>'+esc(p.name)+' — ₹'+p.price+'</span><span style="display:flex;gap:6px"><button style="padding:5px 9px;font-size:12px" data-a="pke" data-i="'+p.id+'">Edit</button><button style="color:var(--red);padding:5px 9px;font-size:12px" data-a="rp" data-i="'+p.id+'">Remove</button></span></div>'}).join('')+
       '<div class="row" style="margin-top:6px"><input id="n_pn" placeholder="Package"><input id="n_pp" type="number" placeholder="Rs" style="max-width:90px"><button data-a="ap">Add</button></div></div>';
   }else if(wizStep===3){
     body='<div class="card"><h2>3. Payment &amp; Security</h2><p class="hint">Receipt UPI QR aur Staff Mode lock ke liye.</p>'+
