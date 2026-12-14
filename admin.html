@@ -485,10 +485,11 @@ $('L').onclick=async function(e){
     var cfP=DATA.find(function(x){return x.id===id})||{};
     var nextP=!isPersonalOn(cfP);
     try{
-      var frP=await sb.from('cafe_data').select('data').eq('cafe_id',id).maybeSingle();
-      var baseP=(frP&&frP.data&&frP.data.data&&typeof frP.data.data==='object')?frP.data.data:{};
-      var upP=await sb.from('cafe_data').upsert({cafe_id:id,data:Object.assign({},baseP,{personal:nextP}),updated_at:new Date().toISOString()});
-      if(upP.error){toast(upP.error.message);return}
+      var rpcP=await sb.rpc('admin_set_personal',{p_cafe:id,p_on:nextP});
+      if(rpcP.error){
+        toast(/admin_set_personal|function|schema cache/i.test(rpcP.error.message||'')?'Pehle SQL v30 (supabase_v30_admin_personal.sql) Supabase me chalayein':rpcP.error.message);
+        return;
+      }
     }catch(err){toast('Save nahi hua: '+(err&&err.message||err));return}
     await load();toast(nextP?'Personal Mode ON':'Personal Mode OFF');return;
   }
