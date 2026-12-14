@@ -1002,9 +1002,22 @@ body.search-focus-mode .site-foot{
   var areaSelEl=document.getElementById('areaSel'),areaTypeEl=document.getElementById('areaTypeInput');
   function populateAreaOptions(list){
     var cur=selArea;
-    areaSelEl.innerHTML=list.map(function(a){return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+(a?esc(a):'-- Select Area --')+'</option>'}).join('');
+    areaSelEl.innerHTML=list.map(function(a){
+      if(a==='__soon')return '<option value="" selected>Coming Soon</option>';
+      return '<option value="'+esc(a)+'"'+(a===cur?' selected':'')+'>'+(a?esc(a):'-- Select Area --')+'</option>'}).join('');
   }
-  populateAreaOptions(SURAT_AREAS);
+  function curAreas(){
+    var c=document.getElementById('citySel').value;
+    return (c==='Surat'||c==='All')?SURAT_AREAS:['__soon'];
+  }
+  function syncAreaForCity(){
+    var soon=curAreas()[0]==='__soon';
+    selArea='All Areas';areaTypeEl.value='';
+    populateAreaOptions(curAreas());
+    areaTypeEl.disabled=soon;
+    areaTypeEl.placeholder=soon?'Coming Soon':'e.g. Vesu, Adajan, Piplod';
+  }
+  syncAreaForCity();
 
   areaSelEl.onchange=function(){
     selArea=this.value||'All Areas';
@@ -1013,6 +1026,7 @@ body.search-focus-mode .site-foot{
   };
   areaTypeEl.oninput=function(){
     var typed=this.value.trim();
+    if(curAreas()[0]==='__soon')return;
     if(!typed){populateAreaOptions(SURAT_AREAS);selArea='';areaSelEl.value='';if(deckVisible)buildDeck();return}
     var low=typed.toLowerCase(),matches=SURAT_AREAS.filter(function(a){return a==='All Areas'||a.toLowerCase().indexOf(low)>=0});
     populateAreaOptions(matches.length?([''].concat(matches)):['']);
@@ -1428,10 +1442,10 @@ body.search-focus-mode .site-foot{
   document.getElementById('qInput').onkeydown=function(e){if(e.key==='Enter')openSwipeDeck()};
   document.getElementById('sortSel').onchange=function(){buildDeck()};
   document.getElementById('stateSel').onchange=function(){updHeaderLoc();buildDeck()};
-  document.getElementById('citySel').onchange=function(){updHeaderLoc();loadCafes()};
+  document.getElementById('citySel').onchange=function(){updHeaderLoc();syncAreaForCity();loadCafes()};
   document.getElementById('resetAllBtn').onclick=function(){
     document.getElementById('stateSel').value='Gujarat';document.getElementById('citySel').value='Surat';
-    updHeaderLoc();selArea='All Areas';areaTypeEl.value='';populateAreaOptions(SURAT_AREAS);areaSelEl.value='All Areas';
+    updHeaderLoc();selArea='All Areas';areaTypeEl.value='';syncAreaForCity();areaSelEl.value='All Areas';
     selDate=minYmd;updDateBtn();document.getElementById('qInput').value='';document.getElementById('sortSel').value='pop';
     exitSwipeDeckToSteps();loadCafes();
   };

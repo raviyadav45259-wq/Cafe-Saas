@@ -900,7 +900,17 @@ function custHint(){
   var L=S.bookings.filter(function(b){return digits(b.phone).slice(-10)===d&&b.id!==editId}).sort(function(a,b){return a.date<b.date?1:-1});
   if(!L.length){h.innerHTML='';return}
   var l=L[0],nm=document.getElementById('f_name');if(nm&&!nm.value.trim())nm.value=l.name;
-  h.innerHTML='<p class="hint" style="color:var(--orange)">Repeat Customer ('+L.length+'x): '+esc(l.name)+' <button type="button" data-a="cu" data-i="'+l.id+'" style="padding:3px 9px;font-size:11.5px;margin-left:4px">Fill Previous</button></p>';
+  var ok=L.filter(function(b){return b.status!=='cancelled'});
+  var evs=(S.events||[]).filter(function(x){return x&&digits(x.clientPhone||'').slice(-10)===d&&!evIsPendingReq(x)&&x.status!=='rejected'});
+  var visits=ok.length+evs.length,spent=0,baaki=0;
+  ok.forEach(function(b){spent+=(+b.total||0);baaki+=Math.max(0,(+b.total||0)-((+b.adv||0)+fin(b)))});
+  evs.forEach(function(x){var m=calcEvMetrics(x);spent+=m.budget;baaki+=Math.max(0,m.due)});
+  var reg=visits>=3,inr=function(n){return '₹'+Math.round(n).toLocaleString('en-IN')};
+  h.innerHTML='<div style="margin:6px 0;padding:10px 12px;border-radius:12px;border:1.5px solid '+(reg?'#B45309':'var(--sep)')+';background:var(--bg);font-size:13px">'+
+    '<div style="font-weight:800;color:'+(reg?'#B45309':'var(--orange)')+'">'+(reg?'⭐ Regular Customer':'Repeat Customer')+' · '+esc(l.name)+'</div>'+
+    '<div style="margin-top:3px">'+visits+' visit'+(visits>1?'s':'')+' · Total '+inr(spent)+' · Last: '+esc(dlabel(l.date))+(baaki>0?' · <b style=\"color:var(--red)\">Baaki '+inr(baaki)+'</b>':'')+'</div>'+
+    (reg?'<div style=\"margin-top:3px;font-size:12px;color:var(--mut)\">Regular hai — chahein to discount de sakte hain.</div>':'')+
+    '<button type=\"button\" data-a=\"cu\" data-i=\"'+l.id+'\" style=\"margin-top:6px;padding:7px 12px;font-size:12px\">Fill Previous</button></div>';
 }
 function startVoice(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
