@@ -469,6 +469,27 @@ function isWithinHours(st,du){
 
 function gp(){return +S.gap||0}
 function rfp(){return S.refund===undefined?50:S.refund}
+function cafePolicyLines(){
+  var r=rfp(),a=+S.advPct||0,l=[];
+  if(a>0)l.push('Booking confirm karne ke liye '+a+'% advance zaroori hai.');
+  l.push('Cancel karne par advance ka '+r+'% wapas milega, baaki '+(100-r)+'% kat jayega.');
+  return l;
+}
+function syncPolicyIntoRules(){
+  var t=String(S.rules||'').split('\n').filter(function(x){return x.indexOf('Policy: ')!==0}).join('\n').trim();
+  S.rules=(t?t+'\n':'')+'Policy: '+cafePolicyLines().join(' ');
+}
+function evPol(){
+  var e=S.evProfile||{},n=function(v,d){return (v===undefined||v===null||v==='')?d:(Math.min(100,Math.max(0,+v||0)))};
+  return {adv:n(e.advPct,50),ref:n(e.refundPct,50),note:String(e.policyNote||'').trim()};
+}
+function evPolicyLines(ev){
+  var p=evPol(),l=[];
+  if(p.adv>0){var amt=(ev&&+ev.budget)?Math.round(ev.budget*p.adv/100):0;l.push('Advance: '+p.adv+'% booking confirm karne ke liye'+(amt?' (₹'+amt.toLocaleString('en-IN')+')':'')+'.')}
+  l.push('Cancellation: advance ka '+p.ref+'% wapas, baaki '+(100-p.ref)+'% kat jayega.');
+  if(p.note)l.push(p.note);
+  return l;
+}
 function recd(b){return b.status==='cancelled'?Math.max(0,(b.adv||0)-(b.ref===undefined?Math.round((b.adv||0)*rfp()/100):b.ref)):(b.adv||0)+fin(b)}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2200)}
 function val(id){var e=document.getElementById(id);return e?e.value:''}
@@ -838,7 +859,7 @@ function vSet(){
   if(setSub==='pdf') return hd+'<div class="card"><h2>Receipt PDF Format</h2><label>Cafe Logo</label>'+(R.logo?'<div class="lg"><img src="'+R.logo+'"><button data-a="lgx">Remove</button></div>':'<input id="rc_logo" type="file" accept="image/*">')+'<label>Address</label><input id="rc_addr" value="'+esc(R.addr)+'"><label>Phone</label><input id="rc_ph" type="tel" value="'+esc(R.ph)+'"><label>Footer</label><input id="rc_foot" value="'+esc(R.foot)+'"><label>Terms</label><textarea id="rc_terms" rows="2">'+esc(R.terms)+'</textarea><label>Brand Color</label><input id="rc_col" type="color" value="'+(R.color||'#007AFF')+'"></div><div class="grp">'+ck('logo','Show Logo')+ck('date','Date &amp; Time')+ck('room','Room')+ck('occ','Occasion')+ck('pkg','Package')+ck('pay','Payment Summary')+ck('qr','UPI Payment QR')+ck('terms','Terms')+'</div><button class="pri" style="margin:0 0 14px" data-a="rpv">Preview Receipt</button><div id="rpv"></div>'+
     '<div class="card"><h2>Photo Catalogue PDF</h2><label>Heading</label><input id="ct_title" value="'+esc(C.title)+'"><label>Intro</label><textarea id="ct_intro" rows="2">'+esc(C.intro)+'</textarea>'+C.items.map(function(it,i){return '<div style="border-top:1px solid var(--sep);margin-top:10px;padding-top:6px"><input id="ci_name_'+i+'" value="'+esc(it.name)+'" placeholder="Item name"><input id="ci_price_'+i+'" value="'+esc(it.price)+'" placeholder="Price" style="margin-top:5px"><textarea id="ci_desc_'+i+'" rows="2" placeholder="Details" style="margin-top:5px">'+esc(it.desc)+'</textarea>'+(it.img?'<div class="lg"><img src="'+it.img+'"><button data-a="cix" data-i="'+i+'">Remove Photo</button></div>':'<input id="ci_img_'+i+'" type="file" accept="image/*" style="margin-top:5px">')+'<button style="color:var(--red);margin-top:6px" data-a="cdel" data-i="'+i+'">Delete Item</button></div>'}).join('')+'<div class="chips" style="margin-top:10px">'+(C.items.length<8?'<button data-a="cadd">+ Item</button><button data-a="cfill">Fill from Packages</button>':'')+'<button class="pri" style="margin:0;width:auto" data-a="cpv">Generate PDF</button></div></div></div>';
 
-  if(setSub==='pay') return hd+'<div class="card"><h2>Payment &amp; Security</h2><label>UPI ID (QR &amp; Payment Link)</label><input id="s_upi" value="'+esc(S.upi||'')+'" placeholder="cafe@upi"><label>Google Review Link</label><input id="s_rev" value="'+esc(S.rev||'')+'"><label>Owner WhatsApp (Samaan List &amp; Summary)</label><input id="s_own" type="tel" value="'+esc(S.owner||'')+'"><label>Cancel Advance Refund % (0–100)</label><input id="s_rfp" type="number" value="'+rfp()+'"><label>Owner PIN (4–6 digits for Staff Mode)</label><input id="s_pin" type="password" inputmode="numeric" maxlength="6" value="'+esc(S.pin||'')+'"></div><div class="card"><h2>Live Notification Test</h2><p class="hint">Check karein ki naya online order aane par Apple notification aur sound kaisa dikhta hai.</p><button class="pri" style="margin-top:4px" data-a="testNotif">Send Test Notification</button></div></div>';
+  if(setSub==='pay') return hd+'<div class="card"><h2>Payment &amp; Security</h2><label>UPI ID (QR &amp; Payment Link)</label><input id="s_upi" value="'+esc(S.upi||'')+'" placeholder="cafe@upi"><label>Google Review Link</label><input id="s_rev" value="'+esc(S.rev||'')+'"><label>Owner WhatsApp (Samaan List &amp; Summary)</label><input id="s_own" type="tel" value="'+esc(S.owner||'')+'"><label>Booking Advance % (confirm ke liye, 0 = na dikhayein)</label><input id="s_adv" type="number" value="'+(+S.advPct||0)+'"><label>Cancel Advance Refund % (0–100)</label><input id="s_rfp" type="number" value="'+rfp()+'"><label>Owner PIN (4–6 digits for Staff Mode)</label><input id="s_pin" type="password" inputmode="numeric" maxlength="6" value="'+esc(S.pin||'')+'"></div><div class="card"><h2>Live Notification Test</h2><p class="hint">Check karein ki naya online order aane par Apple notification aur sound kaisa dikhta hai.</p><button class="pri" style="margin-top:4px" data-a="testNotif">Send Test Notification</button></div></div>';
 
   if(setSub==='cpn') return hd+'<div class="card"><h2>Coupons &amp; Referrals</h2>'+S.coupons.map(function(c){return '<div class="li"><span><b>'+esc(c.code)+'</b> — '+esc(c.val)+(c.ref?' ('+esc(c.ref)+')':'')+'</span><button style="color:var(--red)" data-a="cr" data-i="'+c.id+'">Remove</button></div>'}).join('')+'<div class="g2" style="margin-top:8px"><input id="c_code" placeholder="CODE"><input id="c_val" placeholder="500 or 10%"></div><input id="c_ref" placeholder="Referral name (optional)" style="margin-top:6px"><button class="pri" data-a="ca">Create Coupon</button></div>'+
     '<div class="card"><h2>Custom Festivals</h2>'+S.fest.map(function(f){return '<div class="li"><span>'+esc(f.name)+' — '+dlabel(f.date)+'</span><button style="color:var(--red)" data-a="rf" data-i="'+f.id+'">Remove</button></div>'}).join('')+'<div class="row" style="margin-top:8px"><input id="n_fn" placeholder="Festival"><input id="n_fd" type="date" style="max-width:145px"><button data-a="af">Add</button></div></div></div>';
@@ -1054,6 +1075,7 @@ function exportExcel(){
 
 var evSubTab='orders';
 function calcEvMetrics(ev){
+  if(ev&&ev.status==='cancelled'){var kp=Math.max(0,(+ev.paid||0)-(+ev.refund||0));return {budget:kp,costing:+(ev.costing||0)||0,paid:kp,due:0,profit:kp-(+(ev.costing||0)||0),cancelled:true,refund:+ev.refund||0}}
   var b=+(ev.budget||0)||0, c=+(ev.costing||0)||0, p=+(ev.paid||0)||0;
   return {budget:b,costing:c,paid:p,due:Math.max(0,b-p),profit:b-c};
 }
@@ -1110,6 +1132,7 @@ function buildEventDocText(ev, kind){
   if(kind!=='quote'&&opt.due!==false)lines.push('Balance Due: ₹'+m.due.toLocaleString('en-IN'));
   if(kind!=='quote'&&m.due>0&&evUpi()){lines.push('Pay by UPI: '+evUpi());lines.push(evUpiLink(m.due,ev));}
   if(opt.note!==false&&ev.billNote)lines.push('Note: '+ev.billNote);
+  if(kind==='quote'){lines.push('');lines.push('*Terms:*');evPolicyLines(ev).forEach(function(x){lines.push('• '+x)})}
   lines.push('--------------------------------');
   lines.push(br.footer);
   return lines.join('\n');
@@ -1283,6 +1306,7 @@ function openEventBillModal(evId, initialMode){
       '<button type="button" style="margin:0" id="ebImgBtn">🖼 Save / Share Image</button>'+
     '</div>'+
     '<div style="margin-top:8px"><button type="button" class="pri" style="margin:0;width:100%;background:var(--green)" id="ebSubmitQuoteBtn">✓ Submit Quotation to Client (status update)</button></div>'+
+    (ev.status==='cancelled'?'<div style="margin-top:8px;padding:10px;border-radius:10px;background:#FEE2E2;color:#991B1B;font-size:13px;font-weight:700">Event cancelled · Refund ₹'+(+ev.refund||0).toLocaleString('en-IN')+' · Kept ₹'+calcEvMetrics(ev).paid.toLocaleString('en-IN')+'</div>':'<div style="margin-top:8px"><button type="button" style="margin:0;width:100%;color:var(--red);border:1.5px solid var(--red)" id="ebCancelEv">Cancel Event (auto hisaab)</button></div>')+
     '<p class="hint" style="margin-top:6px">Jab tak quotation submit/send nahi hogi, client ko tracking me <b>Pending</b> dikhega.</p>'
   );
   renderRows();
@@ -1344,6 +1368,18 @@ function openEventBillModal(evId, initialMode){
   }
   document.getElementById('ebSaveOnlyBtn').onclick=function(){syncFromModal();closeSh();toast('Event / Quotation updated');};
   document.getElementById('ebSendQuoteBtn').onclick=function(){syncFromModal();evMarkQuoteSent(ev);save();renderEventMode();evWaToClient(ev,'quote');};
+  var cxb=document.getElementById('ebCancelEv');
+  if(cxb)cxb.onclick=function(){
+    syncFromModal();
+    var pol=evPol(),paid=+ev.paid||0,ref=Math.round(paid*pol.ref/100),kept=paid-ref;
+    if(!confirm('Event cancel karein?\nAdvance mila: ₹'+paid.toLocaleString('en-IN')+'\nRefund ('+pol.ref+'%): ₹'+ref.toLocaleString('en-IN')+'\nKata jayega: ₹'+kept.toLocaleString('en-IN')))return;
+    snapUndo();ev.status='cancelled';ev.refund=ref;ev.cancelledAt=Date.now();save();closeSh();renderEventMode();
+    toast('Cancelled · Refund ₹'+ref.toLocaleString('en-IN')+' · Kept ₹'+kept.toLocaleString('en-IN'));
+    if(ev.clientPhone&&confirm('Client ko cancellation ka WhatsApp bhejein?')){
+      var br=getEvBrand();
+      sendWA(ev.clientPhone,'*'+br.name+'* — Event Cancellation\nClient: '+(ev.clientName||'')+(ev.eventDate?'\nDate: '+ev.eventDate:'')+'\nAdvance mila: ₹'+paid.toLocaleString('en-IN')+'\nRefund ('+pol.ref+'%): ₹'+ref.toLocaleString('en-IN')+'\nKata gaya: ₹'+kept.toLocaleString('en-IN')+'\n\n'+evPolicyLines(ev).join('\n'));
+    }
+  };
   document.getElementById('ebSendBillBtn').onclick=function(){syncFromModal();ev.billSent=true;ev.billSentAt=Date.now();evInvNo(ev);if(ev.status!=='rejected')ev.status='billed';save();renderEventMode();evWaToClient(ev,'bill');};
   document.getElementById('ebImgBtn').onclick=function(){syncFromModal();sendStyledEventImageDirect(ev,initialMode==='bill'?'bill':'quote');};
   document.getElementById('ebSubmitQuoteBtn').onclick=function(){syncFromModal();evMarkQuoteSent(ev);save();renderEventMode();closeSh();toast('Quotation client ko submit ho gayi — tracking me status update hoga');};
@@ -1568,7 +1604,7 @@ function renderEventMode(){
   (function(){
     var t0=new Date();t0.setHours(0,0,0,0);var t1=new Date(t0.getTime()+7*86400000);
     var tk=ymd(t0),wk=ymd(t1);
-    var live=allEvs.filter(function(x){return x&&!evIsPendingReq(x)&&x.status!=='rejected'&&x.eventDate});
+    var live=allEvs.filter(function(x){return x&&!evIsPendingReq(x)&&x.status!=='rejected'&&x.status!=='cancelled'&&x.eventDate});
     var cnt={};live.forEach(function(x){cnt[x.eventDate]=(cnt[x.eventDate]||0)+1});
     var soon=live.filter(function(x){return x.eventDate>=tk&&x.eventDate<=wk}).sort(function(a,b){return String(a.eventDate).localeCompare(String(b.eventDate))});
     if(!allEvs.length){
@@ -1635,6 +1671,7 @@ function renderEventMode(){
           '<div><label>Event Brand Name</label><input id="ep_name" value="'+esc((S.evProfile&&S.evProfile.name)||'')+'" placeholder="'+esc(S.cafe||'Event Decor')+'"></div>'+
           '<div><label>Event Contact / WA</label><input id="ep_phone" value="'+esc((S.evProfile&&S.evProfile.phone)||'')+'" placeholder="Optional"></div>'+
         '</div>'+
+        '<div class="g2"><div><label>Advance % (confirm ke liye)</label><input id="ep_adv" type="number" value="'+esc(evPol().adv)+'"></div><div><label>Cancel Refund %</label><input id="ep_ref" type="number" value="'+esc(evPol().ref)+'"></div></div><label>Extra Policy Note (optional)</label><input id="ep_pnote" value="'+esc(evPol().note)+'" placeholder="e.g. Date change 7 din pehle free">'+
         '<label>Event UPI ID (QR &amp; payment link)</label><input id="ep_upi" value="'+esc((S.evProfile&&S.evProfile.upi)||'')+'" placeholder="'+esc(S.upi||'event@upi')+' (khali = Cafe wali UPI)">'+
         '<div class="g2">'+
           '<div><label>Event Office / Address</label><input id="ep_addr" value="'+esc((S.evProfile&&S.evProfile.addr)||'')+'" placeholder="Optional"></div>'+
@@ -1689,6 +1726,9 @@ function renderEventMode(){
         phone:(document.getElementById('ep_phone').value||'').trim(),
         addr:(document.getElementById('ep_addr').value||'').trim(),
         upi:(document.getElementById('ep_upi').value||'').trim(),
+        advPct:Math.min(100,Math.max(0,+document.getElementById('ep_adv').value||0)),
+        refundPct:Math.min(100,Math.max(0,+document.getElementById('ep_ref').value||0)),
+        policyNote:(document.getElementById('ep_pnote').value||'').trim(),
         footer:(document.getElementById('ep_foot').value||'').trim()||'Thank you!',
         logo:logoData||''
       };
@@ -1870,8 +1910,9 @@ function buildStyledEventImageDataUrl(ev, kind){
     return it&&(String(it.name||'').trim()||+(it.price||0)>0);
   });
   var showQr=evNeedQr(ev,kind)&&!!window.qrcode;
+  var polL=(kind==='quote')?evPolicyLines(ev):[];
   var cv=document.createElement('canvas');
-  cv.width=720; cv.height=960+(showQr?200:0);
+  cv.width=720; cv.height=960+(showQr?200:0)+(polL.length?60+polL.length*58:0);
   var g=cv.getContext('2d');
   g.fillStyle='#F8FAFC'; g.fillRect(0,0,720,cv.height);
   g.fillStyle='#1E1B4B'; g.fillRect(0,0,720,160);
@@ -1933,6 +1974,16 @@ function buildStyledEventImageDataUrl(ev, kind){
   g.fillStyle='#4F46E5'; g.font='600 14px -apple-system,sans-serif';
   g.fillText(String(br.footer||'Thank you!').slice(0,60),52,y+94);
 
+  if(polL.length){
+    var py=y+170;
+    g.fillStyle='#0F172A'; g.font='800 18px -apple-system,sans-serif'; g.fillText('Terms',52,py);
+    g.fillStyle='#475569'; g.font='500 15px -apple-system,sans-serif';
+    polL.forEach(function(t,i){
+      var words=String('• '+t).split(' '),line='',yy=py+28+i*58;
+      var out=[];words.forEach(function(w){var test=line?line+' '+w:w;if(g.measureText(test).width>610&&line){out.push(line);line=w}else line=test});out.push(line);
+      out.slice(0,2).forEach(function(l2,k){g.fillText(l2,52,yy+k*20)});
+    });
+  }
   if(showQr){
     var qy=y+150;
     g.fillStyle='#0F172A'; g.font='800 18px -apple-system,sans-serif';
@@ -1977,6 +2028,7 @@ function openCleanEventPrintView(ev, kind){
   if(evNeedQr(ev,kind)&&!window.qrcode&&!openCleanEventPrintView.q){openCleanEventPrintView.q=1;return loadScr(QRU,function(){openCleanEventPrintView(ev,kind)})}
   var br=getEvBrand(), m=calcEvMetrics(ev);
   var qrHtml='';
+  if(kind==='quote'){qrHtml='<div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:#f6f6f8;font-size:12.5px;color:#333"><b>Terms</b><br>'+evPolicyLines(ev).map(function(x){return '• '+esc(x)}).join('<br>')+'</div>'}
   if(evNeedQr(ev,kind)&&window.qrcode){try{var _q=qrcode(0,'M');_q.addData(evUpiLink(m.due,ev));_q.make();qrHtml='<div style="margin-top:14px;text-align:center"><img src="'+_q.createDataURL(5,2)+'" style="width:150px;height:150px"><div style="font-size:13px;font-weight:700;margin-top:4px">Scan &amp; Pay ₹'+m.due.toLocaleString('en-IN')+'</div><div style="font-size:12px;color:#666">UPI: '+esc(evUpi())+'</div></div>'}catch(e){}}
   var vNum=(ev.quoteVer)||(Array.isArray(ev.quoteHistory)&&ev.quoteHistory.length)||1;
   var validItems=(Array.isArray(ev.items)?ev.items:[]).filter(function(it){return it&&(String(it.name||'').trim()||+(it.price||0)>0)});
@@ -2099,9 +2151,10 @@ document.addEventListener('change',function(e){
   else if(id==='s_upi'){S.upi=t.value.trim();save();toast('Saved')}
   else if(id==='s_rev'){S.rev=t.value.trim();save();toast('Saved')}
   else if(id==='s_own'){S.owner=t.value.trim();save();toast('Saved')}
-  else if(id==='s_rfp'){S.refund=Math.min(100,Math.max(0,+t.value||0));save();toast('Saved')}
+  else if(id==='s_rfp'){S.refund=Math.min(100,Math.max(0,+t.value||0));syncPolicyIntoRules();save();toast('Saved — policy booking page par bhi update')}
+  else if(id==='s_adv'){S.advPct=Math.min(100,Math.max(0,+t.value||0));syncPolicyIntoRules();save();toast('Saved — policy booking page par bhi update')}
   else if(id==='s_pin'){S.pin=t.value.trim();save();toast('PIN Saved')}
-  else if(id==='s_rules'){markAct('Updated booking rules','settings');S.rules=t.value.trim();save();toast('Booking rules saved')}
+  else if(id==='s_rules'){markAct('Updated booking rules','settings');S.rules=t.value.trim();syncPolicyIntoRules();save();toast('Booking rules saved')}
   else if(id==='bc_txt'){S.bc=t.value;save()}
   else if(id.indexOf('t_')===0&&S.tpl){S.tpl[id.slice(2)]=t.value;save();toast('Template Saved')}
   else if(id.indexOf('rs_')===0){R.show[id.slice(3)]=t.checked?1:0;save()}
@@ -2205,6 +2258,7 @@ document.addEventListener('click',function(e){
     var msg=fillTpl(S.tpl.c,b);
     if(msg.indexOf(info.otp)===-1)msg+='\nTracking OTP: *'+info.otp+'*';
     if(msg.indexOf(info.link)===-1)msg+='\nTrack Booking & Bill:\n'+info.link;
+    if(msg.indexOf('advance ka')===-1)msg+='\n\n*Cancellation Policy:*\n'+cafePolicyLines().join('\n');
     sendWA(b.phone,msg);
   }
   else if(a==='wr'&&b){sendWA(b.phone,fillTpl(S.tpl.r,b));closeSh()}
@@ -2702,6 +2756,7 @@ async function boot(){
     }
     else if(!S||!Array.isArray(S.rooms)){S=emptyState((c&&c.name)||'My Cafe');save()}
     ensure();render();offBar();
+    if(String(S.rules||'').indexOf('Policy: ')<0){syncPolicyIntoRules();save()}
     if(wasDirty&&navigator.onLine!==false)save();
     loadRequests(false);
     try{
