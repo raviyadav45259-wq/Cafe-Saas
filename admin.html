@@ -479,10 +479,13 @@ $('L').onclick=async function(e){
     var oldD=(cfM.data&&typeof cfM.data==='object')?cfM.data:{};
     cfM.data=Object.assign({},oldD,{modes:mv});draw();
     try{
+      var rpcM=await sb.rpc('admin_set_modes',{p_cafe:id,p_modes:mv});
+      if(!rpcM.error){await load();toast(mv==='both'?'Cafe + Event dono ON':mv==='cafe'?'Sirf Cafe Mode ON':'Sirf Event Mode ON');return}
+      if(!/admin_set_modes|function|schema cache/i.test(rpcM.error.message||'')){toast(rpcM.error.message);await load();return}
       var fr=await sb.from('cafe_data').select('data').eq('cafe_id',id).maybeSingle();
       var base=(fr&&fr.data&&fr.data.data&&typeof fr.data.data==='object')?fr.data.data:{};
       var upM=await sb.from('cafe_data').upsert({cafe_id:id,data:Object.assign({},base,{modes:mv}),updated_at:new Date().toISOString()});
-      if(upM.error){toast(upM.error.message);await load();return}
+      if(upM.error){toast('SQL v29 (supabase_v29_admin_modes.sql) pehle chalayein. '+upM.error.message);await load();return}
     }catch(err){toast('Save nahi hua: '+(err&&err.message||err));await load();return}
     await load();toast(mv==='both'?'Cafe + Event dono ON':mv==='cafe'?'Sirf Cafe Mode ON':'Sirf Event Mode ON');return;
   }
