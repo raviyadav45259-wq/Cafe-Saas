@@ -392,6 +392,75 @@ function ensure(){
   if(!S.cat)S.cat=def.cat;if(!Array.isArray(S.cat.items))S.cat.items=[];
 }
 var dashMode='cafe',evMonth=ymd(new Date()).slice(0,7),evMonthAuto=true,_evLastYm=ymd(new Date()).slice(0,7),evPayFilter='all';
+/* ===== SAFE SYNC v31: merge-before-write, no blind overwrite ===== */
+var SYNC={u:'',ids:{}},SYNC_LISTS=['bookings','leads','exp','rec','fest','coupons','events','feedbacks','personalTx','rooms','packages','addons'],_pq=Promise.resolve(),PUSH_SEQ=0,LAST_SAVED=0,TELRPC=true;
+function skey(x){return(x&&x.id!==undefined&&x.id!==null)?'i'+x.id:'j'+JSON.stringify(x)}
+function syncLoad(){try{var j=JSON.parse(localStorage.getItem(K+UID+'_sync')||'null');if(j&&typeof j==='object'&&j.ids)SYNC={u:String(j.u||''),ids:j.ids}}catch(e){}}
+function syncSnap(u){
+  SYNC.u=u||'';SYNC.ids={};
+  SYNC_LISTS.forEach(function(k){SYNC.ids[k]=(Array.isArray(S[k])?S[k]:[]).filter(function(x){return x&&typeof x==='object'}).map(skey)});
+  try{localStorage.setItem(K+UID+'_sync',JSON.stringify(SYNC))}catch(e){}
+}
+/* 3-way merge on list membership: add what other devices added, drop what they deleted, keep what we added/deleted/edited */
+function mergeFromServer(sd){
+  var changed=false;
+  SYNC_LISTS.forEach(function(k){
+    var srv=Array.isArray(sd[k])?sd[k].filter(function(x){return x&&typeof x==='object'}):null;
+    if(!srv)return;
+    var loc=Array.isArray(S[k])?S[k]:[],base={},sm={},lm={};
+    (SYNC.ids[k]||[]).forEach(function(x){base[x]=1});
+    srv.forEach(function(x){sm[skey(x)]=1});
+    loc.forEach(function(x){if(x&&typeof x==='object')lm[skey(x)]=1});
+    var add=srv.filter(function(x){var q=skey(x);return !lm[q]&&!base[q]});
+    var keep=loc.filter(function(x){if(!x||typeof x!=='object')return true;var q=skey(x);return !(base[q]&&!sm[q])});
+    if(add.length||keep.length!==loc.length){S[k]=(k==='events')?add.concat(keep):keep.concat(add);changed=true}
+  });
+  return changed;
+}
+function uiBusy(){
+  try{
+    var ov=document.getElementById('ov');if(ov&&/\bs\b/.test(ov.className))return true;
+    var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return true;
+  }catch(e){}
+  return false;
+}
+function afterMerge(){
+  try{ensure()}catch(e){}
+  try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
+  if(!uiBusy()){try{render();if(typeof renderEventMode==='function')renderEventMode()}catch(e){}}
+  toast('Dusre device ka data judd gaya ✓');
+}
+function adoptServer(d,u){
+  S=d;ensure();syncSnap(u);
+  try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
+  try{render();if(typeof renderEventMode==='function')renderEventMode()}catch(e){}
+  toast('Naya data aa gaya ✓');
+}
+function pushNow(){var p=_pq.then(_push);_pq=p.then(function(){},function(){});return p}
+function _push(){
+  if(!sb||!UID||!S)return {ok:false,why:'nologin'};
+  if(navigator.onLine===false){offBar();return {ok:false,why:'offline'}}
+  PUSH_SEQ++;
+  return sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle().then(function(r0){
+    if(!r0||r0.error)return {ok:false,why:'read',msg:r0&&r0.error&&r0.error.message};
+    var sd=(r0.data&&r0.data.data&&typeof r0.data.data==='object')?r0.data.data:null,merged=false;
+    if(sd)merged=mergeFromServer(sd);
+    var pl={cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()};
+    if(sd){
+      if(sd.modes!==undefined){pl.data.modes=sd.modes;S.modes=sd.modes}
+      if(sd.personal!==undefined){pl.data.personal=sd.personal;S.personal=sd.personal}
+      if(sd.featured!==undefined)pl.data.featured=sd.featured;
+    }
+    return sb.from('cafe_data').upsert(pl).select('updated_at').then(function(r){
+      if(r&&r.error)return {ok:false,why:'write',msg:r.error.message};
+      syncSnap((r&&r.data&&r.data[0]&&r.data[0].updated_at)||'');
+      try{localStorage.removeItem(K+UID+'_dirty')}catch(e){}
+      LAST_SAVED=Date.now();offBar();updSyncStat();
+      if(merged)afterMerge();
+      return {ok:true,merged:merged};
+    },function(){return {ok:false,why:'net'}});
+  },function(){return {ok:false,why:'net'}});
+}
 function save(){
   if(typeof TEL!=='undefined'){
     TEL.lastSeenAt=Date.now();
@@ -405,23 +474,36 @@ function save(){
   svT=setTimeout(function(){
     if(!sb||!UID)return;
     if(navigator.onLine===false){offBar();return}
-    var doUp=function(sd){
-      var pl={cafe_id:UID,data:Object.assign({},S,{openM:whOpen(),closeM:whClose()}),updated_at:new Date().toISOString()};
-      if(sd){
-        if(sd.modes!==undefined){pl.data.modes=sd.modes;S.modes=sd.modes}
-        if(sd.personal!==undefined){pl.data.personal=sd.personal;S.personal=sd.personal}
-        if(sd.featured!==undefined)pl.data.featured=sd.featured;
-      }
-      return sb.from('cafe_data').upsert(pl).then(function(r){
-        if(r&&r.error){if(navigator.onLine!==false)toast('Sync error: '+r.error.message)}
-        else{try{localStorage.removeItem(K+UID+'_dirty')}catch(e){}offBar()}
-      },function(){});
-    };
-    sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle().then(function(r0){
-      var sd=(r0&&r0.data&&r0.data.data&&typeof r0.data.data==='object')?r0.data.data:null;
-      return doUp(sd);
-    },function(){return doUp(null)});
+    pushNow().then(function(r){
+      if(r&&!r.ok&&r.why==='write'&&navigator.onLine!==false)toast('Sync error: '+r.msg);
+    });
   },700);
+}
+function nowHM(d){d=d||new Date();var h=d.getHours(),m=d.getMinutes();return (h%12||12)+':'+(m<10?'0':'')+m+(h>=12?' PM':' AM')}
+function syncStatText(){
+  if(navigator.onLine===false)return 'Offline — phone me save hai, net aate hi sync hoga';
+  if(isDirty())return 'Sync ho raha hai…';
+  return LAST_SAVED?('Saved ✓ '+nowHM(new Date(LAST_SAVED))):'Har change apne aap save hota hai';
+}
+function updSyncStat(){var e=document.getElementById('syncStat');if(e)e.textContent=syncStatText()}
+function syncCardHtml(){
+  return '<div class="card"><div class="row" style="justify-content:space-between;gap:10px"><div style="min-width:0"><b>Auto-save ON</b><div class="hint" id="syncStat" style="margin:2px 0 0">'+syncStatText()+'</div></div><button type="button" class="pri" style="margin:0;width:auto;padding:10px 16px;flex-shrink:0" data-a="saveNow">💾 Save</button></div></div>';
+}
+function saveNow(){
+  try{var ae=document.activeElement;if(ae&&ae.blur)ae.blur()}catch(e){}
+  if(!S)return;
+  try{localStorage.setItem(K+(UID||''),JSON.stringify(S))}catch(e){}
+  if(!sb||!UID){toast('Phone me save ho gaya ✓');return}
+  try{localStorage.setItem(K+UID+'_dirty','1')}catch(e){}
+  clearTimeout(svT);
+  if(navigator.onLine===false){offBar();toast('Net nahi hai — phone me save hai, net aate hi sync hoga');return}
+  toast('Saving…');
+  pushNow().then(function(r){
+    if(r&&r.ok){toast('Saved ✓ '+nowHM())}
+    else if(r&&r.why==='offline'){toast('Net nahi hai — phone me save hai')}
+    else{toast('Sync nahi hua, dobara Save dabao'+(r&&r.msg?' ('+r.msg+')':''))}
+    updSyncStat();
+  });
 }
 function isDirty(){try{return !!UID&&localStorage.getItem(K+UID+'_dirty')==='1'}catch(e){return false}}
 function offBar(){
@@ -432,7 +514,7 @@ function offBar(){
   else if(isDirty()){b.style.background='#2563EB';b.textContent='Sync ho raha hai…';b.style.display='block'}
   else b.style.display='none';
 }
-window.addEventListener('offline',function(){offBar();toast('Net chala gaya — offline chalega')});
+window.addEventListener('offline',function(){offBar();updSyncStat();toast('Net chala gaya — offline chalega')});
 window.addEventListener('online',function(){offBar();if(isDirty()&&S){toast('Net aa gaya — sync ho raha hai');save()}});
 function snapUndo(){UNDO=JSON.stringify(S);var u=document.getElementById('undo');u.className='s';clearTimeout(utm);utm=setTimeout(function(){u.className=''},6000)}
 document.getElementById('undoBtn').onclick=function(){if(!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();if(typeof renderEventMode==='function')renderEventMode();document.getElementById('undo').className='';toast('Restored')};
@@ -720,7 +802,7 @@ function vToday(){
     var holdHtml=(!x&&b.status==='confirmed'&&(b.adv||0)===0&&b.total>0)?'<span class="tag wn">Advance Pending</span>':'';
     var t=t12(b.start).split(' ');
     return '<div class="bk'+(x?' x':'')+'"><div class="bkh"><div class="bkt"><b>'+t[0]+'</b><small>'+t[1]+' · '+(b.dur/60)+'h</small></div>'+
-      '<div class="bkb"><h3>'+esc(b.name)+' '+vipHtml+'</h3><p>'+esc(room(b.room).name)+(b.occ?' · '+esc(b.occ):'')+(b.guests?' · '+b.guests+' guests':'')+(p?' · '+esc(p.name):'')+'</p>'+
+      '<div class="bkb"><h3>'+esc(b.name)+' '+vipHtml+'</h3><p>'+esc(room(b.room).name)+(b.occ?' · '+esc(b.occ):'')+(b.guests?' · '+esc(b.guests)+' guests':'')+(p?' · '+esc(p.name):'')+'</p>'+
       (b.phone?'<p style="font-size:12px">'+esc(b.phone)+'</p>':'')+
       (b.note?'<p style="color:var(--tx);margin-top:4px;font-size:13px">Note: '+esc(b.note)+'</p>':'')+
       (x?'<span class="tag bd">Cancelled</span>'+(b.adv>0?'<p style="font-size:12px">Refund ₹'+R+' · Kept ₹'+(b.adv-R)+'</p><div class="chips"><button data-a="rfa" data-i="'+b.id+'">Full Refund</button><button data-a="rfk" data-i="'+b.id+'">Keep Full</button></div>':''):'')+
@@ -844,11 +926,11 @@ function vSet(){
       ['cpn','#FF2D55','Coupons & Festivals','Discount codes & custom Diwali/Holi dates'],
       ['data','#8E8E93','Data, Backup & Account','Bulk Import, Excel Export, Backup, Reset, Logout']
     ];
-    return '<div class="grp">'+rows.map(function(r){
+    return syncCardHtml()+'<div class="grp">'+rows.map(function(r){
       return '<div class="grow tap" data-a="setSub" data-i="'+r[0]+'"><div class="g-ic" style="background:'+r[1]+'">●</div><div class="g-lbl">'+r[2]+'<small>'+r[3]+'</small></div><span class="chev">›</span></div>';
     }).join('')+'</div>';
   }
-  var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button></div>';
+  var hd='<div class="subpage"><div class="sub-hd"><button class="back-btn" data-a="setBack">‹ Settings</button><button type="button" class="back-btn" data-a="saveNow" style="margin-left:auto;font-weight:700">💾 Save</button></div>';
   var R=S.rcp,C=S.cat;
   function ck(n,t){return '<div class="grow"><span>'+t+'</span><input type="checkbox" id="rs_'+n+'"'+(R.show[n]?' checked':'')+'></div>'}
   if(setSub==='cafe') return hd+'<div class="card"><h2>Cafe Profile &amp; Logo</h2><label>Cafe Logo (App, Public Page, Receipt, Invite &amp; Standee par dikhega)</label>'+(R.logo?'<div class="lg" style="margin-bottom:8px"><img src="'+R.logo+'" style="width:52px;height:52px;object-fit:cover;border-radius:12px"><button data-a="lgx">Remove Logo</button></div>':'<input id="rc_logo" type="file" accept="image/*" style="margin-bottom:6px">')+'<label>Cafe Name</label><input id="s_cafe" value="'+esc(S.cafe)+'"><div class="g2"><div><label style="margin-top:0">State</label><select id="s_state"><option'+(S.state==='Gujarat'||!S.state?' selected':'')+'>Gujarat</option><option'+(S.state==='Maharashtra'?' selected':'')+'>Maharashtra</option><option'+(S.state==='Rajasthan'?' selected':'')+'>Rajasthan</option></select></div><div><label style="margin-top:0">City</label><select id="s_city"><option'+(S.city==='Surat'||(!S.city&&'Surat'==='Surat')?' selected':'')+'>Surat</option><option'+(S.city==='Ahmedabad'||(!S.city&&'Ahmedabad'==='Surat')?' selected':'')+'>Ahmedabad</option><option'+(S.city==='Vadodara'||(!S.city&&'Vadodara'==='Surat')?' selected':'')+'>Vadodara</option><option'+(S.city==='Rajkot'||(!S.city&&'Rajkot'==='Surat')?' selected':'')+'>Rajkot</option><option'+(S.city==='Mumbai'||(!S.city&&'Mumbai'==='Surat')?' selected':'')+'>Mumbai</option></select></div><div><label style="margin-top:0">Area (Surat)</label><select id="s_area"><option value="Vesu"'+(String(S.area||'Vesu').toLowerCase()==='vesu'?' selected':'')+'>Vesu</option><option value="Adajan"'+(String(S.area||'Vesu').toLowerCase()==='adajan'?' selected':'')+'>Adajan</option><option value="Piplod"'+(String(S.area||'Vesu').toLowerCase()==='piplod'?' selected':'')+'>Piplod</option><option value="Pal"'+(String(S.area||'Vesu').toLowerCase()==='pal'?' selected':'')+'>Pal</option><option value="Citylight"'+(String(S.area||'Vesu').toLowerCase()==='citylight'?' selected':'')+'>Citylight</option><option value="Ghod Dod Road"'+(String(S.area||'Vesu').toLowerCase()==='ghod dod road'?' selected':'')+'>Ghod Dod Road</option><option value="Althan"'+(String(S.area||'Vesu').toLowerCase()==='althan'?' selected':'')+'>Althan</option><option value="VIP Road"'+(String(S.area||'Vesu').toLowerCase()==='vip road'?' selected':'')+'>VIP Road</option><option value="Bharthana"'+(String(S.area||'Vesu').toLowerCase()==='bharthana'?' selected':'')+'>Bharthana</option><option value="Katargam"'+(String(S.area||'Vesu').toLowerCase()==='katargam'?' selected':'')+'>Katargam</option><option value="Varachha"'+(String(S.area||'Vesu').toLowerCase()==='varachha'?' selected':'')+'>Varachha</option><option value="Udhna"'+(String(S.area||'Vesu').toLowerCase()==='udhna'?' selected':'')+'>Udhna</option><option value="Pandesara"'+(String(S.area||'Vesu').toLowerCase()==='pandesara'?' selected':'')+'>Pandesara</option><option value="Majura Gate"'+(String(S.area||'Vesu').toLowerCase()==='majura gate'?' selected':'')+'>Majura Gate</option><option value="Ring Road"'+(String(S.area||'Vesu').toLowerCase()==='ring road'?' selected':'')+'>Ring Road</option><option value="Athwa"'+(String(S.area||'Vesu').toLowerCase()==='athwa'?' selected':'')+'>Athwa</option><option value="Nanpura"'+(String(S.area||'Vesu').toLowerCase()==='nanpura'?' selected':'')+'>Nanpura</option><option value="Rander"'+(String(S.area||'Vesu').toLowerCase()==='rander'?' selected':'')+'>Rander</option><option value="Jahangirpura"'+(String(S.area||'Vesu').toLowerCase()==='jahangirpura'?' selected':'')+'>Jahangirpura</option><option value="Amroli"'+(String(S.area||'Vesu').toLowerCase()==='amroli'?' selected':'')+'>Amroli</option><option value="Punagam"'+(String(S.area||'Vesu').toLowerCase()==='punagam'?' selected':'')+'>Punagam</option><option value="Parvat Patiya"'+(String(S.area||'Vesu').toLowerCase()==='parvat patiya'?' selected':'')+'>Parvat Patiya</option><option value="Dindoli"'+(String(S.area||'Vesu').toLowerCase()==='dindoli'?' selected':'')+'>Dindoli</option><option value="Sachin"'+(String(S.area||'Vesu').toLowerCase()==='sachin'?' selected':'')+'>Sachin</option><option value="Hazira"'+(String(S.area||'Vesu').toLowerCase()==='hazira'?' selected':'')+'>Hazira</option></select></div></div><div class="grow" style="padding:10px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Show on Marketplace<small>OFF rakhne par sirf aapka direct booking link chalega</small></div><div class="sw'+(S.marketplace===false?'':' on')+'" data-a="togMarket"></div></div><label>Google Maps Link (Invite QR)</label><input id="s_loc" type="url" value="'+esc(S.loc||'')+'" placeholder="https://maps.app.goo.gl/..."><div class="g2"><div><label style="margin-top:0">Opening Time</label><input id="s_open" type="time" value="'+fmtClockVal(whOpen())+'"></div><div><label style="margin-top:0">Closing Time</label><input id="s_close" type="time" value="'+fmtClockVal(whClose())+'"></div></div><label>Safai Gap (Minutes — sirf warning dikhegi, booking nahi rukegi)</label><input id="s_gap" type="number" value="'+gp()+'"><div class="grow" style="padding:12px 0 2px;border:0"><div class="g-lbl" style="font-size:14px">Public Page par Gap Lagao<small>OFF rakhne par 6–7 ke baad 7–8 free dikhega</small></div><div class="sw'+(S.pubGap?' on':'')+'" data-a="togPubGap"></div></div><label>Booking Rules &amp; Cancellation Policy (Public Page par dikhega)</label><textarea id="s_rules" rows="3" placeholder="e.g. Slot lock karne ke liye 30% advance zaroori hai. 24 ghante pehle cancel karne par advance refundable hai. Time ke baad extra hour charge lagega.">'+esc(S.rules||'')+'</textarea></div>'+
@@ -893,7 +975,7 @@ function openBookingForm(prefill){
   openSh(
     '<h2><span><button type="button" data-a="closeSheetSafe" style="padding:5px 10px;font-size:12px;margin-right:6px;background:var(--sf2);color:var(--tx)">← Back</button>'+(editId?'Edit Booking':'Nayi Booking')+'</span> <button type="button" style="padding:6px 12px;font-size:12px;background:rgba(0,122,255,.12);color:var(--blue)" data-a="voice">Voice Fill</button></h2>'+
     '<div class="card"><div class="g2"><div><label style="margin-top:0">Customer Name *</label><input id="f_name" value="'+esc(b.name)+'"></div><div><label style="margin-top:0">Mobile / WhatsApp</label><input id="f_phone" type="tel" value="'+esc(b.phone)+'"></div></div><div id="cust"></div><div class="g2"><div><label>Guests Count</label><input id="f_guests" type="number" placeholder="e.g. 15" value="'+esc(b.guests||'')+'"></div><div><label>Occasion</label><select id="f_occ">'+['Birthday','Anniversary','Kitty / Get-together','Baby shower','Bride to be','Proposal','Others'].map(function(o){return '<option'+((o===b.occ||(o==='Others'&&(b.occ==='Dusra'||b.occ==='Other')))?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div></div>'+
-    '<div class="card"><div class="g2"><div><label style="margin-top:0">Date</label><input id="f_date" type="date" value="'+b.date+'"></div><div><label style="margin-top:0">Room</label><select id="f_room">'+S.rooms.map(function(r){return '<option value="'+r.id+'"'+(r.id===b.room?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')+'</select></div></div><div class="g2"><div><label>Start Time</label><input id="f_time" type="time" value="'+hm(b.start)+'"></div><div><label>Duration</label><select id="f_dur">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===b.dur?' selected':'')+'>'+(d/60)+' Hour</option>'}).join('')+'</select></div></div><div id="slots" class="slots"></div><div id="slotCheck"></div></div>'+
+    '<div class="card"><div class="g2"><div><label style="margin-top:0">Date</label><input id="f_date" type="date" value="'+esc(b.date)+'"></div><div><label style="margin-top:0">Room</label><select id="f_room">'+S.rooms.map(function(r){return '<option value="'+r.id+'"'+(r.id===b.room?' selected':'')+'>'+esc(r.name)+'</option>'}).join('')+'</select></div></div><div class="g2"><div><label>Start Time</label><input id="f_time" type="time" value="'+hm(b.start)+'"></div><div><label>Duration</label><select id="f_dur">'+[60,90,120,150,180,240].map(function(d){return '<option value="'+d+'"'+(d===b.dur?' selected':'')+'>'+(d/60)+' Hour</option>'}).join('')+'</select></div></div><div id="slots" class="slots"></div><div id="slotCheck"></div></div>'+
     '<div class="card"><label style="margin-top:0">Decoration Package</label><select id="f_pkg"><option value="">None</option>'+S.packages.map(function(p){return '<option value="'+p.id+'"'+(p.id===b.pkg?' selected':'')+'>'+esc(p.name)+' (₹'+p.price+')</option>'}).join('')+'</select>'+(S.addons.length?'<label>Extra Add-ons</label><div class="chips">'+S.addons.map(function(a){return '<button type="button" data-a="ao" data-i="'+a.id+'">+ '+esc(a.name)+' ₹'+a.price+'</button>'}).join('')+'</div>':'')+'<div class="g3"><div><label>Total ₹</label><input id="f_total" type="number" value="'+tot+'"></div><div><label>Advance ₹</label><input id="f_adv" type="number" value="'+(b.adv||0)+'"></div><div><label>Mode</label><select id="f_mode"><option'+(b.payMode==='UPI'?' selected':'')+'>UPI</option><option'+(b.payMode==='Cash'?' selected':'')+'>Cash</option></select></div></div><div class="g2"><div><label>Discount ₹</label><input id="f_disc" type="number" value="'+(b.disc||0)+'"></div><div><label>Net / Baaki</label><div id="f_net" style="padding:11px;background:var(--bg);border-radius:12px;font-weight:600;font-size:13px"></div></div></div>'+(S.coupons.length?'<div class="row" style="margin-top:8px"><input id="f_cpn" placeholder="Coupon code"><button type="button" data-a="cp">Apply</button></div>':'')+'<label>Notes (Cake name, flavor, balloons — goes to Samaan List)</label><textarea id="f_note" rows="2" placeholder="1kg Chocolate Truffle, Happy Bday Riya">'+esc(b.note)+'</textarea>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--sep)">'+
       '<div style="font-size:12.5px"><b>Client Tracking OTP &amp; Link (Optional)</b><div style="font-size:11.5px;color:var(--mut)">On karne par 4-digit OTP banega jisse client status &amp; bill track kar sakega</div></div>'+
@@ -1218,8 +1300,10 @@ async function refreshEvLeads(){
   if(_evPoll||typeof sb==='undefined'||!sb||typeof UID==='undefined'||!UID||!S)return;
   _evPoll=true;
   try{
-    var r=await sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle();
+    var seq0=PUSH_SEQ;
+    var r=await sb.from('cafe_data').select('data,updated_at').eq('cafe_id',UID).maybeSingle();
     var d=r&&r.data&&r.data.data;
+    if(d&&typeof d==='object'&&r.data.updated_at&&r.data.updated_at!==SYNC.u&&PUSH_SEQ===seq0&&!isDirty()&&!uiBusy()){adoptServer(d,r.data.updated_at)}
     if(d&&typeof d==='object'){
       var nm=(d.modes==='cafe'||d.modes==='event')?d.modes:'both',cm=ownerModes();
       if(nm!==cm){
@@ -1706,7 +1790,7 @@ function renderEventMode(){
         ((S.evProfile&&S.evProfile.logo)?'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="'+S.evProfile.logo+'" style="width:48px;height:48px;border-radius:11px;object-fit:cover;border:1px solid var(--sep)"><button type="button" id="epRemoveLogoBtn" style="padding:6px 10px;font-size:12px;color:var(--red)">Remove Logo</button></div>':'')+
         '<button type="button" class="pri" id="epSaveBtn">Save Event Profile</button>'+
       '</div>'+
-      '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+(fb.rating||5)+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
+      '<div class="card"><h2>Client Feedbacks ('+fbs.length+')</h2>'+(fbs.length?fbs.map(function(fb){return '<div class="li"><span><b>'+esc(fb.customerName||'Guest')+' · ★'+Math.min(5,Math.max(0,+fb.rating||5))+'</b><br><small>'+esc(fb.comment||'')+'</small></span></div>'}).join(''):'<p class="empty">Abhi koi feedback nahi aaya.</p>')+'</div>';
   }
 
   wrap.innerHTML=
@@ -2318,6 +2402,7 @@ document.addEventListener('click',function(e){
   else if(a==='fsw'){window.open('https://wa.me/?text='+encodeURIComponent(freeText()),'_blank')}
   else if(a==='sm'){var tx=sumText();if(digits(S.owner))sendWA(S.owner,tx);else window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')}
   else if(a==='setSub'){setSub=i;render();window.scrollTo(0,0)}
+  else if(a==='saveNow'){saveNow()}
   else if(a==='setBack'){setSub=null;render();window.scrollTo(0,0)}
   else if(a==='togPubGap'){S.pubGap=S.pubGap?0:1;save();render();toast(S.pubGap?'Public page par gap ON':'Public page par back-to-back ON')}
   else if(a==='togMarket'){S.marketplace=(S.marketplace===false)?true:false;save();render();toast(S.marketplace?'Marketplace listing ON':'Direct-only mode ON')}
@@ -2708,7 +2793,7 @@ function openReqsSheet(){
   if(!REQS.length){openSh('<h2>Online Requests</h2><p class="empty">Abhi koi pending request nahi hai.</p>');return}
   openSh('<h2>Online Booking Requests ('+REQS.length+')</h2>'+REQS.map(function(r){
     var p=pkg(r.pkg);
-    return '<div class="card"><b>'+esc(r.name)+'</b> <span style="color:var(--mut);font-size:12.5px">('+esc(r.phone)+')</span><p class="hint" style="color:var(--tx);margin:4px 0">'+dlabel(r.date)+' · '+t12(r.start)+' ('+(r.dur/60)+'h) · '+esc(room(r.room).name)+'</p><p class="hint">'+(r.occ||'Party')+(r.guests?' · '+r.guests+' guests':'')+(p?' · '+esc(p.name):'')+' · Est ₹'+(r.est_total||0)+(r.note?'<br>Note: '+esc(r.note):'')+'</p><div class="g2" style="margin-top:8px"><button class="pri" style="margin:0;background:var(--green)" data-a="reqOk" data-i="'+r.id+'">Approve &amp; WA</button><button style="color:var(--red)" data-a="reqNo" data-i="'+r.id+'">Reject</button></div></div>';
+    return '<div class="card"><b>'+esc(r.name)+'</b> <span style="color:var(--mut);font-size:12.5px">('+esc(r.phone)+')</span><p class="hint" style="color:var(--tx);margin:4px 0">'+dlabel(r.date)+' · '+t12(r.start)+' ('+((+r.dur||0)/60)+'h) · '+esc(room(r.room).name)+'</p><p class="hint">'+esc(r.occ||'Party')+(r.guests?' · '+esc(r.guests)+' guests':'')+(p?' · '+esc(p.name):'')+' · Est ₹'+(+r.est_total||0)+(r.note?'<br>Note: '+esc(r.note):'')+'</p><div class="g2" style="margin-top:8px"><button class="pri" style="margin:0;background:var(--green)" data-a="reqOk" data-i="'+esc(r.id)+'">Approve &amp; WA</button><button style="color:var(--red)" data-a="reqNo" data-i="'+esc(r.id)+'">Reject</button></div></div>';
   }).join(''));
 }
 
@@ -2745,13 +2830,25 @@ function downloadStandee(){
   c.toBlob(function(bl){fileOut(bl,'QR-Standee-'+String(S.cafe||'cafe').replace(/[^\w]+/g,'_')+'.png','image/png')},'image/png');
 }
 
+function cleanReq(r){
+  if(!r||typeof r!=='object')return null;
+  var o=Object.assign({},r),t=function(v,n){return String(v==null?'':v).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g,' ').slice(0,n)};
+  o.name=t(r.name,80);o.phone=t(r.phone,20).replace(/[^\d+\-\s()]/g,'');
+  o.date=/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))?String(r.date):'';
+  o.start=+r.start||0;o.dur=+r.dur||0;o.est_total=+r.est_total||0;
+  o.guests=t(r.guests,12).replace(/[^\w\s\-+]/g,'');
+  o.occ=t(r.occ,40);o.note=t(r.note,600);
+  o.room=t(r.room,40).replace(/[^\w\-]/g,'');o.pkg=t(r.pkg,40).replace(/[^\w\-]/g,'');
+  o.addons=(Array.isArray(r.addons)?r.addons:[]).map(function(a){return t(a,60)});
+  return o.date?o:null;
+}
 async function loadRequests(notifyNew){
   if(!sb||!UID)return;
   try{
     var r=await sb.from('booking_requests').select('*').eq('cafe_id',UID).eq('status','pending').order('created_at',{ascending:false});
     if(r.error||!r.data)return;
     var oldIds=REQS.map(function(x){return x.id});
-    REQS=r.data;
+    REQS=r.data.map(cleanReq).filter(Boolean);
     if(notifyNew&&REQS.length&&oldIds.indexOf(REQS[0].id)<0){
       notifyOwner('New Booking Request · '+REQS[0].name,dlabel(REQS[0].date)+' '+t12(REQS[0].start)+' · Est ₹'+(REQS[0].est_total||0));
     }
@@ -2847,12 +2944,11 @@ function loadTel(){
 function persistTel(pushRemote){
   try{localStorage.setItem(TEL_KEY+(UID||'local'),JSON.stringify(TEL))}catch(e){}
   if(S){S.telemetry=Object.assign({},TEL,{counts:Object.assign({},TEL.counts)})}
-  if(pushRemote&&sb&&UID){
-    sb.from('cafe_data').upsert({
-      cafe_id:UID,
-      data:Object.assign({},S,{openM:whOpen(),closeM:whClose(),telemetry:S.telemetry}),
-      updated_at:new Date().toISOString()
-    }).then(function(){}).catch(function(){});
+  if(pushRemote&&sb&&UID&&S){
+    if(isDirty()){pushNow()}
+    else if(TELRPC){
+      try{sb.rpc('save_telemetry',{p_tel:S.telemetry}).then(function(r){if(r&&r.error&&/function|schema cache|not exist/i.test(r.error.message||''))TELRPC=false},function(){})}catch(e){}
+    }
   }
 }
 function markAct(label,cat){
@@ -2934,24 +3030,26 @@ async function boot(){
       if(trEl2)trEl2.innerHTML='<span>Cafe Session Active</span><button data-a="logout">Logout</button>';
     }
 
-    var dRes=await withTimeout(sb.from('cafe_data').select('data').eq('cafe_id',UID).maybeSingle(), 6000, {data:null});
+    var dRes=await withTimeout(sb.from('cafe_data').select('data,updated_at').eq('cafe_id',UID).maybeSingle(), 6000, {data:null});
     var d=dRes&&dRes.data?dRes.data:null;
+    syncLoad();
     var wasDirty=isDirty()&&S&&Array.isArray(S.rooms);
+    var adoptedSrv=false;
     if(!d&&(!S||!Array.isArray(S.rooms))&&(navigator.onLine===false||(dRes&&dRes.error))){
       document.getElementById('app').innerHTML='<div class="card empty"><h2>Net nahi hai</h2><p>Pehli baar data load karne ke liye internet chahiye. Net aane par dobara kholein.</p></div>';return;
     }
-    if(d&&d.data&&!wasDirty){
+    if(d&&d.data&&!wasDirty){adoptedSrv=true;
       if(typeof d.data==='string'){try{S=JSON.parse(d.data);}catch(pe){}}
       else if(typeof d.data==='object'){S=d.data;}
     }
     else if(!S||!Array.isArray(S.rooms)){S=emptyState((c&&c.name)||'My Cafe');save()}
-    ensure();render();offBar();
+    ensure();if(adoptedSrv)syncSnap(d.updated_at||'');render();offBar();
     if(String(S.rules||'').indexOf('Policy: ')<0){syncPolicyIntoRules();save()}
     if(wasDirty&&navigator.onLine!==false)save();
     loadRequests(false);
     try{
       sb.channel('req_'+UID).on('postgres_changes',{event:'INSERT',schema:'public',table:'booking_requests',filter:'cafe_id=eq.'+UID},function(payload){
-        var nr=payload.new;if(!nr||nr.status!=='pending')return;
+        var nr=cleanReq(payload.new);if(!nr||nr.status!=='pending')return;
         if(!REQS.some(function(x){return x.id===nr.id}))REQS.unshift(nr);
         notifyOwner('New Booking Request · '+nr.name,dlabel(nr.date)+' '+t12(nr.start)+' · Est ₹'+(nr.est_total||0));
         if(tab==='today')render();

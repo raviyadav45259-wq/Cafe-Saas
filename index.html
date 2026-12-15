@@ -810,6 +810,7 @@ body.search-focus-mode .site-foot{
   var sb=(typeof CFG!=='undefined'&&typeof supabase!=='undefined')?supabase.createClient(CFG.url,CFG.key):null;
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function safeUrl(u){u=String(u==null?'':u).trim();return /^https?:\/\//i.test(u)?u:''}
   function fmtTime(m){
     m=((+m||0)%1440+1440)%1440;
     var h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM';
@@ -1272,7 +1273,7 @@ body.search-focus-mode .site-foot{
       '<tr><td>Area</td>'+picks.map(function(c){return '<td><b>'+esc(c.area||'Surat')+'</b></td>'}).join('')+'</tr>'+
       '<tr><td>Starting Price</td>'+picks.map(function(c){return '<td style="color:var(--ok);font-weight:800">'+(c.min_price?'₹'+c.min_price:'On Request')+'</td>'}).join('')+'</tr>'+
       '<tr><td>Rooms</td>'+picks.map(function(c){return '<td>'+((c.rooms||[]).map(function(r){return esc(r.name)}).join(', ')||'Standard Room')+'</td>'}).join('')+'</tr>'+
-      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+p.price+')'}).join('<br>')||'Room Slot')+'</td>'}).join('')+'</tr>'+
+      '<tr><td>Packages</td>'+picks.map(function(c){return '<td>'+((c.packages||[]).map(function(p){return esc(p.name)+' (₹'+esc(p.price)+')'}).join('<br>')||'Room Slot')+'</td>'}).join('')+'</tr>'+
       '<tr><td>Timings</td>'+picks.map(function(c){return '<td>'+fmtTime(c.open_m)+' – '+fmtTime(c.close_m)+'</td>'}).join('')+'</tr>'+
       '<tr><td>Book</td>'+picks.map(function(c){
         var isD=String(c.id).indexOf('demo-')===0;
@@ -1590,7 +1591,7 @@ body.search-focus-mode .site-foot{
       var pkDisp=cleanLabel(rec.package_name,'Standard Package');
       var cInfo=rec.cafe||{};
       var tmStr=fmtTime(rec.start_m||1080);
-      var mapHref=(cInfo.loc&&String(cInfo.loc).trim())?String(cInfo.loc).trim():('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((cInfo.name||'')+' '+(cInfo.addr||cInfo.area||cInfo.city||'')));
+      var mapHref=(cInfo.loc&&safeUrl(cInfo.loc))?safeUrl(cInfo.loc):('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((cInfo.name||'')+' '+(cInfo.addr||cInfo.area||cInfo.city||'')));
       var invTxt='Aapko *'+(rec.occasion||'Celebration')+'* ke liye nimantran hai!\nVenue: *'+(cInfo.name||'Party Venue')+'*'+(cInfo.area?' ('+cInfo.area+')':'')+'\nDate: *'+rec.date+'*\nTime: *'+tmStr+'* ('+((+(rec.dur_m||120))/60)+' hrs)\nRoom: *'+(rec.room||'Party Room')+'*\nMap: '+mapHref;
       var waInv='https://wa.me/?text='+encodeURIComponent(invTxt);
       var payLogHtml='<div style="padding:4px 0;border-bottom:1px dashed var(--sep);font-size:12px;color:var(--mut)">Payment Log: Advance ₹'+adv.toLocaleString('en-IN')+' recorded · Remaining ₹'+bal.toLocaleString('en-IN')+'</div>';
