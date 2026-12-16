@@ -1472,6 +1472,21 @@ body.search-focus-mode .site-foot{
     var el=document.getElementById(id);if(el)el.onclick=function(e){if(e.target===el)el.classList.remove('open')};
   });
 
+  /* Home-screen app khulne par agar login saved hai to seedha app me jao */
+  (function(){
+    try{
+      var sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+      if(!sa||!sb||/[?&]install=1/.test(location.search))return;
+      sb.auth.getSession().then(function(r){
+        var ss=r&&r.data&&r.data.session;
+        if(!ss)return;
+        sb.from('admins').select('user_id').eq('user_id',ss.user.id).maybeSingle().then(function(a){
+          location.replace(a&&a.data&&a.data.user_id?'admin.html':'app.html');
+        });
+      }).catch(function(){});
+    }catch(e){}
+  })();
+
   document.getElementById('doLogin').onclick=async function(){
     var err=document.getElementById('li_err');err.textContent='';
     if(!sb){err.textContent='Config missing';return}

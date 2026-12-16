@@ -2997,10 +2997,27 @@ async function boot(){
   }
   try{
     sb=supabase.createClient(CFG.url,CFG.key);
-    var sRes=await withTimeout(sb.auth.getSession(), navigator.onLine===false?2500:8000, {data:{session:null}});
-    var s=sRes&&sRes.data?sRes.data.session:null;
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+    var TMO={timeout:1};
+    var sRes=await withTimeout(sb.auth.getSession(), navigator.onLine===false?2500:8000, TMO);
+    /* Slow net / cold start par getSession timeout ho sakta hai - isse logout nahi maanna */
+    if(sRes===TMO&&navigator.onLine!==false)sRes=await withTimeout(sb.auth.getSession(), 12000, TMO);
+    var s=(sRes&&sRes!==TMO&&sRes.data)?sRes.data.session:null;
     var offUid=null;
-    if(!s&&navigator.onLine===false){try{offUid=localStorage.getItem('pr_lastuid')}catch(e){}}
+    if(!s&&(sRes===TMO||navigator.onLine===false)){
+      /* Saved login token localStorage me hai to wahi use karo, login page par mat bhejo */
+      try{
+        for(var ki=0;ki<localStorage.length;ki++){
+          var kn=localStorage.key(ki);
+          if(/^sb-.*-auth-token$/.test(kn)){
+            var tj=JSON.parse(localStorage.getItem(kn)||'null');
+            var tu=tj&&(tj.user||(tj.currentSession&&tj.currentSession.user));
+            if(tu&&tu.id){offUid=tu.id;break}
+          }
+        }
+      }catch(e){}
+      if(!offUid){try{offUid=localStorage.getItem('pr_lastuid')}catch(e){}}
+    }
     if(!s&&!offUid){location.href='index.html';return}
     UID=s?s.user.id:offUid;
     try{localStorage.setItem('pr_lastuid',UID)}catch(e){}
